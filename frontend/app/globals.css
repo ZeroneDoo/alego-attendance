@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f3f5f3;
+  --foreground: #151a17;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* WorkTrack brand palette (green) */
+  --color-primary: #064b35;
+  --color-primary-soft: #087a50;
+  --color-secondary: #16885e;
+  --color-tertiary: #63b99a;
+  --color-accent: #dcefe6;
+  --color-accent-soft: #f0f8f3;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Dropdown / popover entrance */
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Mobile drawer backdrop fade */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mobile drawer slide from left */
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-dropdown-in {
+  animation: dropdown-in 0.16s ease-out both;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out both;
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
