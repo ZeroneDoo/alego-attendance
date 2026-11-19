@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Edit2, Trash2, Network } from "lucide-react";
+import { Eye, Edit2, Trash2, Mail, Building2, Briefcase } from "lucide-react";
 import type { Employee } from "../../data/types/employee.type";
 
 interface EmployeeTableProps {
@@ -16,8 +16,21 @@ export default function EmployeeTable({
     onEdit,
     onDelete,
 }: EmployeeTableProps) {
+    // Fungsi pembantu untuk menentukan warna badge berdasarkan role
+    const getRoleBadgeStyle = (role: string) => {
+        switch (role?.toLowerCase()) {
+            case "admin":
+                return "bg-amber-50 text-amber-700 border-amber-200/60"; // Kuning / Amber
+            case "employee":
+                return "bg-blue-50 text-blue-700 border-blue-200/60";     // Biru
+            default:
+                return "bg-rose-50 text-rose-700 border-rose-200/60";     // Merah (untuk role lain)
+        }
+    };
+
     return (
         <div className="overflow-x-auto">
+            {/* Desktop Table */}
             <table className="w-full text-left text-sm hidden md:table">
                 <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 font-medium text-xs uppercase tracking-wider">
                     <tr>
@@ -44,15 +57,15 @@ export default function EmployeeTable({
                                 <div className="text-xs text-slate-400">{item.position || "-"}</div>
                             </td>
                             <td className="px-6 py-4">
-                                <span className="capitalize text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
+                                <span className={`capitalize text-xs font-semibold px-2.5 py-0.5 rounded-md border ${getRoleBadgeStyle(item.user.role)}`}>
                                     {item.user.role}
                                 </span>
                             </td>
                             <td className="px-6 py-4">
                                 <span
                                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.user.is_active
-                                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                                        : "bg-slate-100 text-slate-600 border border-slate-200"
+                                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                            : "bg-slate-100 text-slate-600 border border-slate-200"
                                         }`}
                                 >
                                     {item.user.is_active ? "Active" : "Inactive"}
@@ -89,20 +102,21 @@ export default function EmployeeTable({
             </table>
 
             {/* Mobile Card List */}
-            <div className="grid grid-cols-1 gap-2 p-2.5 md:hidden">
+            <div className="grid grid-cols-1 gap-2.5 p-2.5 md:hidden">
                 {items.map((item, index) => (
                     <div
                         key={index}
-                        className="bg-slate-50/60 p-2.5 rounded-xl border border-slate-200/80 flex flex-col gap-2"
+                        className="bg-slate-50/60 p-3 rounded-xl border border-slate-200/80 flex flex-col gap-2.5 shadow-2xs"
                     >
+                        {/* Header Card: Avatar, Nama, Kode & Status */}
                         <div className="flex items-start justify-between">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs">
-                                    {item.user.name.charAt(0)}
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs shrink-0">
+                                    {item.user.name ? item.user.name.charAt(0).toUpperCase() : "U"}
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-slate-900 text-xs">
-                                        {item.user.name}
+                                        {item.user.name ?? '-'}
                                     </h3>
                                     <span className="font-mono text-[10px] text-emerald-600">
                                         {item.employee_code}
@@ -110,40 +124,56 @@ export default function EmployeeTable({
                                 </div>
                             </div>
                             <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${item.user.is_active
-                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${item.user.is_active
+                                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                                        : "bg-slate-100 text-slate-600 border border-slate-200"
                                     }`}
                             >
                                 {item.user.is_active ? "Active" : "Inactive"}
                             </span>
                         </div>
 
-                        <div className="text-[11px] text-slate-600 flex flex-col gap-0.5 bg-white p-2 rounded-lg border border-slate-100">
-                            <div>Email: <span className="font-medium text-slate-800">{item.user.email}</span></div>
-                            <div>Divisi: <span className="font-medium text-slate-800">{item.division?.name}</span></div>
-                            <div>Posisi: <span className="font-medium text-slate-800">{item.position || "-"}</span></div>
-                            <div>Role: <span className="font-medium text-slate-800 capitalize">{item.user.role}</span></div>
+                        {/* Informasi Detail dengan Ikon */}
+                        <div className="text-xs text-slate-600 flex flex-col gap-1.5 bg-white p-2.5 rounded-lg border border-slate-100">
+                            <div className="flex items-center gap-2">
+                                <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span className="text-slate-700 truncate">{item.user.email}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span className="text-slate-700">{item.division?.name ?? '-'}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span className="text-slate-700">{item.position || "-"}</span>
+                            </div>
+                            <div className="flex items-center justify-between pt-1 border-t border-slate-100 mt-0.5">
+                                <span className="text-[11px] text-slate-400">Role Akun:</span>
+                                <span className={`capitalize text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getRoleBadgeStyle(item.user.role)}`}>
+                                    {item.user.role}
+                                </span>
+                            </div>
                         </div>
 
+                        {/* Action Buttons */}
                         <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-200/60">
                             <button
                                 onClick={() => onDetail(item)}
-                                className="flex items-center gap-1 text-[11px] px-2 py-1 text-slate-600 bg-white border border-slate-200 rounded-md cursor-pointer"
+                                className="flex items-center gap-1 text-[11px] px-2.5 py-1 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
                             >
-                                <Eye className="w-3 h-3" /> Detail
+                                <Eye className="w-3.5 h-3.5" /> Detail
                             </button>
                             <button
                                 onClick={() => onEdit(item)}
-                                className="flex items-center gap-1 text-[11px] px-2 py-1 text-blue-600 bg-blue-50 border border-blue-100 rounded-md cursor-pointer"
+                                className="flex items-center gap-1 text-[11px] px-2.5 py-1 text-blue-600 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors"
                             >
-                                <Edit2 className="w-3 h-3" /> Edit
+                                <Edit2 className="w-3.5 h-3.5" /> Edit
                             </button>
                             <button
                                 onClick={() => onDelete(item)}
-                                className="flex items-center gap-1 text-[11px] px-2 py-1 text-red-600 bg-red-50 border border-red-100 rounded-md cursor-pointer"
+                                className="flex items-center gap-1 text-[11px] px-2.5 py-1 text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 cursor-pointer transition-colors"
                             >
-                                <Trash2 className="w-3 h-3" /> Hapus
+                                <Trash2 className="w-3.5 h-3.5" /> Hapus
                             </button>
                         </div>
                     </div>

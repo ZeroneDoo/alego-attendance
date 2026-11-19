@@ -42,7 +42,7 @@ export interface CreateEmployeeRequest {
   name: string;
   email: string;
   password: string;
-  role: "admin" | "employee";
+  role: "" | "admin" | "employee";
   division_id?: string | null;
   position?: string | null;
   phone?: string | null;
@@ -55,7 +55,7 @@ export interface UpdateEmployeeRequest {
   name?: string;
   email?: string;
   password?: string | null;
-  role?: "admin" | "employee";
+  role?: "" | "admin" | "employee";
   division_id?: string | null;
   employee_code?: string;
   position?: string | null;
@@ -67,11 +67,14 @@ export interface UpdateEmployeeRequest {
 
 export type EmployeeStatus = "all" | "active" | "inactive";
 
+export type EmployeeRole = "all" | "admin" | "employee";
+
 export interface EmployeeQueryParams {
   [key: string]: string | number | boolean | null | undefined;
   search?: string;
   status?: EmployeeStatus;
-  division_id?: number;
+  role?: EmployeeRole;
+  division_id?: string;
   page?: number;
   per_page?: number;
 }

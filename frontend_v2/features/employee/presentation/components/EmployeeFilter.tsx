@@ -1,15 +1,16 @@
 "use client";
 
-import type { EmployeeStatus } from "../../data/types/employee.type";
-
-// Definisikan tipe untuk Role
-export type EmployeeRole = "all" | "admin" | "employee" | "manager";
+import type { EmployeeRole, EmployeeStatus } from "../../data/types/employee.type";
+import type { Division } from "@/features/division/data/types/division.type";
 
 interface EmployeeFilterProps {
     statusFilter: EmployeeStatus;
     onStatusChange: (status: EmployeeStatus) => void;
-    roleFilter: EmployeeRole;
-    onRoleChange: (role: EmployeeRole) => void;
+    roleFilter: string;
+    onRoleChange: (role: EmployeeRole | "all") => void;
+    divisionFilter: string; // Tambahan state filter divisi
+    onDivisionChange: (divisionId: string) => void; // Handler filter divisi
+    divisions: Division[]; // List data divisi dari API/database
     filteredCount: number;
     totalCount: number;
 }
@@ -19,6 +20,9 @@ export default function EmployeeFilter({
     onStatusChange,
     roleFilter,
     onRoleChange,
+    divisionFilter,
+    onDivisionChange,
+    divisions,
     filteredCount,
     totalCount,
 }: EmployeeFilterProps) {
@@ -33,7 +37,7 @@ export default function EmployeeFilter({
 
     const roleTabs: {
         label: string;
-        value: EmployeeRole;
+        value: EmployeeRole | "all";
     }[] = [
             { label: "Semua", value: "all" },
             { label: "Admin", value: "admin" },
@@ -41,54 +45,93 @@ export default function EmployeeFilter({
         ];
 
     return (
-        <div className="flex flex-col gap-3 pt-2.5 border-t border-slate-200/60 animate-fadeIn">
+        <div className="flex flex-col gap-3 pt-3 border-t border-slate-200/60 animate-fadeIn">
 
-            {/* Filter Role */}
-            <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    Role
-                </label>
+            {/* Bagian Grid Filter (3 Kolom di Desktop, 1 Kolom di Mobile, otomatis ke baris baru jika > 3) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
 
-                <div className="flex flex-wrap items-center gap-1">
-                    {roleTabs.map((tab) => (
+                {/* Filter Status */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        Status
+                    </label>
+                    <div className="flex flex-wrap items-center gap-1">
+                        {statusTabs.map((tab) => (
+                            <button
+                                key={tab.value}
+                                onClick={() => onStatusChange(tab.value)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${statusFilter === tab.value
+                                        ? "bg-emerald-600 text-white shadow-xs"
+                                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                                    }`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Filter Role */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        Role
+                    </label>
+                    <div className="flex flex-wrap items-center gap-1">
+                        {roleTabs.map((tab) => (
+                            <button
+                                key={tab.value}
+                                onClick={() => onRoleChange(tab.value)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${roleFilter === tab.value
+                                        ? "bg-emerald-600 text-white shadow-xs"
+                                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                                    }`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Filter Divisi (Kolom ke-3 pada Desktop) */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        Divisi
+                    </label>
+                    <div className="flex flex-wrap items-center gap-1">
+                        {/* Opsi "Semua" untuk Divisi */}
                         <button
-                            key={tab.value}
-                            onClick={() => onRoleChange(tab.value)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${roleFilter === tab.value
-                                ? "bg-emerald-600 text-white shadow-xs"
-                                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                            onClick={() => onDivisionChange("all")}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${divisionFilter === "all"
+                                    ? "bg-emerald-600 text-white shadow-xs"
+                                    : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                 }`}
                         >
-                            {tab.label}
+                            Semua
                         </button>
-                    ))}
+
+                        {/* List Divisi Dinamis */}
+                        {divisions.map((div, index) => (
+                            <button
+                                key={index}
+                                onClick={() => onDivisionChange(div.id)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${divisionFilter === div.id
+                                        ? "bg-emerald-600 text-white shadow-xs"
+                                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                                    }`}
+                            >
+                                {div.name}
+                            </button>
+                        ))}
+                    </div>
                 </div>
+
+                {/* Catatan: Jika ada filter ke-4 atau lebih ditambahkan di masa depan, 
+                    grid-cols-3 otomatis akan merapikannya turun ke baris berikutnya. */}
+
             </div>
 
-            {/* Filter Status */}
-            <div className="flex flex-col gap-1.5 pt-2 border-t border-slate-100">
-                <label className="text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    Status
-                </label>
-
-                <div className="flex flex-wrap items-center gap-1">
-                    {statusTabs.map((tab) => (
-                        <button
-                            key={tab.value}
-                            onClick={() => onStatusChange(tab.value)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${statusFilter === tab.value
-                                ? "bg-emerald-600 text-white shadow-xs"
-                                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-                                }`}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Informasi Jumlah Data */}
-            <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 px-0.5 text-[11px] md:text-xs">
+            {/* Baris Informasi Jumlah Data */}
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 px-0.5 text-[11px] md:text-xs">
                 <span className="text-slate-500 font-medium">
                     Menampilkan{" "}
                     <span className="font-semibold text-slate-700">

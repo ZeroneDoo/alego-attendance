@@ -1,8 +1,7 @@
-
 "use client";
 
 import React, { useState } from "react";
-import { X, Save } from "lucide-react";
+import { X, Save, Network, FileText } from "lucide-react";
 import type { Division, CreateDivisionRequest } from "../../data/types/division.type";
 
 interface DivisionFormModalProps {
@@ -32,7 +31,7 @@ export default function DivisionFormModal({
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSubmit(formData);
   };
@@ -40,10 +39,13 @@ export default function DivisionFormModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fadeIn">
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden flex flex-col">
+
+        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
             <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-\            </div>
+              <Network className="w-5 h-5" />
+            </div>
             <h2 className="font-bold text-slate-900 text-base">
               {mode === "create" ? "Tambah Divisi Baru" : "Edit Divisi"}
             </h2>
@@ -59,41 +61,52 @@ export default function DivisionFormModal({
           </button>
         </div>
 
+        {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+
+          {/* Input Nama Divisi */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-slate-700">
               Nama Divisi <span className="text-red-500">*</span>
             </label>
-            <input
-              type="text"
-              required
-              maxLength={255}
-              placeholder="Contoh: Divisi Teknologi Informasi"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              disabled={isSubmitting}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all disabled:opacity-60"
-            />
+            <div className="relative">
+              <Network className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                required
+                maxLength={255}
+                placeholder="Contoh: Divisi Teknologi Informasi"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                disabled={isSubmitting}
+                className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all disabled:opacity-60"
+              />
+            </div>
           </div>
 
+          {/* Textarea Deskripsi */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-slate-700">
               Deskripsi
             </label>
-            <textarea
-              rows={3}
-              placeholder="Tuliskan deskripsi atau tanggung jawab divisi..."
-              value={formData.description || ""}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
-              disabled={isSubmitting}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all resize-none disabled:opacity-60"
-            />
+            <div className="relative">
+              <FileText className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
+              <textarea
+                rows={3}
+                placeholder="Tuliskan deskripsi atau tanggung jawab divisi..."
+                value={formData.description || ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
+                disabled={isSubmitting}
+                className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all resize-none disabled:opacity-60"
+              />
+            </div>
           </div>
 
+          {/* Status Aktif Switch */}
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200/60">
             <div>
               <span className="text-xs font-semibold text-slate-800 block">
@@ -127,6 +140,7 @@ export default function DivisionFormModal({
             </div>
           )}
 
+          {/* Footer Actions */}
           <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 mt-2">
             <button
               type="button"

@@ -10,10 +10,10 @@ import {
     Plus,
     Loader2,
     ChevronRight,
-    Network,
+    Users,
 } from "lucide-react";
 
-import type { CreateEmployeeRequest, Employee, EmployeeStatus } from "../data/types/employee.type";
+import type { CreateEmployeeRequest, Employee, EmployeeRole, EmployeeStatus } from "../data/types/employee.type";
 
 import { useEmployees } from "./hooks/useEmployees";
 import { useCreateEmployee } from "./hooks/useCreateEmployee";
@@ -36,6 +36,8 @@ export default function EmployeePage() {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState<EmployeeStatus>("all");
+    const [roleFilter, setRoleFilter] = useState<EmployeeRole>("all");
+    const [divisionFilter, setDivisionFilter] = useState<string>("all");
 
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -75,13 +77,15 @@ export default function EmployeePage() {
     } = useEmployees({
         search: debouncedSearch.trim() || undefined,
         status: statusFilter,
+        role: roleFilter,
+        division_id: divisionFilter,
         per_page: 10,
     });
-
+    
     const {
         data: divisionResponse,
-        isLoading: isDivisionsLoading,
-        isError: isDivisionsError,
+        // isLoading: isDivisionsLoading,
+        // isError: isDivisionsError,
     } = useDivisions({});
 
     const divisions = divisionResponse?.pages.flatMap(
@@ -274,7 +278,7 @@ export default function EmployeePage() {
 
                             <div className="flex items-center gap-2">
                                 <div className="p-1.5 md:p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-                                    <Network className="w-5 h-5 md:w-6 md:h-6" />
+                                    <Users className="w-5 h-5 md:w-6 md:h-6" />
                                 </div>
 
                                 <div>
@@ -294,7 +298,7 @@ export default function EmployeePage() {
                             className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-colors shadow-sm self-start md:self-auto cursor-pointer w-full md:w-auto"
                         >
                             <Plus className="w-4 h-4" />
-                            <span>Tambah Divisi</span>
+                            <span>Tambah Employee</span>
                         </button>
 
                     </div>
@@ -316,6 +320,11 @@ export default function EmployeePage() {
                                 <EmployeeFilter
                                     statusFilter={statusFilter}
                                     onStatusChange={setStatusFilter}
+                                    onRoleChange={setRoleFilter}
+                                    roleFilter={roleFilter}
+                                    divisionFilter={divisionFilter}
+                                    onDivisionChange={setDivisionFilter}
+                                    divisions={divisions}
                                     filteredCount={items.length}
                                     totalCount={totalCount}
                                 />
