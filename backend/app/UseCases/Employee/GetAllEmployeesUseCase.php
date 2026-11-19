@@ -5,7 +5,6 @@ namespace App\UseCases\Employee;
 use App\Classes\ApiResponseClass;
 use App\Interfaces\EmployeeRepositoryInterface;
 use App\Services\ActivityLogService;
-use Illuminate\Http\Request;
 
 class GetAllEmployeesUseCase
 {
@@ -14,10 +13,9 @@ class GetAllEmployeesUseCase
         protected ActivityLogService $activityLogService
     ) {}
 
-    public function execute(Request $request)
+    public function execute(array $params = [])
     {
-        $limit = $request->query('limit', 10);
-        $data = $this->employeeRepository->index($limit);
+        $data = $this->employeeRepository->index($params);
 
         return ApiResponseClass::sendResponse(
             $data,

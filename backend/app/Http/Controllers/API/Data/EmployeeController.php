@@ -31,7 +31,7 @@ class EmployeeController extends Controller
      */
     public function index(Request $request)
     {
-        return $this->getAllEmployees->execute($request);
+        return $this->getAllEmployees->execute($request->all());
     }
 
     /**

@@ -10,9 +10,64 @@ use Illuminate\Support\Facades\Hash;
 
 class EmployeeRepository implements EmployeeRepositoryInterface
 {
-    public function index($limit = 10)
+    public function index(array $params = [])
     {
-        return Employee::with('user', 'division')->latest()->paginate($limit);
+        return Employee::query()
+            ->with(['user', 'division'])
+
+            // Keyword Search
+            ->when(!empty($params['search']), function ($query) use ($params) {
+                $search = $params['search'];
+
+                $query->where(function ($q) use ($search) {
+
+                    // Search pada tabel employees
+                    $q->where('employee_code', 'like', "%{$search}%")
+                        ->orWhere('position', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+
+                        // Search pada relasi users
+                        ->orWhereHas('user', function ($userQuery) use ($search) {
+                            $userQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                        })
+
+                        // Search pada relasi divisions
+                        ->orWhereHas('division', function ($divisionQuery) use ($search) {
+                            $divisionQuery->where('name', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->when(
+                isset($params['status']) && $params['status'] !== 'all',
+                fn($query) => $query->whereHas('user', function ($userQuery) use ($params) {
+                    $userQuery->where(
+                        'is_active',
+                        $params['status'] === 'active'
+                    );
+                })
+            )
+
+            // Filter Role
+            ->when(
+                !empty($params['role']) && $params['role'] !== 'all',
+                function ($query) use ($params) {
+                    $query->whereHas('user', function ($userQuery) use ($params) {
+                        $userQuery->where('role', $params['role']);
+                    });
+                }
+            )
+
+            // Filter Division
+            ->when(
+                !empty($params['division_id']) && $params['division_id'] !== 'all',
+                function ($query) use ($params) {
+                    $query->where('division_id', $params['division_id']);
+                }
+            )
+
+            ->latest()
+            ->paginate($params['per_page'] ?? 10);
     }
 
     public function getById(string $id, array | string $relations = ['user', 'division'])

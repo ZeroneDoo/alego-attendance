@@ -4,7 +4,7 @@ namespace App\Interfaces;
 
 interface EmployeeRepositoryInterface
 {
-    public function index($limit = 10);
+    public function index(array $params = []);
     public function getById(string $id);
     public function getByUserId(string $userId);
     public function store(array $data);
