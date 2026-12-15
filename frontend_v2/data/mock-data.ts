@@ -3,7 +3,7 @@ import type {
   AttendanceDay,
   ActiveTarget,
   EmployeeActivity,
-} from "@/types";
+} from "@/lib/types";
 
 export const statCards: StatCardData[] = [
   {

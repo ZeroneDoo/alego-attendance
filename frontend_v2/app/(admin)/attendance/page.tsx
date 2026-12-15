@@ -1,10 +1,9 @@
-import PlaceholderPage from "@/components/shared/placeholder-page";
+import AdminAttendanceView from "@/features/attendance/presentation/AdminAttendancePage";
+import EmployeeAttendanceView from "@/features/attendance/presentation/EmployeeAttendancePage";
 
 export default function Page() {
   return (
-    <PlaceholderPage
-      title="Attendance"
-      description="Track employee check-ins, leaves, and attendance records."
-    />
+    // <AdminAttendanceView />
+    <EmployeeAttendanceView />
   );
 }

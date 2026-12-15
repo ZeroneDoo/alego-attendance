@@ -4,6 +4,6 @@ import { authRepository } from "../../data/repositories/auth.repository";
 
 export function useLogin() {
     return useMutation({
-        mutationFn: (data: LoginRequest) => authRepository.login(data)
+        mutationFn: (data: LoginRequest) => authRepository.login(data),
     })
 }

@@ -22,11 +22,10 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-Route::apiResource('divisions', DivisionController::class);
-Route::apiResource('employees', EmployeeController::class);
 Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:admin,super_admin')->group(function () {
-
+        Route::apiResource('divisions', DivisionController::class);
+        Route::apiResource('employees', EmployeeController::class);
         Route::apiResource('targets', TargetController::class);
         Route::get('activities', [ActivityController::class, 'index']);
         Route::get('activities/{id}', [ActivityController::class, 'show']);
@@ -34,7 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:employee')->group(function () {
         // Route::get('my-targets', [TargetController::class, 'myTargets']);
-
+        Route::get('activities', [ActivityController::class, 'index']);
         Route::post('activities', [ActivityController::class, 'store']);
         Route::put('activities/{id}', [ActivityController::class, 'update']);
         Route::patch('activities/{id}', [ActivityController::class, 'update']);

@@ -31,7 +31,7 @@ const menuGroup = [
     ],
   },
   { name: "Target & Tugas", href: "/targets", icon: Target },
-  { name: "Attendance", href: "/attendance", icon: Calendar },
+  { name: "Absensi", href: "/attendance", icon: Calendar },
   {
     name: "Reporting",
     icon: FileText,

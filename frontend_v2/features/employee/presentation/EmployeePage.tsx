@@ -272,7 +272,7 @@ export default function EmployeePage() {
                                 <span>Data Master</span>
                                 <ChevronRight className="w-3 h-3" />
                                 <span className="font-medium text-slate-800">
-                                    Daftar Divisi
+                                    Daftar Employee
                                 </span>
                             </nav>
 
@@ -360,7 +360,7 @@ export default function EmployeePage() {
                 {/* ERROR QUERY */}
                 {isError && (
                     <div className="p-6 text-center text-sm text-red-600">
-                        Gagal mengambil data divisi: {error.message}
+                        Gagal mengambil data employee: {error.message}
                     </div>
                 )}
 
@@ -368,7 +368,7 @@ export default function EmployeePage() {
                 {isPending && (
                     <div className="py-12 flex items-center justify-center gap-2 text-emerald-600 text-sm">
                         <Loader2 className="w-5 h-5 animate-spin" />
-                        Memuat data divisi...
+                        Memuat data employee...
                     </div>
                 )}
 
@@ -385,7 +385,7 @@ export default function EmployeePage() {
                         {/* EMPTY STATE */}
                         {items.length === 0 && (
                             <div className="py-12 text-center text-sm text-slate-400">
-                                Tidak ada data divisi yang ditemukan.
+                                Tidak ada data employee yang ditemukan.
                             </div>
                         )}
                     </>
@@ -400,7 +400,7 @@ export default function EmployeePage() {
                         {isFetchingNextPage && (
                             <div className="flex items-center gap-2 text-emerald-600 font-medium">
                                 <Loader2 className="w-4 h-4 animate-spin" />
-                                <span>Memuat data divisi lainnya...</span>
+                                <span>Memuat data employee lainnya...</span>
                             </div>
                         )}
 
@@ -415,7 +415,7 @@ export default function EmployeePage() {
 
                         {!hasNextPage && items.length > 0 && (
                             <span>
-                                Semua data divisi telah ditampilkan.
+                                Semua data employee telah ditampilkan.
                             </span>
                         )}
                     </div>

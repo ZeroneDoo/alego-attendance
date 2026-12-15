@@ -1,3 +1,4 @@
+
 import "server-only";
 
 import { getToken } from "next-auth/jwt";
@@ -8,8 +9,13 @@ export async function getLaravelToken(
 ): Promise<string | null> {
     const token = await getToken({
         req: request,
-        secret: process.env.AUTH_SECRET,
+        secret: process.env.NEXTAUTH_SECRET,
+        // secureCookie: process.env.NODE_ENV === "production",
     });
 
-    return (token?.laravelAccessToken as string) ?? null;
+    if (!token?.laravelAccessToken) {
+        return null;
+    }
+
+    return token.laravelAccessToken as string;
 }

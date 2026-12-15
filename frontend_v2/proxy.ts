@@ -1,0 +1,43 @@
+
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+
+export async function proxy(request: NextRequest) {
+    const { pathname, search } = request.nextUrl;
+
+    const token = await getToken({
+        req: request,
+        secret: process.env.NEXTAUTH_SECRET,
+    });
+
+    const isAuthenticated = !!token;
+    const isLoginPage = pathname === "/login";
+
+    // User belum login
+    if (!isAuthenticated && !isLoginPage) {
+        const loginUrl = new URL("/login", request.url);
+
+        // Simpan halaman yang ingin diakses
+        loginUrl.searchParams.set(
+            "callbackUrl",
+            `${pathname}${search}`
+        );
+
+        return NextResponse.redirect(loginUrl);
+    }
+
+    // User sudah login, tidak perlu kembali ke login
+    if (isAuthenticated && isLoginPage) {
+        return NextResponse.redirect(
+            new URL("/dashboard", request.url)
+        );
+    }
+
+    return NextResponse.next();
+}
+
+export const config = {
+    matcher: [
+        "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    ],
+};

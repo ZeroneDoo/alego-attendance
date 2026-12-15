@@ -12,6 +12,9 @@ import {
   Settings,
   LogOut
 } from "lucide-react";
+import { useLogout } from "@/features/auth/presentation/hooks/useLogout";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 const notifications = [
   { id: 1, text: "Andi Saputra completed a target", time: "2m ago" },
@@ -36,6 +39,30 @@ export default function Topbar({
   const mailRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+
+  const router = useRouter();
+  const logoutMutation = useLogout();
+
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("Berhasil logout!");
+
+        router.replace("/login");
+        router.refresh();
+      },
+
+      onError: () => {
+        // Session NextAuth tetap sudah dihapus oleh finally
+        toast.warning(
+          "Anda sudah keluar, tetapi token server gagal dicabut."
+        );
+
+        router.replace("/login");
+        router.refresh();
+      },
+    });
+  };
 
   const toggle = (key: string) =>
     setOpenDropdown((prev) => (prev === key ? null : key));
@@ -162,9 +189,14 @@ export default function Topbar({
                 Account Settings
               </button>
               <div className="my-1 border-t border-[#e8ece9]" />
-              <button className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-[#e5484d] hover:bg-[#fef2f2] transition-colors">
+              <button
+                onClick={handleLogout}
+                disabled={logoutMutation.isPending}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-[#e5484d] hover:bg-[#fef2f2] transition-colors">
                 <LogOut className="h-4 w-4 text-[#e5484d]" />
-                Sign Out
+                {logoutMutation.isPending
+                  ? "Signing Out..."
+                  : "Sign Out"}
               </button>
             </Dropdown>
           )}

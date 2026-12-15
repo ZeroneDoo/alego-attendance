@@ -1,5 +1,5 @@
 import { Users, CheckCircle, Target, Activity, ArrowUpRight } from "lucide-react";
-import type { StatCardData } from "@/types";
+import type { StatCardData } from "@/lib/types";
 
 const iconMap = {
   users: Users,

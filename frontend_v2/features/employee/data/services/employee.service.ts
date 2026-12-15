@@ -1,13 +1,14 @@
 
-import { apiRequest, ApiResponse } from "@/lib/api/http";
 import type { CreateEmployeeRequest, Employee, EmployeeQueryParams, UpdateEmployeeRequest } from "../types/employee.type";
-import { PaginatedResponse } from "@/types";
+import { PaginatedResponse } from "@/lib/types";
+import { bffRequest } from "@/lib/api/bff-client";
+import type { ApiResponse } from "@/lib/types/api-response";
 
 const PATH = '/employees'
 
 export const employeeService = {
     getAll: (params?: EmployeeQueryParams) =>
-        apiRequest<ApiResponse<PaginatedResponse<Employee>>>(
+        bffRequest<ApiResponse<PaginatedResponse<Employee>>>(
             PATH,
             {
                 method: "GET",
@@ -16,7 +17,7 @@ export const employeeService = {
         ),
 
     getById: (id: string) =>
-        apiRequest<ApiResponse<Employee>>(
+        bffRequest<ApiResponse<Employee>>(
             `${PATH}/${id}`,
             {
                 method: "GET",
@@ -24,7 +25,7 @@ export const employeeService = {
         ),
 
     create: (data: CreateEmployeeRequest) =>
-        apiRequest<ApiResponse<Employee>>(
+        bffRequest<ApiResponse<Employee>>(
             PATH,
             {
                 method: "POST",
@@ -33,7 +34,7 @@ export const employeeService = {
         ),
 
     update: (id: string, data: UpdateEmployeeRequest) =>
-        apiRequest<ApiResponse<Employee>>(
+        bffRequest<ApiResponse<Employee>>(
             `${PATH}/${id}`,
             {
                 method: "PUT",
@@ -42,7 +43,7 @@ export const employeeService = {
         ),
 
     delete: (id: string) =>
-        apiRequest<ApiResponse<null>>(
+        bffRequest<ApiResponse<null>>(
             `${PATH}/${id}`,
             {
                 method: "DELETE",
