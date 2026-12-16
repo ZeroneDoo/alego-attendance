@@ -11,8 +11,8 @@ interface EmployeeFilterProps {
     divisionFilter: string; // Tambahan state filter divisi
     onDivisionChange: (divisionId: string) => void; // Handler filter divisi
     divisions: Division[]; // List data divisi dari API/database
-    filteredCount: number;
-    totalCount: number;
+    filteredCount?: number;
+    totalCount?: number;
 }
 
 export default function EmployeeFilter({
@@ -135,11 +135,11 @@ export default function EmployeeFilter({
                 <span className="text-slate-500 font-medium">
                     Menampilkan{" "}
                     <span className="font-semibold text-slate-700">
-                        {filteredCount}
+                        {filteredCount ?? "…"}
                     </span>{" "}
                     dari{" "}
                     <span className="font-semibold text-slate-700">
-                        {totalCount}
+                        {totalCount ?? "…"}
                     </span>{" "}
                     data
                 </span>

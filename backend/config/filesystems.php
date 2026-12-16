@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'attendance_font' => env('ATTENDANCE_FONT_PATH', PHP_OS_FAMILY === 'Windows'
+        ? 'C:/Windows/Fonts/arial.ttf'
+        : '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),
 
     /*
     |--------------------------------------------------------------------------

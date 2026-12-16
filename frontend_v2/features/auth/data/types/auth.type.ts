@@ -27,4 +27,10 @@ export interface AuthResponse<T> {
 
 export type LoginApiResponse = AuthResponse<LoginResponse>;
 
-export type MeApiResponse = AuthResponse<AuthUser>;
+export type MeApiResponse = AuthResponse<AuthUser & {
+    employee?: {
+        employee_code: string | null;
+        position: string | null;
+        division: { name: string } | null;
+    } | null;
+}>;

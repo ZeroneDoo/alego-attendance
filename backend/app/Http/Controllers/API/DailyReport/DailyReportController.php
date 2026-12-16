@@ -2,48 +2,54 @@
 
 namespace App\Http\Controllers\API\DailyReport;
 
+use App\Classes\ApiResponseClass as Api;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DailyReport\ReportQueryRequest;
+use App\Http\Requests\DailyReport\StoreDailyReportRequest;
+use App\Http\Requests\DailyReport\UpdateDailyReportRequest;
+use App\Interfaces\DailyReportRepositoryInterface;
+use App\UseCases\DailyReport\DailyReportUseCase;
 use Illuminate\Http\Request;
 
 class DailyReportController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(private DailyReportUseCase $useCase, private DailyReportRepositoryInterface $reports) {}
+
+    public function today(Request $request)
     {
-        //
+        return Api::sendResponse($this->useCase->today($request->user()), 'Laporan hari ini.');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function index(ReportQueryRequest $request)
     {
-        //
+        $f = $request->validated();
+        $user = $request->user();
+        $owner = $user->role === 'employee' ? $this->useCase->owner($user) : null;
+        $q = $this->reports->reports($owner, $f)->orderByDesc('report_date')->orderByDesc('id');
+
+        return Api::sendResponse($q->paginate($f['per_page'] ?? 15), 'Daftar laporan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Request $request, int $id)
     {
-        //
+        $user = $request->user();
+        $owner = $user->role === 'employee' ? $this->useCase->owner($user) : null;
+
+        return Api::sendResponse($this->reports->reports($owner, ['account_status' => 'all'])->findOrFail($id), 'Detail laporan.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function store(StoreDailyReportRequest $request)
     {
-        //
+        return Api::sendResponse($this->useCase->write($request->user(), $request->validated(), null), 'Laporan dibuat.', 201);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function update(UpdateDailyReportRequest $request, int $id)
     {
-        //
+        return Api::sendResponse($this->useCase->write($request->user(), $request->validated(), $id), 'Laporan diperbarui.');
+    }
+
+    public function monitoring(ReportQueryRequest $request)
+    {
+        return Api::sendResponse($this->useCase->monitor($request->validated()), 'Pemantauan laporan.');
     }
 }

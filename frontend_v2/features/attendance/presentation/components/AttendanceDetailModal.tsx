@@ -1,231 +1,63 @@
-"use client";
-
-import React from "react";
-import {
-  X,
-  MapPin,
-  Clock,
-  LogIn,
-  LogOut,
-  Camera,
-  CheckCircle2,
-  FileMinus2,
-  XCircle,
-  Sparkles,
-  Calendar as CalendarIcon,
-} from "lucide-react";
-import type {
-  AttendanceDetailData,
-  AttendanceStatus,
-} from "../../data/types/attendance.type";
+import { CalendarCheck, LogIn, LogOut } from "lucide-react";
+import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
+import { useContext } from "react";
+import { LoadingRows } from "@/components/ui/Skeleton";
+import { useState } from "react";
 import Image from "next/image";
+import { attendanceRepository } from "../../data/repositories/attendance.repository";
+import type { AttendancePhotoKind } from "../../data/types/attendance.type";
+import { useAttendanceDetail, useMyAttendanceDetail } from "../hooks/useAttendances";
+import { clock, dateLabel } from "../attendance";
+import { AttendanceDialog, Failure } from "./AttendanceDialog";
 
-interface AttendanceDetailModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  detail: AttendanceDetailData | null;
+function Photo({ id, kind }: { id: number; kind: AttendancePhotoKind }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <p role="alert">Foto tidak tersedia atau akses ditolak.</p> :
+    <Image unoptimized width={640} height={480} src={attendanceRepository.photoUrl(id, kind)}
+      alt={"Foto " + kind} className="mt-2 h-auto w-full rounded-xl" onError={() => setFailed(true)}/>;
 }
 
-function renderStatusBadge(status?: AttendanceStatus) {
-  switch (status) {
-    case "present":
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          Hadir
-        </span>
-      );
-    case "late":
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
-          <Clock className="w-3.5 h-3.5 text-amber-600" />
-          Terlambat
-        </span>
-      );
-    case "leave":
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200/80">
-          <FileMinus2 className="w-3.5 h-3.5 text-purple-600" />
-          Izin / Cuti
-        </span>
-      );
-    case "absent":
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/80">
-          <XCircle className="w-3.5 h-3.5 text-rose-600" />
-          Tidak Hadir
-        </span>
-      );
-    case "holiday":
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">
-          <Sparkles className="w-3.5 h-3.5 text-sky-600" />
-          Libur Nasional
-        </span>
-      );
-    case "weekend":
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-          Libur Akhir Pekan
-        </span>
-      );
-    default:
-      return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-          Belum Ada Data
-        </span>
-      );
-  }
-}
-
-export default function AttendanceDetailModal({
-  isOpen,
-  onClose,
-  detail,
-}: AttendanceDetailModalProps) {
-  if (!isOpen || !detail) return null;
-
-  const formattedCheckIn =
-    detail.checkIn && detail.checkIn.trim() !== "" ? detail.checkIn : "-";
-  const formattedCheckOut =
-    detail.checkOut && detail.checkOut.trim() !== "" ? detail.checkOut : "-";
-  const formattedAddress =
-    detail.address && detail.address.trim() !== ""
-      ? detail.address
-      : "Alamat absensi tidak tercatat";
-
-  const formattedDateLabel = detail.dateStr
-    ? new Date(`${detail.dateStr}T00:00:00`).toLocaleDateString("id-ID", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    })
-    : `Tanggal ${detail.dayNumber}`;
-
-  return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4 animate-fadeIn"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]"
-      >
-        {/* Header Modal */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-white">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
-              <CalendarIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="font-bold text-slate-900 text-sm sm:text-base">
-                Detail Absensi
-              </h2>
-              <p className="text-[11px] text-slate-500 capitalize">
-                {formattedDateLabel}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+export default function AttendanceDetailModal({ id, close, admin = false }: {
+  id: number; close: () => void; admin?: boolean;
+}) {
+  const user = useContext(CurrentUser);
+  const personal = useMyAttendanceDetail(admin ? 0 : id);
+  const administrative = useAttendanceDetail(admin ? id : 0);
+  const detail = admin ? administrative : personal;
+  const employee = administrative.data?.data.employee;
+  const record = detail.data?.data;
+  return <AttendanceDialog icon={CalendarCheck} title="Detail absensi" close={close}>
+    {detail.isError ? <Failure error={detail.error} retry={() => void detail.refetch()}/> :
+      detail.isLoading ? <LoadingRows label="Memuat detail…" count={5} /> :
+      !record ? <p role="status">Data belum tersedia.</p> : <>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600">Informasi karyawan</h3>
+        {!admin && <p className="font-semibold">{user?.name}</p>}
+        {admin && employee && <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+          <h3 className="font-semibold">{employee.user.name}</h3>
+          <p className="text-sm text-slate-500">{employee.employee_code || "—"} · {employee.division?.name || "Tanpa divisi"}</p>
+        </div>}
+        <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600">Absensi</h3>
+        {record.duration_seconds != null && record.duration_seconds >= 0 && record.check_out_at && record.check_in_at &&
+          <p className="text-sm">Durasi absensi: {Math.floor(record.duration_seconds / 3600)} jam {Math.floor(record.duration_seconds / 60) % 60} menit {record.duration_seconds % 60} detik</p>}
+        <p className="text-sm">{dateLabel(record.attendance_date)} · {record.status === "completed" ? "Selesai" : "Belum check-out"}</p>
+        <div className="grid gap-4 text-sm sm:grid-cols-2">
+          {(["check_in", "check_out"] as const).map(key => {
+            const incoming = key === "check_in";
+            const lat = incoming ? record.check_in_latitude : record.check_out_latitude;
+            const lng = incoming ? record.check_in_longitude : record.check_out_longitude;
+            const address = (incoming ? record.check_in_address : record.check_out_address)?.trim();
+            const hasPhoto = incoming ? record.has_check_in_photo : record.has_check_out_photo;
+            return <section className="min-w-0 rounded-xl border border-slate-100 bg-slate-50 p-3" key={key}>
+              <h3 className="flex flex-wrap items-center gap-2 font-semibold">{incoming ? <LogIn size={18} className="text-emerald-600"/> : <LogOut size={18} className="text-blue-600"/>}{incoming ? "Check-in" : "Check-out"} · {clock(incoming ? record.check_in_at : record.check_out_at)}</h3>
+              <p className="mt-1 break-words text-xs text-slate-500">{address ||
+                (lat != null && lng != null ? lat + ", " + lng : "Lokasi tidak tersedia")}</p>
+              {address && <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer"
+                className="text-xs text-slate-600 underline">© OpenStreetMap contributors</a>}
+              {hasPhoto ? <Photo id={id} kind={incoming ? "check-in" : "check-out"}/> :
+                <p className="mt-2 text-slate-500">Belum ada foto</p>}
+            </section>;
+          })}
         </div>
-
-        {/* Body Modal */}
-        <div className="p-5 flex flex-col gap-4 overflow-y-auto">
-          {/* Foto Absensi */}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Foto Absensi
-            </span>
-            <div className="w-full h-48 rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden flex items-center justify-center">
-              {detail.photoUrl ? (
-                <Image
-                  src={detail.photoUrl}
-                  alt={`Foto absensi ${formattedDateLabel}`}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-1.5 text-slate-400 p-4 text-center">
-                  <div className="p-3 bg-white rounded-full border border-slate-200/80">
-                    <Camera className="w-5 h-5 text-slate-400" />
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">
-                    Tidak ada foto absensi
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Status Kehadiran */}
-          <div className="flex items-center justify-between p-3 bg-slate-50/80 rounded-xl border border-slate-200/70">
-            <span className="text-xs font-semibold text-slate-600">
-              Status
-            </span>
-            {renderStatusBadge(detail.status)}
-          </div>
-
-          {/* Jam Check In & Check Out */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col gap-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                <LogIn className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Jam Check In</span>
-              </div>
-              <span className="text-base font-bold font-mono text-slate-900">
-                {formattedCheckIn}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col gap-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                <LogOut className="w-3.5 h-3.5 text-amber-600" />
-                <span>Jam Check Out</span>
-              </div>
-              <span className="text-base font-bold font-mono text-slate-900">
-                {formattedCheckOut}
-              </span>
-            </div>
-          </div>
-
-          {/* Alamat Absen */}
-          <div className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Alamat Absen</span>
-            </div>
-            <p className="text-xs text-slate-700 leading-relaxed">
-              {formattedAddress}
-            </p>
-          </div>
-
-          {/* Keterangan Tambahan (Jika ada) */}
-          {(detail.note || detail.holidayName) && (
-            <div className="text-xs text-slate-600 bg-emerald-50/50 border border-emerald-200/60 rounded-xl p-3">
-              <span className="font-semibold text-slate-800">Keterangan: </span>
-              <span>{detail.holidayName || detail.note}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
-          >
-            Tutup
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+      </>}
+  </AttendanceDialog>;
 }

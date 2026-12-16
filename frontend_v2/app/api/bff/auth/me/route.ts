@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const result = await apiRequest(
+        const result = await apiRequest<{ success: boolean; data?: { id: number } }>(
             API_ENDPOINTS.auth.me,
             {
                 method: "GET",
@@ -26,14 +26,19 @@ export async function GET(request: NextRequest) {
             }
         );
 
-        return NextResponse.json(result);
+        if (!result?.success || !result.data?.id) {
+            throw new ApiError("Respons profil tidak valid.", 502);
+        }
+        return NextResponse.json(result, { headers: { "Cache-Control": "private, no-store" } });
 
     } catch (error) {
         if (error instanceof ApiError) {
             return NextResponse.json(
                 {
                     success: false,
-                    message: error.message,
+                    message: error.status === 401 || error.status === 403
+                        ? "Sesi berakhir atau akses ditolak."
+                        : "Data akun gagal dimuat.",
                 },
                 { status: error.status }
             );

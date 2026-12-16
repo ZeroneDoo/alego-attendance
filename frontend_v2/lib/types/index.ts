@@ -5,9 +5,9 @@ export type TargetStatus = "In Progress" | "Completed" | "Pending";
 export interface StatCardData {
   id: string;
   title: string;
-  value: number;
+  value: number | string;
   subtitle: string;
-  icon: "users" | "check-in" | "target" | "activity";
+  icon: "division" | "users" | "check-in" | "target" | "activity";
   highlight?: boolean;
 }
 

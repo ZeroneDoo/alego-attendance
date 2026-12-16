@@ -5,6 +5,8 @@ import { getToken } from "next-auth/jwt";
 export async function proxy(request: NextRequest) {
     const { pathname, search } = request.nextUrl;
 
+    if (pathname === "/imgs/icon.png") return NextResponse.next();
+
     const token = await getToken({
         req: request,
         secret: process.env.NEXTAUTH_SECRET,

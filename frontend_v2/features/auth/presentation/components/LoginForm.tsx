@@ -36,7 +36,7 @@ export default function LoginForm({
         <div className="w-full max-w-md mx-auto my-auto py-6">
             <div className="text-center mb-6">
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                    Welcome to WorkTrack
+                    Welcome to Alego
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1.5">
                     Please sign in to your account to continue.

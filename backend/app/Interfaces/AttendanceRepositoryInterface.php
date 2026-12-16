@@ -4,38 +4,21 @@ namespace App\Interfaces;
 
 interface AttendanceRepositoryInterface
 {
-    public function index($limit = 10);
+    public function index(array $filters);
+
+    public function monitoring(array $filters);
 
     public function getById(string $id);
 
-    public function getByEmployeeAndDate(
-        string $employeeId,
-        string $date
-    );
+    public function getByEmployeeAndDate(string $employeeId, string $date);
 
-    public function getMyAttendance(
-        string $employeeId,
-        $limit = 10
-    );
+    public function getMyAttendance(string $employeeId, array $filters);
 
-    public function getMyAttendanceById(
-        string $employeeId,
-        string $id
-    );
+    public function calendar(string $employeeId, string $start, string $end);
 
-    public function checkIn(
-        string $employeeId,
-        array $data
-    );
+    public function getMyAttendanceById(string $employeeId, string $id);
 
-    public function checkOut(
-        string $employeeId,
-        array $data
-    );
+    public function checkIn(string $employeeId, array $data);
 
-    public function store(array $data);
-
-    public function update(array $data, string $id);
-
-    public function delete(string $id);
+    public function checkOut(string $employeeId, array $data);
 }

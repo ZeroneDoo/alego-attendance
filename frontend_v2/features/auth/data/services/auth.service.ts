@@ -11,7 +11,7 @@ export const authService = {
             email: data.email,
             password: data.password,
             redirect: true,
-            callbackUrl: "/"
+            callbackUrl: "/dashboard"
         });
 
         // Pastikan response tersedia

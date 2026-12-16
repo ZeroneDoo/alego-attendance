@@ -18,6 +18,10 @@ export async function apiRequest<T>(
     endpoint: string,
     options: RequestOptions = {}
 ): Promise<T> {
+    return readApiJson<T>(await apiFetch(endpoint, options));
+}
+
+export async function apiFetch(endpoint: string, options: RequestOptions): Promise<Response> {
     if (!API_URL) {
         throw new Error("LARAVEL_API_URL belum dikonfigurasi");
     }
@@ -54,17 +58,26 @@ export async function apiRequest<T>(
 
             ...headers,
         },
+    }).catch((error: unknown) => {
+        if (!(error instanceof TypeError)) throw error;
+        throw new ApiError("Layanan aplikasi tidak dapat dihubungi.", 502);
     });
 
-    const result = await response.json().catch(() => null);
+    return response;
+}
 
+export async function readApiJson<T>(response: Response): Promise<T> {
+    if (response.status >= 500) {
+        throw new ApiError("Layanan aplikasi mengalami gangguan.", response.status);
+    }
+
+    const result = await response.json().catch(() => null);
     if (!response.ok || result?.success === false) {
-        const validationErrors =
-            result?.errors &&
-            typeof result.errors === "object" &&
-            !Array.isArray(result.errors)
-                ? result.errors as Record<string, string[]>
-                : undefined;
+        const fields = result?.errors ?? (response.status === 422 ? result?.data : undefined);
+        const validationErrors = fields && typeof fields === "object" && !Array.isArray(fields)
+            && Object.values(fields).every(messages => Array.isArray(messages)
+                && messages.every(message => typeof message === "string"))
+            ? fields as Record<string, string[]> : undefined;
 
         const validationMessages = validationErrors
             ? Object.entries(validationErrors).flatMap(

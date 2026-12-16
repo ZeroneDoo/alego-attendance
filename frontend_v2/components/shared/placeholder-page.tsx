@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import AccountContent from "@/components/layout/account-content";
 
 export default function PlaceholderPage({
   title,
@@ -8,7 +9,7 @@ export default function PlaceholderPage({
   description: string;
 }) {
   return (
-    <div>
+    <AccountContent>
       <h1 className="text-2xl font-bold text-[#151a17]">{title}</h1>
       <p className="mt-1 text-sm text-[#89938d]">{description}</p>
 
@@ -24,6 +25,6 @@ export default function PlaceholderPage({
           management experience.
         </p>
       </div>
-    </div>
+    </AccountContent>
   );
 }

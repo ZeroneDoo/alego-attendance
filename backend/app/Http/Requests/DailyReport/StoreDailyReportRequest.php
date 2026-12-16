@@ -2,28 +2,12 @@
 
 namespace App\Http\Requests\DailyReport;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\ApiFormRequest;
 
-class StoreDailyReportRequest extends FormRequest
+class StoreDailyReportRequest extends ApiFormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-        return [
-            //
-        ];
+        return ['title' => ['bail', 'required', 'string', 'max:255', 'regex:/\S/u'], 'description' => ['bail', 'required', 'string', 'max:10000', 'regex:/\S/u']];
     }
 }

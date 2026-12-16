@@ -1,344 +1,186 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-	Search,
-	SlidersHorizontal,
-	Calendar,
-	Download,
-	CheckCircle2,
-	Clock,
-	FileMinus2,
-	XCircle,
-	X,
-} from "lucide-react";
-import { AttendanceStatus, EmployeeAttendanceRow } from "../data/types/attendance.type";
+import { Skeleton, LoadingRegion, TableSkeleton } from "@/components/ui/Skeleton";
+import Summary from "./components/AttendanceSummary";
+import { useState } from "react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { useDivisions } from "@/features/division/presentation/hooks/useDivisions";
+import EmployeePicker from "@/features/shared/presentation/EmployeePicker";
+import type { AttendanceMonitoring } from "../data/types/attendance.type";
+import { useAttendanceMonitoring } from "./hooks/useAttendances";
+import { useDayChange } from "./hooks/useDayChange";
+import { clock, dateLabel } from "./attendance";
+import { cellLabel, initialFilters, monday, monitoringParams,
+  shiftDate, updateFilters, type Filters } from "./monitoring";
+import { Failure, secondary } from "./components/AttendanceDialog";
+import AttendanceDetailModal from "./components/AttendanceDetailModal";
 
-// Urutan hari: Senin (Monday) s/d Minggu (Sunday); Sabtu & Minggu libur ("weekend")
-const MOCK_ADMIN_ATTENDANCE: EmployeeAttendanceRow[] = [
-	{
-		employee_id: "1",
-		name: "Dianne Russell",
-		position: "UI/UX Designer",
-		division: "Design",
-		avatar_initial: "DR",
-		records: [
-			{ date: "2026-11-16", dayNumber: 16, dayName: "Monday", status: "late", duration: "4j 36m" },
-			{ date: "2026-11-17", dayNumber: 17, dayName: "Tuesday", status: "leave" },
-			{ date: "2026-11-18", dayNumber: 18, dayName: "Wednesday", status: "present", duration: "8j 39m" },
-			{ date: "2026-11-19", dayNumber: 19, dayName: "Thursday", status: "present", duration: "Aktif" },
-			{ date: "2026-11-20", dayNumber: 20, dayName: "Friday", status: "present", duration: "8 Jam" },
-			{ date: "2026-11-21", dayNumber: 21, dayName: "Saturday", status: "weekend" },
-			{ date: "2026-11-22", dayNumber: 22, dayName: "Sunday", status: "weekend" },
-		],
-	},
-	{
-		employee_id: "2",
-		name: "Bessie Cooper",
-		position: "Product Designer",
-		division: "Product",
-		avatar_initial: "BC",
-		records: [
-			{ date: "2026-11-16", dayNumber: 16, dayName: "Monday", status: "present", duration: "8 Jam" },
-			{ date: "2026-11-17", dayNumber: 17, dayName: "Tuesday", status: "present", duration: "8 Jam" },
-			{ date: "2026-11-18", dayNumber: 18, dayName: "Wednesday", status: "absent" },
-			{ date: "2026-11-19", dayNumber: 19, dayName: "Thursday", status: "present", duration: "Aktif" },
-			{ date: "2026-11-20", dayNumber: 20, dayName: "Friday", status: "late", duration: "6j 24m" },
-			{ date: "2026-11-21", dayNumber: 21, dayName: "Saturday", status: "weekend" },
-			{ date: "2026-11-22", dayNumber: 22, dayName: "Sunday", status: "weekend" },
-		],
-	},
-	{
-		employee_id: "3",
-		name: "Brooklyn Jones",
-		position: "Marketing Officer",
-		division: "Marketing",
-		avatar_initial: "BJ",
-		records: [
-			{ date: "2026-11-16", dayNumber: 16, dayName: "Monday", status: "present", duration: "8j 12m" },
-			{ date: "2026-11-17", dayNumber: 17, dayName: "Tuesday", status: "late", duration: "3j 45m" },
-			{ date: "2026-11-18", dayNumber: 18, dayName: "Wednesday", status: "present", duration: "8 Jam" },
-			{ date: "2026-11-19", dayNumber: 19, dayName: "Thursday", status: "leave" },
-			{ date: "2026-11-20", dayNumber: 20, dayName: "Friday", status: "present", duration: "8 Jam" },
-			{ date: "2026-11-21", dayNumber: 21, dayName: "Saturday", status: "weekend" },
-			{ date: "2026-11-22", dayNumber: 22, dayName: "Sunday", status: "weekend" },
-		],
-	},
-];
+const card = "rounded-2xl border border-slate-200 bg-white shadow-sm";
+const field = "min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 shadow-xs focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
+const weekdays = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
-export default function AdminAttendanceView() {
-	const [searchQuery, setSearchQuery] = useState("");
-	const [selectedDate, setSelectedDate] = useState("2026-11-19");
-	const [activeStatusFilters, setActiveStatusFilters] = useState<AttendanceStatus[]>([
-		"present",
-		"late",
-		"leave",
-		"absent",
-	]);
+function Matrix({ data, selected, select, open }: {
+  data: AttendanceMonitoring; selected: string; select: (date: string) => void; open: (id: number) => void;
+}) {
+  return <div tabIndex={0} role="region" aria-label="Matriks absensi mingguan" className="overflow-x-auto rounded-t-2xl">
+    <table className="w-full min-w-[914px] table-fixed text-left text-xs">
+      <caption className="sr-only">Absensi mingguan dalam WIB. Pilih tanggal untuk melihat ringkasan harian.</caption>
+      <thead className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium uppercase tracking-wider text-slate-500">
+        <tr>
+          <th scope="col" className="sticky left-0 z-10 w-32 bg-slate-50 px-3 sm:w-48">Karyawan</th>
+          {data.summary.map(({ date }, index) => <th key={date} scope="col">
+            <button aria-pressed={date === selected} aria-current={date === data.today ? "date" : undefined}
+              className={"w-full cursor-pointer rounded-lg px-2 py-3 text-left hover:bg-emerald-100 " +
+                (date === selected ? "bg-emerald-50 text-emerald-800" : "")} onClick={() => select(date)}>
+              {weekdays[index]}<span className="block font-normal">{date.slice(8)} / {date.slice(5, 7)}
+                {date === data.today && <strong className="block">Hari ini</strong>}</span>
+              {date > data.today && <span className="block text-[11px] font-normal">Mendatang</span>}
+            </button>
+          </th>)}
+        </tr>
+      </thead>
+      <tbody>{data.employees.data.map(employee => {
+        const records = new Map(employee.attendances.map(record => [record.attendance_date, record]));
+        return <tr key={employee.id} className="border-t border-slate-100 transition-colors hover:bg-slate-50/60">
+          <th scope="row" className="sticky left-0 bg-white px-3 py-4 wrap-anywhere text-slate-900">
+            {employee.user.name}
+            <span className="mt-1 block font-normal text-slate-500">{employee.employee_code || "—"} · {employee.division?.name || "Tanpa divisi"}</span>
+            {!employee.user.is_active && <span className="font-normal text-slate-600">Nonaktif</span>}
+          </th>
+          {data.summary.map(({ date }) => {
+            const record = records.get(date);
+            const future = date > data.today;
+            const state = cellLabel(record, future);
+            const complete = record?.status === "completed";
+            const Icon = complete ? CheckCircle2 : Clock;
+            return <td key={date} className={"border-l border-slate-100 p-1 " + (future ? "bg-slate-50" : "")}>
+              {record ? <button onClick={() => open(record.id)}
+                aria-label={[employee.user.name, dateLabel(date), state, clock(record.check_in_at), clock(record.check_out_at)].join(", ")}
+                className="w-full cursor-pointer rounded-lg px-1 py-2 text-left hover:bg-emerald-50 focus-visible:ring-2">
+                <span className={"mb-1 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium " + (complete ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-800")}>
+                  <Icon size={13}/>{state}
+                </span>
+                <span className="whitespace-nowrap tabular-nums">{clock(record.check_in_at)} – {clock(record.check_out_at)}</span>
+              </button> : <span className="px-2 text-slate-500">{!future && <span aria-hidden>—</span>}<span className="sr-only">{state}</span></span>}
+            </td>;
+          })}
+        </tr>;
+      })}</tbody>
+    </table>
+  </div>;
+}
 
-	const toggleFilter = (status: AttendanceStatus) => {
-		setActiveStatusFilters((prev) =>
-			prev.includes(status)
-				? prev.filter((item) => item !== status)
-				: [...prev, status]
-		);
-	};
+function SummaryLoading() {
+  return <LoadingRegion label="Memuat ringkasan absensi" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
+  </LoadingRegion>;
+}
 
-	const filteredEmployees = MOCK_ADMIN_ATTENDANCE.filter((emp) =>
-		emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-		emp.position.toLowerCase().includes(searchQuery.toLowerCase())
-	);
+function Monitoring({ today }: { today: string }) {
+  const [selected, setSelected] = useState("");
+  const date = selected || today;
+  const [filters, setFilters] = useState(initialFilters);
+  const [picker, setPicker] = useState(false);
+  const [name, setName] = useState("");
+  const [detail, setDetail] = useState<number>();
+  const divisions = useDivisions({ status: "all", per_page: 20 });
+  const query = useAttendanceMonitoring(monitoringParams(filters, date));
+  const data = query.data?.data;
+  const day = data?.summary.find(d => d.date === date);
+  const page = data?.employees;
+  const first = monday(date);
+  function filter(changes: Partial<Filters>) {
+    setFilters(previous => updateFilters(previous, changes));
+  }
+  function select(value: string) {
+    if (monday(value) !== first) filter({});
+    setSelected(value === today ? "" : value);
+  }
 
-	const renderCellBadge = (status: AttendanceStatus, duration?: string) => {
-		if (!activeStatusFilters.includes(status) && status !== "weekend") {
-			return <span className="text-[11px] text-slate-300">-</span>;
-		}
+  return <>
+    <section className={card + " flex flex-wrap items-center justify-between gap-3 p-4"}>
+      <div className="flex flex-wrap items-center gap-2">
+        <button aria-label="Minggu sebelumnya" className={secondary} disabled={first < "1000-01-08"}
+          onClick={() => select(shiftDate(date, -7))}><ChevronLeft size={16}/></button>
+        <button className={secondary} onClick={() => select(today)}>Minggu ini</button>
+        <button aria-label="Minggu berikutnya" className={secondary} disabled={first > "9999-12-18"}
+          onClick={() => select(shiftDate(date, 7))}><ChevronRight size={16}/></button>
+      </div>
+      <span className="text-xs font-medium sm:text-sm">{dateLabel(first)} – {dateLabel(shiftDate(first, 6))}</span>
+      <label className="flex flex-wrap items-center gap-2 text-xs">Tanggal ringkasan
+        <input type="date" className={field} value={date} min="1000-01-06" max="9999-12-26"
+          onChange={e => { if (e.target.value && e.target.validity.valid) select(e.target.value); }}/>
+      </label>
+    </section>
+    {query.isLoading && <SummaryLoading />}
+    {!query.isError && day && <Summary day={day}/>}
+    <section className={card + " grid gap-3 p-4 min-[380px]:grid-cols-2 xl:grid-cols-4"}>
+      <button aria-label="Pilih karyawan" className={secondary + " min-w-0"} onClick={() => setPicker(true)}>
+        <span className="truncate">{filters.employee_id ? name : "Cari karyawan"}</span>
+      </button>
+      {divisions.isLoading ? <LoadingRegion label="Memuat divisi…"><Skeleton className="h-10" /></LoadingRegion> :
+      <select aria-label="Divisi" className={field} disabled={divisions.isPending} value={filters.division_id ?? ""}
+        onChange={e => filter({ division_id: Number(e.target.value) || undefined })}>
+        <option value="">Semua divisi</option>
+        {divisions.data?.pages.flatMap(p => p.data.data).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+      </select>}
+      <select aria-label="Status akun" className={field} value={filters.account_status}
+        onChange={e => filter({ account_status: e.target.value === "all" ? "all" : "active" })}>
+        <option value="active">Akun aktif</option><option value="all">Semua status akun</option>
+      </select>
+      <button className={secondary} onClick={() => { setFilters(initialFilters); setSelected(""); }}>Atur ulang</button>
+      {divisions.hasNextPage && <button className={secondary} disabled={divisions.isFetchingNextPage}
+        onClick={() => void divisions.fetchNextPage()}>Muat divisi lainnya</button>}
+      {divisions.isError && <Failure error={divisions.error} retry={() => void divisions.refetch()}/>}
+    </section>
+    {query.isError ? <Failure error={query.error} retry={() => void query.refetch()}/> :
+      query.isLoading ? <TableSkeleton columns={8} label="Memuat absensi…" /> :
+      !data || !page || !day || data.summary.length !== 7 ? <p role="alert">Data mingguan tidak tersedia.</p> :
+        <section className={card + " min-w-0"}>
+          {page.data.length ? <Matrix data={data} selected={date} select={select} open={setDetail}/> :
+            <div role="status" className="p-5 text-sm">{page.current_page > page.last_page ?
+              <button className={secondary} onClick={() => filter({})}>Kembali ke halaman pertama</button> :
+              "Tidak ada karyawan sesuai filter."}</div>}
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 p-4 text-xs">
+            <span>{page.total} karyawan · Waktu WIB · — Tanpa catatan</span>
+            <label>Baris <select className={field} value={filters.per_page} onChange={e => filter({ per_page: Number(e.target.value) })}>
+              {[10, 25, 50].map(n => <option key={n}>{n}</option>)}
+            </select></label>
+            <div className="flex items-center gap-2">
+              <button className={secondary} aria-label="Halaman sebelumnya" disabled={page.current_page <= 1}
+                onClick={() => filter({ page: page.current_page - 1 })}><ChevronLeft size={16}/></button>
+              Halaman {page.current_page} dari {page.last_page}
+              <button className={secondary} aria-label="Halaman berikutnya" disabled={page.current_page >= page.last_page}
+                onClick={() => filter({ page: page.current_page + 1 })}><ChevronRight size={16}/></button>
+            </div>
+          </footer>
+        </section>}
+    {picker && <EmployeePicker filters={filters} close={() => setPicker(false)} choose={(label, id) => {
+      filter({ employee_id: id }); setName(label); setPicker(false);
+    }}/>}
+    {detail && <AttendanceDetailModal admin id={detail} close={() => setDetail(undefined)}/>}
+  </>;
+}
 
-		switch (status) {
-			case "present":
-				return (
-					<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-						<CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-						<span>{duration || "Hadir"}</span>
-					</span>
-				);
-			case "late":
-				return (
-					<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/70">
-						<Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-						<span>{duration || "Terlambat"}</span>
-					</span>
-				);
-			case "leave":
-				return (
-					<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200/70">
-						<FileMinus2 className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-						<span>Izin / Cuti</span>
-					</span>
-				);
-			case "absent":
-				return (
-					<span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/70">
-						<XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-						<span>Tidak Hadir</span>
-					</span>
-				);
-			default:
-				return null;
-		}
-	};
-
-	const daysHeader = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
-
-	return (
-		<div className="flex flex-col gap-5">
-			{/* Top Header */}
-			<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-				<div>
-					<h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-						Absensi Karyawan
-					</h1>
-					<p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-						Analisis data kehadiran dan riwayat absensi karyawan.
-					</p>
-				</div>
-
-				<button
-					type="button"
-					onClick={() => alert("Mengunduh laporan absensi...")}
-					className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
-				>
-					<Download className="w-4 h-4" />
-					<span>Unduh Laporan</span>
-				</button>
-			</div>
-
-			{/* 4 Summary Cards */}
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col gap-3">
-					<div className="flex items-center gap-2 text-slate-600 text-xs font-semibold">
-						<CheckCircle2 className="w-4 h-4 text-emerald-600" />
-						<span>Hadir Hari Ini</span>
-					</div>
-					<div className="flex items-baseline justify-between">
-						<span className="text-2xl font-bold text-slate-900">40</span>
-						<span className="text-xs text-slate-400">124 Karyawan Tersisa</span>
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col gap-3">
-					<div className="flex items-center gap-2 text-slate-600 text-xs font-semibold">
-						<Clock className="w-4 h-4 text-amber-500" />
-						<span>Terlambat Masuk</span>
-					</div>
-					<div className="flex items-baseline justify-between">
-						<span className="text-2xl font-bold text-slate-900">26</span>
-						<span className="text-xs text-slate-400">12 Karyawan Tepat Waktu</span>
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col gap-3">
-					<div className="flex items-center gap-2 text-slate-600 text-xs font-semibold">
-						<FileMinus2 className="w-4 h-4 text-purple-600" />
-						<span>Izin / Cuti</span>
-					</div>
-					<div className="flex items-baseline justify-between">
-						<span className="text-2xl font-bold text-slate-900">04</span>
-						<span className="text-xs text-slate-400">Izin Disetujui</span>
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col gap-3">
-					<div className="flex items-center gap-2 text-slate-600 text-xs font-semibold">
-						<XCircle className="w-4 h-4 text-rose-600" />
-						<span>Tidak Hadir</span>
-					</div>
-					<div className="flex items-baseline justify-between">
-						<span className="text-2xl font-bold text-slate-900">01</span>
-						<span className="text-xs text-slate-400">Tanpa Keterangan</span>
-					</div>
-				</div>
-			</div>
-
-			{/* Search, Filter Chips & Date Picker */}
-			<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col gap-3">
-				<div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-					{/* Search Input */}
-					<div className="relative w-full md:max-w-xs">
-						<Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-						<input
-							type="text"
-							placeholder="Cari nama atau posisi karyawan..."
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-						/>
-					</div>
-
-					{/* Right Controls: Filter & Date */}
-					<div className="flex flex-wrap items-center gap-2">
-						<button
-							type="button"
-							onClick={() =>
-								setActiveStatusFilters(["present", "late", "leave", "absent"])
-							}
-							className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer"
-						>
-							<SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-							<span>Reset Filter ({activeStatusFilters.length})</span>
-						</button>
-
-						<div className="relative flex items-center">
-							<Calendar className="w-3.5 h-3.5 absolute left-3 text-slate-500 pointer-events-none" />
-							<input
-								type="date"
-								value={selectedDate}
-								onChange={(e) => setSelectedDate(e.target.value)}
-								className="pl-8 pr-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 cursor-pointer"
-							/>
-						</div>
-					</div>
-				</div>
-
-				{/* Active Filter Chips */}
-				<div className="flex flex-wrap items-center gap-2">
-					{(
-						[
-							{ key: "present", label: "Hadir" },
-							{ key: "late", label: "Terlambat" },
-							{ key: "leave", label: "Izin / Cuti" },
-							{ key: "absent", label: "Tidak Hadir" },
-						] as { key: AttendanceStatus; label: string }[]
-					).map((chip) => {
-						const isActive = activeStatusFilters.includes(chip.key);
-						return (
-							<button
-								key={chip.key}
-								type="button"
-								onClick={() => toggleFilter(chip.key)}
-								className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${isActive
-									? "bg-slate-100 text-slate-700 border border-slate-200"
-									: "bg-white text-slate-400 border border-dashed border-slate-200"
-									}`}
-							>
-								<span>{chip.label}</span>
-								{isActive && <X className="w-3 h-3 text-slate-500" />}
-							</button>
-						);
-					})}
-				</div>
-			</div>
-
-			{/* Weekly Attendance Matrix Table */}
-			<div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-				<div className="overflow-x-auto">
-					<table className="w-full text-left border-collapse min-w-[900px]">
-						<thead>
-							<tr className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500">
-								<th className="py-3.5 px-4 w-56 sticky left-0 bg-slate-50 z-10 border-r border-slate-200/60">
-									Karyawan
-								</th>
-								{daysHeader.map((day) => (
-									<th
-										key={day}
-										className="py-3.5 px-3 font-semibold text-slate-600 border-r border-slate-100 last:border-r-0"
-									>
-										{day}
-									</th>
-								))}
-							</tr>
-						</thead>
-						<tbody className="divide-y divide-slate-200/80 text-sm">
-							{filteredEmployees.map((emp) => (
-								<tr key={emp.employee_id} className="hover:bg-slate-50/40 transition-colors">
-									{/* Kolom Karyawan */}
-									<td className="py-3.5 px-4 sticky left-0 bg-white z-10 border-r border-slate-200/60">
-										<div className="flex items-center gap-3">
-											<div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
-												{emp.avatar_initial}
-											</div>
-											<div>
-												<div className="font-semibold text-slate-900 text-xs sm:text-sm">
-													{emp.name}
-												</div>
-												<div className="text-[11px] text-slate-400">
-													{emp.position}
-												</div>
-											</div>
-										</div>
-									</td>
-
-									{/* 7 Sel Kotak Harian */}
-									{emp.records.map((rec) => {
-										const isWeekend = rec.status === "weekend";
-										return (
-											<td
-												key={rec.date}
-												style={
-													isWeekend
-														? {
-															backgroundImage:
-																"repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #f1f5f9 6px, #f1f5f9 12px)",
-														}
-														: undefined
-												}
-												className="p-2.5 h-20 align-top border-r border-slate-100 last:border-r-0 min-w-[125px]"
-											>
-												<div className="flex flex-col justify-between h-full gap-2">
-													<span className="text-[11px] font-medium text-slate-400">
-														{rec.dayNumber}
-													</span>
-													<div>{renderCellBadge(rec.status, rec.duration)}</div>
-												</div>
-											</td>
-										);
-									})}
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-			</div>
-		</div>
-	);
+export default function AdminAttendancePage() {
+  const server = useAttendanceMonitoring({ per_page: 1 });
+  useDayChange(server.data?.data.today);
+  const today = server.data?.data.today;
+  return <div className="flex min-w-0 flex-col gap-5 text-slate-700">
+    <header>
+      <h1 className="text-lg md:text-2xl font-bold text-slate-900 tracking-tight">Absensi Karyawan</h1>
+      <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Pantau kehadiran harian dan riwayat absensi mingguan.</p>
+    </header>
+    {server.isError ? <Failure error={server.error} retry={() => void server.refetch()}/> :
+      today ? <Monitoring today={today}/> : server.isLoading ? <>
+        <LoadingRegion label="Memuat tanggal hari ini…" className={card + " flex flex-wrap justify-between gap-3 p-4"}>
+          <Skeleton className="h-10 w-44" /><Skeleton className="h-10 w-48" />
+        </LoadingRegion>
+        <SummaryLoading />
+        <LoadingRegion label="Memuat filter" className={card + " grid gap-3 p-4 min-[380px]:grid-cols-2 xl:grid-cols-4"}>
+          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-10" />)}
+        </LoadingRegion>
+        <TableSkeleton columns={8} label="Memuat absensi…" />
+      </> : <p role="alert">Tanggal hari ini tidak tersedia.</p>}
+  </div>;
 }

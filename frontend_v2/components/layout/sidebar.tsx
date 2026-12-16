@@ -1,26 +1,22 @@
 "use client";
 
+import Brand from "@/components/layout/Brand";
 import { useState } from "react";
+import { pageAccess } from "@/lib/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
-  Target,
-  Calendar,
+  Calendar, FileText, Target, PieChart, Settings,
   Building2,
-  BarChart3,
-  FileText,
-  Settings,
-  HelpCircle,
-  LogOut,
   X,
   ChevronDown,
   Network,
   Users,
-  PieChart,
+  type LucideIcon,
 } from "lucide-react";
 
-const menuGroup = [
+const menuGroup: MenuItem[] = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
     name: "Data Master",
@@ -32,38 +28,35 @@ const menuGroup = [
   },
   { name: "Target & Tugas", href: "/targets", icon: Target },
   { name: "Absensi", href: "/attendance", icon: Calendar },
-  {
-    name: "Reporting",
-    icon: FileText,
-    children: [
-      { name: "Laporan Kinerja", href: "/reports", icon: PieChart },
-      { name: "Analitik Pemasaran", href: "/marketing-analytics", icon: BarChart3 },
-    ],
-  },
+  { name: "Laporan Harian", href: "/daily-reports", icon: FileText },
 ];
 
-const generalGroup = [
-  { name: "Settings", href: "/settings", icon: Settings },
-  { name: "Help", href: "/help", icon: HelpCircle },
-  { name: "Logout", href: "#", icon: LogOut },
-];
+const reporting: MenuLink[] = [{ name: "Laporan Kinerja", href: "/reports", icon: PieChart }];
+const general: MenuLink[] = [{ name: "Settings", href: "/settings", icon: Settings }];
+
+type MenuLink = { name: string; href: string; icon: LucideIcon };
+type MenuItem = MenuLink | { name: string; icon: LucideIcon; children: MenuLink[] };
 
 function NavGroup({
+  role,
   label,
   items,
   collapsed,
+  onExpand,
   onNavigate,
 }: {
+  role: string;
   label: string;
-  items: any[];
+  items: MenuItem[];
   collapsed: boolean;
+  onExpand?: () => void;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
   const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
 
   const toggleSubMenu = (name: string) => {
-    if (collapsed) return;
+    if (collapsed) onExpand?.();
     setOpenSubMenus((prev) => ({ ...prev, [name]: !prev[name] }));
   };
 
@@ -77,18 +70,18 @@ function NavGroup({
       <div className="flex flex-col gap-1">
         {items.map((item) => {
           const Icon = item.icon;
-          const hasChildren = item.children && item.children.length > 0;
+          const hasChildren = "children" in item;
 
           const isChildActive = hasChildren
             ? item.children.some(
-                (child: any) =>
+                (child: MenuLink) =>
                   pathname === child.href || pathname.startsWith(child.href)
               )
             : false;
 
           const active =
-            pathname === item.href ||
-            (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
+            (!hasChildren && pathname === item.href) ||
+            (!hasChildren && item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
             isChildActive;
 
           const isOpen = openSubMenus[item.name] || isChildActive;
@@ -97,6 +90,7 @@ function NavGroup({
             return (
               <div key={item.name} className="flex flex-col">
                 <button
+                  aria-expanded={!collapsed && Boolean(isOpen)}
                   onClick={() => toggleSubMenu(item.name)}
                   title={collapsed ? item.name : undefined}
                   className={`relative flex h-11 w-full items-center gap-[14px] px-4 text-[16px] rounded-xl transition-colors duration-200 text-left ${
@@ -129,7 +123,7 @@ function NavGroup({
                 {/* Sub-menu items tanpa titik hijau di sebelah kanan */}
                 {!collapsed && isOpen && (
                   <div className="flex flex-col pl-4 pr-3 py-1 gap-1">
-                    {item.children.map((child: any) => {
+                    {item.children.map((child: MenuLink) => {
                       const ChildIcon = child.icon;
                       const childActive = pathname === child.href;
                       return (
@@ -160,7 +154,17 @@ function NavGroup({
             );
           }
 
-          // Menu biasa tanpa anak
+          if (pageAccess(item.href, role) === "pending") {
+            return (
+              <button key={item.href} disabled title={item.name + " — Dalam pengembangan"}
+                aria-label={item.name + ", dalam pengembangan"}
+                className={`flex h-11 w-full cursor-not-allowed items-center gap-[14px] rounded-xl text-left text-[16px] text-[color:var(--sidebar-muted)] ${collapsed ? "justify-center px-0" : "px-4"}`}>
+                <Icon className="h-5 w-5 shrink-0" strokeWidth={2} />
+                {!collapsed && <span className="truncate">{item.name}</span>}
+              </button>
+            );
+          }
+
           return (
             <Link
               key={item.name}
@@ -194,12 +198,28 @@ function NavGroup({
 }
 
 export default function Sidebar({
+  role,
   collapsed,
   onClose,
+  onExpand,
 }: {
+  onExpand?: () => void;
+  role: string;
   collapsed: boolean;
   onClose?: () => void;
 }) {
+  const groups = [
+    { label: "Menu", items: menuGroup },
+    { label: "Reporting", items: reporting },
+    { label: "General", items: general },
+  ].map(group => ({
+    ...group,
+    items: group.items.filter(item => "children" in item
+      ? item.children.every(child => pageAccess(child.href, role) === "available")
+      : pageAccess(item.href, role) !== "denied"),
+  })).filter(group => group.items.length);
+  const hasPending = groups.some(group => group.items.some(item =>
+    !("children" in item) && pageAccess(item.href, role) === "pending"));
   return (
     <>
       {onClose && (
@@ -224,25 +244,10 @@ export default function Sidebar({
               collapsed ? "justify-center" : "justify-between"
             }`}
           >
-            {collapsed ? (
-              <div className="flex h-10 w-10 items-center justify-center">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--sidebar-green)] text-white">
-                  <span className="h-3 w-3 rounded-full border-2 border-white" />
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--sidebar-green)] text-white">
-                  <span className="h-3 w-3 rounded-full border-2 border-white" />
-                </div>
-                <span className="text-[22px] font-semibold text-[#111111]">
-                  Donezo
-                </span>
-              </div>
-            )}
+            <Brand collapsed={collapsed} />
             {!collapsed && onClose && (
               <button
-                onClick={onClose}
+                aria-label="Tutup navigasi" onClick={onClose}
                 className="rounded-lg p-1 text-[color:var(--sidebar-muted)] hover:bg-black/5 lg:hidden"
               >
                 <X className="h-5 w-5" />
@@ -251,20 +256,14 @@ export default function Sidebar({
           </div>
 
           <div className="flex-1 overflow-y-auto overflow-x-hidden pt-6">
-            <NavGroup
-              label="Menu"
-              items={menuGroup}
-              collapsed={collapsed}
-              onNavigate={onClose}
-            />
-            <div className="mt-7">
-              <NavGroup
-                label="General"
-                items={generalGroup}
-                collapsed={collapsed}
-                onNavigate={onClose}
-              />
-            </div>
+            {groups.map(({ label, items }, index) => (
+              <div key={label} className={index ? "mt-7" : undefined}>
+                <NavGroup label={label} items={items} role={role} collapsed={collapsed}
+                  onExpand={onExpand} onNavigate={onClose} />
+              </div>
+            ))}
+            {!collapsed && hasPending && <p className="mt-5 px-4 text-xs text-[#66716b]">Menu nonaktif masih dalam pengembangan.</p>}
+
           </div>
         </div>
       </aside>

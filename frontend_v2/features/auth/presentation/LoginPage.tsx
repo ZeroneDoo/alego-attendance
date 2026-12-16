@@ -1,8 +1,8 @@
 
 "use client";
 
+import Brand from "@/components/layout/Brand";
 import {
-  Fingerprint,
   BarChart3,
   TrendingUp,
   ShieldCheck,
@@ -47,14 +47,7 @@ export default function LoginPage() {
         <div className="col-span-1 lg:col-span-6 flex flex-col justify-between px-6 sm:px-12 xl:px-16 py-10 lg:py-14 bg-white z-10">
 
           {/* Top Logo */}
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100">
-              <Fingerprint className="w-5 h-5" />
-            </div>
-            <span className="font-bold text-base text-slate-900 tracking-tight">
-              WorkTrack
-            </span>
-          </div>
+          <Brand login />
 
           {/* Komponen Form Login */}
           <LoginForm
@@ -64,7 +57,7 @@ export default function LoginPage() {
 
           {/* Footer Links */}
           {/* <div className="text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-100 pt-4">
-            <span>Copyright © WorkTrack, All Right Reserved</span>
+            <span>Copyright © Alego, All Right Reserved</span>
             <div className="flex items-center gap-4">
               <a href="#" className="hover:underline">Term & Condition</a>
               <span>•</span>
@@ -141,7 +134,7 @@ export default function LoginPage() {
               A Unified Hub for Smarter Organization Management
             </h2>
             <p className="text-xs text-slate-300 mt-1 max-w-md mx-auto leading-relaxed">
-              WorkTrack empowers you with a unified command center—delivering deep insights and a 360° view of your entire workforce.
+              Kelola data karyawan dan pantau absensi melalui Alego.
             </p>
           </div>
 

@@ -1,60 +1,64 @@
-import { attendanceOverview } from "@/data/mock-data";
+import { Skeleton, LoadingRegion } from "@/components/ui/Skeleton";
+import Summary from "@/features/attendance/presentation/components/AttendanceSummary";
+import { useAttendanceMonitoring } from "@/features/attendance/presentation/hooks/useAttendances";
+import { clock } from "@/features/attendance/presentation/attendance";
+import { monday } from "@/features/attendance/presentation/monitoring";
+import { Failure } from "@/features/attendance/presentation/components/AttendanceDialog";
+import AttendanceChart from "./AttendanceChart";
+import { useDayChange } from "@/features/attendance/presentation/hooks/useDayChange";
 
-export default function AttendanceOverview() {
-  const { present, late, absent, percentage } = attendanceOverview;
 
-  return (
-    <div className="flex h-full flex-col rounded-2xl border border-[#e8ece9] bg-white p-5 shadow-sm">
-      <h3 className="text-base font-semibold text-[#151a17]">Attendance Overview</h3>
-
-      <div className="mt-4 space-y-3">
-        <Row label="Present" value={present} color="#087a50" barColor="bg-[#087a50]" />
-        <Row label="Late" value={late} color="#63b99a" barColor="bg-[#63b99a]" />
-        <Row label="Absent" value={absent} color="#89938d" barColor="bg-[#89938d]" />
-      </div>
-
-      <div className="mt-5 flex items-center justify-between rounded-xl bg-[#f7faf8] px-4 py-3">
-        <span className="text-sm font-medium text-[#66716b]">Attendance Rate</span>
-        <span className="text-lg font-bold text-[#087a50]">{percentage}%</span>
-      </div>
-
-      <div className="mt-auto pt-5">
-        <div className="rounded-xl bg-[#f0f8f3] p-3.5">
-          <p className="text-sm font-semibold text-[#064b35]">Attendance Monitoring</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#66716b]">
-            Check employee attendance records and identify employees who have not checked in.
-          </p>
-        </div>
-        <button className="mt-3 w-full rounded-xl bg-[#064b35] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#043a29]">
-          View Attendance
-        </button>
-      </div>
+function OverviewLoading({ loading }: { loading: boolean }) {
+  if (!loading) return <p role="status">Ringkasan belum tersedia.</p>;
+  return <LoadingRegion label="Memuat ringkasan mingguan…" className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-24 rounded-2xl"/>)}</div>
+    <div className="space-y-5 rounded-2xl border border-border bg-white p-5">
+      <Skeleton className="h-6 w-40" /><Skeleton className="h-5 w-3/4" /><Skeleton className="h-2" />
+      {[1, 2, 3].map(i => <Skeleton key={i} className="h-4 w-1/2" />)}
     </div>
-  );
+    <div className="space-y-5 rounded-2xl border border-border bg-white p-5">
+      <Skeleton className="h-6 w-2/3" /><Skeleton className="h-40" />
+    </div>
+  </LoadingRegion>;
 }
 
-function Row({
-  label,
-  value,
-  color,
-  barColor,
-}: {
-  label: string;
-  value: number;
-  color: string;
-  barColor: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <div className={`h-2.5 w-2.5 shrink-0 rounded-full ${barColor}`} />
-      <span className="w-16 text-sm text-[#66716b]">{label}</span>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#f0f2f0]">
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${(value / 128) * 100}%`, backgroundColor: color }}
-        />
-      </div>
-      <span className="w-8 text-right text-sm font-semibold text-[#151a17]">{value}</span>
+function CurrentWeek({ date }: { date: string }) {
+  const week = useAttendanceMonitoring({ week_start: monday(date), per_page: 5 });
+  if (week.isError) return <Failure error={week.error} retry={() => void week.refetch()}/>;
+  if (week.isPending) return <OverviewLoading loading={week.isLoading} />;
+  const data = week.data.data;
+  const day = data.summary.find(item => item.date === data.today);
+  if (!day || data.summary.length !== 7) return <p role="alert">Ringkasan minggu ini tidak tersedia.</p>;
+  return <div className="space-y-4">
+    <Summary day={day} title="Absensi hari ini"/>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h3 className="mb-3 font-semibold">Waktu absensi (WIB)</h3>
+        {!data.employees.data.length ? <p className="text-sm">Belum ada karyawan aktif.</p> :
+          <table className="w-full table-fixed text-left text-sm">
+            <thead className="bg-slate-50/70 text-xs font-medium text-slate-500"><tr>
+              <th className="w-2/5 p-2">Karyawan</th><th>Masuk</th><th>Keluar</th>
+            </tr></thead>
+            <tbody className="divide-y divide-slate-100">{data.employees.data.map(person => {
+              const entry = person.attendances.find(item => item.attendance_date === day.date);
+              return <tr key={person.id}>
+                <td className="p-2 wrap-anywhere">{person.user.name}</td>
+                <td>{clock(entry?.check_in_at)}</td><td>{clock(entry?.check_out_at)}</td>
+              </tr>;
+            })}</tbody>
+          </table>}
+      </section>
+      <AttendanceChart days={data.summary} today={data.today}/>
     </div>
-  );
+  </div>;
+}
+
+export default function AttendanceOverview() {
+  const server = useAttendanceMonitoring({ per_page: 1 });
+  useDayChange(server.data?.data.today);
+  return <section className="space-y-4">
+    {server.isError ? <Failure error={server.error} retry={() => void server.refetch()}/> :
+      server.isPending ? <OverviewLoading loading={server.isLoading} /> :
+        <CurrentWeek date={server.data.data.today}/>}
+  </section>;
 }

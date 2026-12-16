@@ -17,11 +17,6 @@ export const authOptions: NextAuthOptions = {
             },
 
             async authorize(credentials) {
-                console.log("[AUTH] Credentials received:", {
-                    email: credentials?.email,
-                    hasPassword: !!credentials?.password,
-                });
-
                 if (!credentials?.email || !credentials?.password) {
                     console.error("[AUTH] Email or password is missing");
                     return null;
@@ -29,8 +24,6 @@ export const authOptions: NextAuthOptions = {
 
                 try {
                     const url = `${process.env.LARAVEL_API_URL}/api/auth/login`;
-
-                    console.log("[AUTH] Requesting Laravel:", url);
 
                     const response = await fetch(url, {
                         method: "POST",
@@ -46,14 +39,6 @@ export const authOptions: NextAuthOptions = {
                     });
 
                     const result = await response.json().catch(() => null);
-
-                    console.log("[AUTH] Laravel status:", response.status);
-                    console.log("[AUTH] Laravel response:", {
-                        success: result?.success,
-                        message: result?.message,
-                        hasUser: !!result?.data?.user,
-                        hasToken: !!result?.data?.token,
-                    });
 
                     if (!response.ok || !result?.success) {
                         console.error("[AUTH] Laravel authentication failed");
@@ -72,8 +57,6 @@ export const authOptions: NextAuthOptions = {
                         return null;
                     }
 
-                    console.log("[AUTH] Authentication successful:", user.email);
-
                     return {
                         id: String(user.id),
                         name: user.name,
@@ -83,8 +66,8 @@ export const authOptions: NextAuthOptions = {
                         laravelAccessToken: token,
                     };
 
-                } catch (error) {
-                    console.error("[AUTH] Unexpected error:", error);
+                } catch {
+                    console.error("[AUTH] Permintaan login gagal diproses.");
                     return null;
                 }
             }

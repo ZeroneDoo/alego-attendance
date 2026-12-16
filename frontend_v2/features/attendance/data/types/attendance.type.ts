@@ -1,41 +1,93 @@
-export type UserRole = "super_admin" | "admin" | "employee";
+import type { PaginatedResponse } from "@/lib/types";
+import type { EmployeeUser } from "@/features/employee/data/types/employee.type";
+import type { Division } from "@/features/division/data/types/division.type";
 
-export type AttendanceStatus =
-    | "present"   // Hadir tepat waktu / durasi normal (Hijau/Emerald)
-    | "late"      // Terlambat / durasi kurang (Kuning/Amber)
-    | "leave"     // Cuti / Izin (Ungu)
-    | "absent"    // Tidak hadir / Alpha (Merah)
-    | "holiday"   // Libur Nasional
-    | "weekend";  // Hari libur / akhir pekan (Arsir abu-abu)
+export type AttendanceStatus = "checked_in" | "completed";
+export type AttendancePhotoKind = "check-in" | "check-out";
 
-export interface AttendanceDetailData {
-    dateStr: string; // Format: "YYYY-MM-DD"
-    dayNumber: number;
-    status?: AttendanceStatus;
-    checkIn?: string | null;
-    checkOut?: string | null;
-    photoUrl?: string | null;
-    address?: string | null;
-    note?: string;
-    holidayName?: string;
+export type CheckInPayload = {
+  photo: File;
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+};
+export type CheckOutPayload = CheckInPayload;
+
+export type PersonalAttendanceParams = {
+  page?: number;
+  per_page?: number;
+  limit?: number;
+  date?: string;
+  start_date?: string;
+  end_date?: string;
+  week_start?: string;
+};
+
+export type AttendanceParams = PersonalAttendanceParams & {
+  employee_id?: number;
+  division_id?: number;
+  account_status?: "active" | "all";
+};
+export type MonitoringParams = AttendanceParams;
+
+export interface AttendanceEmployee {
+  id: number;
+  user_id: number;
+  division_id: number | null;
+  employee_code: string | null;
+  user: Pick<EmployeeUser, "name" | "is_active"> & { id: number };
+  division: (Pick<Division, "name"> & { id: number }) | null;
 }
 
-export interface DailyAttendanceRecord {
-    date: string;
-    dayNumber: number;
-    dayName: string;
-    status: AttendanceStatus;
-    duration?: string;
-    checkIn?: string;
-    checkOut?: string;
-    holidayName?: string;
+export interface AttendanceCell {
+  id: number;
+  employee_id: number;
+  attendance_date: string;
+  check_in_at: string | null;
+  check_out_at?: string | null;
+  status: AttendanceStatus;
+  duration_seconds: number | null;
+  has_check_in_photo: boolean;
+  has_check_out_photo: boolean;
 }
 
-export interface EmployeeAttendanceRow {
-    employee_id: string;
-    name: string;
-    position: string;
-    division: string;
-    avatar_initial: string;
-    records: DailyAttendanceRecord[];
+export interface AttendanceRecord extends AttendanceCell {
+  check_in_latitude: string | null;
+  check_in_longitude: string | null;
+  check_in_address?: string | null;
+  check_out_latitude?: string | null;
+  check_out_longitude?: string | null;
+  check_out_address?: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export type AdminAttendanceRecord = AttendanceRecord & { employee: AttendanceEmployee };
+export type AttendancePage<T> = PaginatedResponse<T> & {
+  from: number | null;
+  to: number | null;
+  path: string;
+  first_page_url: string;
+  last_page_url: string;
+  prev_page_url: string | null;
+  next_page_url: string | null;
+  links: { url: string | null; label: string; active: boolean }[];
+};
+
+export type TodayAttendance = { date: string; attendance: AttendanceRecord | null };
+export type AttendanceCalendar = { month: string; today: string; attendances: AttendanceRecord[] };
+export type MonitoringEmployee = AttendanceEmployee & { attendances: AttendanceCell[] };
+
+export interface DailyMonitoringSummary {
+  date: string;
+  checked_in: number;
+  checked_out: number;
+  no_check_in: number;
+  awaiting_check_out: number;
+}
+
+export interface AttendanceMonitoring {
+  today: string;
+  summary: DailyMonitoringSummary[];
+  employees: AttendancePage<MonitoringEmployee>;
 }

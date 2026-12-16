@@ -17,7 +17,7 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if(!$user || !in_array($user->role, $roles)) {
+        if (!$user || !$user->is_active || !in_array($user->role, $roles, true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Kamu tidak memiliki akses',

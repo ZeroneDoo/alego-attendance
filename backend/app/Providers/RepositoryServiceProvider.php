@@ -2,26 +2,24 @@
 
 namespace App\Providers;
 
-use App\Interfaces\{
-    ActivityRepositoryInterface,
-    AttendanceRepositoryInterface,
-    AuthRepositoryInterface,
-    DailyReportRepositoryInterface,
-    DivisionRepositoryInterface,
-    EmployeeRepositoryInterface,
-    MarketingPostAnalysisRepositoryInterface,
-    TargetRepositoryInterface
-};
-use App\Repositories\{
-    ActivityRepository,
-    AttendanceRepository,
-    AuthRepository,
-    DailyReportRepository,
-    DivisionRepository,
-    EmployeeRepository,
-    MarketingPostAnalysisRepository,
-    TargetRepository
-};
+use App\Interfaces\ActivityRepositoryInterface;
+use App\Interfaces\AttendanceRepositoryInterface;
+use App\Interfaces\AuthRepositoryInterface;
+use App\Interfaces\DailyReportRepositoryInterface;
+use App\Interfaces\DivisionRepositoryInterface;
+use App\Interfaces\EmployeeRepositoryInterface;
+use App\Interfaces\MarketingPostAnalysisRepositoryInterface;
+use App\Interfaces\TargetRepositoryInterface;
+use App\Interfaces\WorkScheduleRepositoryInterface;
+use App\Repositories\ActivityRepository;
+use App\Repositories\AttendanceRepository;
+use App\Repositories\AuthRepository;
+use App\Repositories\DailyReportRepository;
+use App\Repositories\DivisionRepository;
+use App\Repositories\EmployeeRepository;
+use App\Repositories\MarketingPostAnalysisRepository;
+use App\Repositories\TargetRepository;
+use App\Repositories\WorkScheduleRepository;
 use Illuminate\Support\ServiceProvider;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -31,6 +29,7 @@ class RepositoryServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(WorkScheduleRepositoryInterface::class, WorkScheduleRepository::class);
         $this->app->bind(DivisionRepositoryInterface::class, DivisionRepository::class);
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);

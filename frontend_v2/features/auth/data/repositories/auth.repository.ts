@@ -1,4 +1,3 @@
-import { LogOut } from "lucide-react";
 import { authService } from "../services/auth.service";
 import { LoginRequest } from "../types/auth.type";
 

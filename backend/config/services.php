@@ -2,6 +2,11 @@
 
 return [
 
+    'attendance_geocoding' => [
+        'url' => env('ATTENDANCE_NOMINATIM_URL'),
+        'user_agent' => env('ATTENDANCE_NOMINATIM_USER_AGENT', 'Alego-Attendance/1.0'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

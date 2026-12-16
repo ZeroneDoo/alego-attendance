@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import {
     useState,
     useRef,
@@ -65,6 +66,7 @@ export default function DivisionPage() {
     const {
         data,
         isPending,
+        isLoading,
         isError,
         error,
         fetchNextPage,
@@ -305,12 +307,13 @@ export default function DivisionPage() {
                                 <DivisionFilter
                                     statusFilter={statusFilter}
                                     onStatusChange={setStatusFilter}
-                                    filteredCount={items.length}
-                                    totalCount={totalCount}
+                                    filteredCount={data ? items.length : undefined}
+                                    totalCount={data ? totalCount : undefined}
                                 />
                             )}
 
-                            {!isFilterOpen && (
+                            {!isFilterOpen && isLoading && <Skeleton className="h-4 w-36" />}
+                            {!isFilterOpen && data && (
                                 <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 px-0.5 text-[11px] md:text-xs">
                                     <span className="text-slate-500 font-medium">
                                         Menampilkan{" "}
@@ -338,12 +341,8 @@ export default function DivisionPage() {
                 )}
 
                 {/* INITIAL LOADING */}
-                {isPending && (
-                    <div className="py-12 flex items-center justify-center gap-2 text-emerald-600 text-sm">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        Memuat data divisi...
-                    </div>
-                )}
+                {isPending && !isLoading && <p role="status">Periksa koneksi Anda.</p>}
+                {isLoading && <TableSkeleton label="Memuat data divisi..." columns={3} />}
 
                 {/* TABLE */}
                 {!isPending && !isError && (

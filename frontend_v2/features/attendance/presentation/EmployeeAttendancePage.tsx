@@ -1,487 +1,175 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import {
-	Calendar as CalendarIcon,
-	CheckCircle2,
-	Clock,
-	FileMinus2,
-	XCircle,
-	LogIn,
-	Sparkles,
-} from "lucide-react";
-import type { AttendanceDetailData, AttendanceStatus } from "../data/types/attendance.type";
+import { LoadingRows, LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
+import { useState } from "react";
 import AttendanceDetailModal from "./components/AttendanceDetailModal";
+import { ChevronLeft, ChevronRight, CheckCircle2, Clock, LogIn, LogOut } from "lucide-react";
+import type { AttendanceRecord } from "../data/types/attendance.type";
+import { useAttendanceCalendar, useMyAttendance, useTodayAttendance } from "./hooks/useAttendances";
+import { actionFor, clock, dateLabel, monthGrid, summary } from "./attendance";
+import AttendanceCapture from "./components/AttendanceCapture";
+import { useDayChange } from "./hooks/useDayChange";
+import { Failure, primary, secondary } from "./components/AttendanceDialog";
 
-interface CalendarDayCell {
-	dayNumber: number | null;
-	dateStr?: string;
-	status?: AttendanceStatus;
-	checkIn?: string | null;
-	checkOut?: string | null;
-	photoUrl?: string | null;
-	address?: string | null;
-	note?: string;
-	holidayName?: string;
+const card = "rounded-2xl border border-slate-200 bg-white shadow-sm";
+const weekdays = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+
+function status(record: AttendanceRecord) {
+  return record.status === "completed" ? "Selesai" : "Belum check-out";
 }
 
-interface HolidayEntry {
-	date: string;
-	name: string;
+type OpenDetail = { open: (id: number) => void };
+
+function CalendarLoading() {
+  return <LoadingRegion label="Memuat kalender…" className="space-y-4">
+    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+      {[1, 2, 3].map(i => <Skeleton key={i} className="h-28 sm:h-20" />)}
+    </div>
+    <div className="grid grid-cols-7 gap-1">
+      {Array.from({ length: 35 }, (_, i) => <Skeleton key={i} className="h-12 sm:h-16" />)}
+    </div>
+  </LoadingRegion>;
 }
 
-const HATCHED_BG_STYLE: React.CSSProperties = {
-	backgroundImage:
-		"repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 6px, #f1f5f9 6px, #f1f5f9 12px)",
-};
+function Calendar({ currentMonth, open }: { currentMonth: string } & OpenDetail) {
+  const [selected, select] = useState("");
+  const month = selected || currentMonth;
+  const grid = monthGrid(month);
+  const query = useAttendanceCalendar(month);
+  const data = query.data?.data;
+  const caption = new Date(month + "-01T00:00:00+07:00").toLocaleDateString("id-ID",
+    { month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+  const totals = data && summary(data.attendances);
+  const byDate = new Map(data?.attendances.map(r => [r.attendance_date, r]));
 
-const DEFAULT_NATIONAL_HOLIDAYS: HolidayEntry[] = [
-	{ date: "2026-11-12", name: "Libur Nasional" },
-	{ date: "2026-11-25", name: "Libur Nasional" },
-];
+  return <section aria-label="Kalender absensi" className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="font-semibold text-slate-900" aria-live="polite">{caption}</h2>
+      <div className="flex items-center gap-1">
+        <button className={secondary} aria-label="Bulan sebelumnya" disabled={month === "1000-01"}
+          onClick={() => select(monthGrid(month, -1).key)}><ChevronLeft size={18}/></button>
+        <button className={secondary} onClick={() => select("")}>Bulan ini</button>
+        <button className={secondary} aria-label="Bulan berikutnya" disabled={month === "9999-12"}
+          onClick={() => select(monthGrid(month, 1).key)}><ChevronRight size={18}/></button>
+      </div>
+    </div>
+    {query.isError ? <Failure error={query.error} retry={() => void query.refetch()}/> :
+      query.isLoading ? <CalendarLoading /> :
+      !data || !totals ? <p role="status">Kalender belum tersedia.</p> : <>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          {["Total hadir", "Selesai", "Belum check-out"].map((label, i) => {
+            const Icon = [LogIn, CheckCircle2, Clock][i];
+            return <div key={label} className={card + " flex min-w-0 flex-col-reverse items-start justify-between gap-2 p-2 sm:flex-row sm:items-center sm:p-4"}>
+              <div className="flex h-full flex-col justify-between">
+                <span className="text-xs font-medium text-slate-500">{label}</span>
+                <strong className="mt-1 text-xl text-slate-900 sm:text-2xl">{totals[i]}</strong>
+              </div>
+              <Icon aria-hidden className={"shrink-0 rounded-lg p-1.5 " + [
+                "bg-emerald-50 text-emerald-700", "bg-blue-50 text-blue-700", "bg-amber-50 text-amber-800",
+              ][i]} size={30}/>
+            </div>;
+          })}
+        </div>
+        <div className={"grid grid-cols-7 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 text-xs"}>
+          {weekdays.map(day => <div key={day} className="bg-slate-50 py-3 text-center font-semibold uppercase tracking-wider text-slate-500">
+            <span className="sm:hidden">{day.slice(0, 3)}</span><span className="hidden sm:inline">{day}</span>
+          </div>)}
+          {Array.from({ length: Math.ceil((grid.start + grid.days) / 7) * 7 }, (_, index) => {
+            const n = index - grid.start + 1;
+            if (n < 1 || n > grid.days) return <div key={index} className="bg-slate-50"/>;
+            const date = month + "-" + String(n).padStart(2, "0");
+            const record = byDate.get(date);
+            const current = data.today === date;
+            const future = date > data.today;
+            const cell = "flex min-h-16 flex-col items-center gap-1 p-1.5 sm:min-h-24 sm:items-start sm:p-2 " +
+              (current ? "bg-emerald-50 font-bold text-emerald-800 ring-2 ring-inset ring-emerald-600 " : future ? "bg-slate-50 text-slate-400 " : "bg-white text-slate-700 ");
+            const number = <span className="font-semibold" aria-current={current ? "date" : undefined}>{n}</span>;
+            if (!record) return <div key={date} className={cell}>{number}
+              <span className="sr-only">{future ? "Tanggal mendatang" : "Tanpa catatan"}</span></div>;
+            const complete = record.status === "completed";
+            const Icon = complete ? CheckCircle2 : Clock;
+            return <button key={date} onClick={() => open(record.id)} aria-label={dateLabel(date) + ", " + status(record)}
+              className={cell + " cursor-pointer hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-inset"}>
+              {number}
+              <span className={"flex items-center gap-1 rounded-md p-1 text-[11px] " +
+                (complete ? "bg-blue-50 text-blue-800" : "bg-amber-50 text-amber-900")}>
+                <Icon size={14}/><span className="hidden xl:inline">{complete ? "Selesai" : "Masuk"}</span>
+              </span>
+              <span className="hidden text-[11px] lg:inline">{clock(record.check_in_at)} – {clock(record.check_out_at)}</span>
+            </button>;
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span className="flex items-center gap-1"><CheckCircle2 size={14}/> Selesai</span>
+          <span className="flex items-center gap-1"><Clock size={14}/> Belum check-out</span>
+          <span>Tanpa ikon: tidak ada catatan</span>
+        </div>
+      </>}
+  </section>;
+}
 
-export default function EmployeeAttendanceView() {
-	const [selectedMonth, setSelectedMonth] = useState("2026-11");
-	const [holidays, setHolidays] = useState<HolidayEntry[]>(DEFAULT_NATIONAL_HOLIDAYS);
-	const [selectedDetail, setSelectedDetail] = useState<AttendanceDetailData | null>(null);
+function History({ open }: OpenDetail) {
+  const [page, setPage] = useState(1);
+  const query = useMyAttendance({ page, per_page: 10 });
+  const history = query.data?.data;
+  return <section className={card + " p-4 sm:p-5"}>
+    <h2 className="mb-2 border-b border-slate-100 pb-3 font-semibold text-slate-900">Riwayat absensi</h2>
+    {query.isError ? <Failure error={query.error} retry={() => void query.refetch()}/> :
+      query.isLoading ? <LoadingRows label="Memuat riwayat…" count={5} /> :
+      !history ? <p role="status">Data belum tersedia.</p> : <>
+        {!history.data.length && <p className="text-sm text-slate-500">Belum ada catatan absensi.</p>}
+        {history.data.map(r => <button key={r.id} onClick={() => open(r.id)}
+          className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-3 text-left text-sm hover:text-emerald-700">
+          <span>{dateLabel(r.attendance_date)}<span className="block text-xs text-slate-500">{clock(r.check_in_at)} – {clock(r.check_out_at)} WIB</span></span>
+          <span className="flex items-center gap-1 text-xs">{status(r)} <ChevronRight size={16}/></span>
+        </button>)}
+        {history.last_page > 1 && <div className="flex items-center justify-end gap-3 text-sm">
+          <button className={secondary} disabled={page === 1} aria-label="Halaman sebelumnya" onClick={() => setPage(page - 1)}><ChevronLeft size={16}/></button>
+          {page} / {history.last_page}
+          <button className={secondary} disabled={page >= history.last_page} aria-label="Halaman berikutnya" onClick={() => setPage(page + 1)}><ChevronRight size={16}/></button>
+        </div>}
+      </>}
+  </section>;
+}
 
-	const mockMonthlyLogs: Record<
-		number,
-		{
-			status: AttendanceStatus;
-			checkIn?: string | null;
-			checkOut?: string | null;
-			photoUrl?: string | null;
-			address?: string | null;
-			note?: string;
-		}
-	> = {
-		2: {
-			status: "present",
-			checkIn: "07:55",
-			checkOut: "17:02",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		3: {
-			status: "present",
-			checkIn: "08:00",
-			checkOut: "17:05",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		4: {
-			status: "late",
-			checkIn: "08:25",
-			checkOut: "17:10",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-			note: "Terlambat 25m",
-		},
-		5: {
-			status: "present",
-			checkIn: "07:50",
-			checkOut: "17:00",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		6: {
-			status: "present",
-			checkIn: "07:58",
-			checkOut: "17:01",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		9: {
-			status: "present",
-			checkIn: "07:52",
-			checkOut: "17:04",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		10: {
-			status: "leave",
-			checkIn: null,
-			checkOut: null,
-			note: "Cuti Tahunan",
-		},
-		11: {
-			status: "present",
-			checkIn: "07:59",
-			checkOut: "17:00",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		13: {
-			status: "present",
-			checkIn: "07:48",
-			checkOut: "17:12",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		16: {
-			status: "present",
-			checkIn: "07:56",
-			checkOut: "17:03",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		17: {
-			status: "late",
-			checkIn: "08:15",
-			checkOut: "17:05",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-			note: "Terlambat 15m",
-		},
-		18: {
-			status: "present",
-			checkIn: "07:55",
-			checkOut: "17:00",
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-		19: {
-			status: "present",
-			checkIn: "07:51",
-			checkOut: null, // Belum check out -> di modal akan tampil "-"
-			photoUrl: null,
-			address: "Jl. Margonda Raya No. 12, Kemiri Muka, Kecamatan Beji, Kota Depok, Jawa Barat",
-		},
-	};
-
-	const holidayMap = useMemo(() => {
-		const map = new Map<string, string>();
-		holidays.forEach((h) => map.set(h.date, h.name));
-		return map;
-	}, [holidays]);
-
-	const calendarCells = useMemo(() => {
-		const [yearStr, monthStr] = selectedMonth.split("-");
-		const year = Number(yearStr);
-		const month = Number(monthStr);
-
-		const rawFirstDay = new Date(year, month - 1, 1).getDay();
-		const mondayFirstOffset = (rawFirstDay + 6) % 7;
-		const totalDaysInMonth = new Date(year, month, 0).getDate();
-
-		const cells: CalendarDayCell[] = [];
-
-		for (let i = 0; i < mondayFirstOffset; i++) {
-			cells.push({ dayNumber: null });
-		}
-
-		for (let day = 1; day <= totalDaysInMonth; day++) {
-			const dateStr = `${yearStr}-${monthStr}-${String(day).padStart(2, "0")}`;
-			const currentDayOfWeek = new Date(year, month - 1, day).getDay();
-			const isWeekend = currentDayOfWeek === 6 || currentDayOfWeek === 0;
-			const holidayName = holidayMap.get(dateStr);
-			const log = mockMonthlyLogs[day];
-
-			let status: AttendanceStatus | undefined;
-			if (holidayName) {
-				status = "holiday";
-			} else if (log) {
-				status = log.status;
-			} else if (isWeekend) {
-				status = "weekend";
-			}
-
-			cells.push({
-				dayNumber: day,
-				dateStr,
-				status,
-				checkIn: log?.checkIn ?? null,
-				checkOut: log?.checkOut ?? null,
-				photoUrl: log?.photoUrl ?? null,
-				address: log?.address ?? null,
-				note: log?.note,
-				holidayName,
-			});
-		}
-
-		const trailingEmptyCount = (7 - (cells.length % 7)) % 7;
-		for (let i = 0; i < trailingEmptyCount; i++) {
-			cells.push({ dayNumber: null });
-		}
-
-		return cells;
-	}, []);
-
-	const summary = useMemo(() => {
-		let present = 0;
-		let late = 0;
-		let leave = 0;
-		let absent = 0;
-		let holiday = 0;
-
-		calendarCells.forEach((cell) => {
-			if (cell.status === "present") present++;
-			if (cell.status === "late") late++;
-			if (cell.status === "leave") leave++;
-			if (cell.status === "absent") absent++;
-			if (cell.status === "holiday") holiday++;
-		});
-
-		return { present, late, leave, absent, holiday };
-	}, [calendarCells]);
-
-	const handleSelectCell = (cell: CalendarDayCell) => {
-		if (cell.dayNumber === null || !cell.dateStr) return;
-
-		setSelectedDetail({
-			dateStr: cell.dateStr,
-			dayNumber: cell.dayNumber,
-			status: cell.status,
-			checkIn: cell.checkIn,
-			checkOut: cell.checkOut,
-			photoUrl: cell.photoUrl,
-			address: cell.address,
-			note: cell.note,
-			holidayName: cell.holidayName,
-		});
-	};
-
-	const daysOfWeek = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
-
-	return (
-		<div className="flex flex-col gap-5">
-			{/* Header & Month Picker */}
-			<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-				<div>
-					<h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-						Absensi Saya
-					</h1>
-					<p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-						Pantau riwayat kehadiran bulanan dan lakukan presensi harian.
-					</p>
-				</div>
-
-				<div className="flex flex-wrap items-center gap-2.5">
-					<div className="relative flex items-center">
-						<CalendarIcon className="w-4 h-4 absolute left-3 text-emerald-600 pointer-events-none" />
-						<input
-							type="month"
-							value={selectedMonth}
-							onChange={(e) => setSelectedMonth(e.target.value)}
-							className="pl-9 pr-3 py-2 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 cursor-pointer"
-						/>
-					</div>
-
-					<button
-						type="button"
-						onClick={() => alert("Check-in berhasil dicatat!")}
-						className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium rounded-xl shadow-xs transition-colors cursor-pointer"
-					>
-						<LogIn className="w-4 h-4" />
-						<span>Check In</span>
-					</button>
-				</div>
-			</div>
-
-			{/* Ringkasan Bulanan */}
-			<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-					<div>
-						<span className="text-xs font-medium text-slate-500 block">Hadir</span>
-						<span className="text-2xl font-bold text-slate-900 mt-0.5 block">
-							{summary.present} <span className="text-xs font-normal text-slate-400">Hari</span>
-						</span>
-					</div>
-					<div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
-						<CheckCircle2 className="w-5 h-5" />
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-					<div>
-						<span className="text-xs font-medium text-slate-500 block">Terlambat</span>
-						<span className="text-2xl font-bold text-slate-900 mt-0.5 block">
-							{summary.late} <span className="text-xs font-normal text-slate-400">Hari</span>
-						</span>
-					</div>
-					<div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
-						<Clock className="w-5 h-5" />
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-					<div>
-						<span className="text-xs font-medium text-slate-500 block">Izin / Cuti</span>
-						<span className="text-2xl font-bold text-slate-900 mt-0.5 block">
-							{summary.leave} <span className="text-xs font-normal text-slate-400">Hari</span>
-						</span>
-					</div>
-					<div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
-						<FileMinus2 className="w-5 h-5" />
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-					<div>
-						<span className="text-xs font-medium text-slate-500 block">Tidak Hadir</span>
-						<span className="text-2xl font-bold text-slate-900 mt-0.5 block">
-							{summary.absent} <span className="text-xs font-normal text-slate-400">Hari</span>
-						</span>
-					</div>
-					<div className="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
-						<XCircle className="w-5 h-5" />
-					</div>
-				</div>
-
-				<div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between col-span-2 sm:col-span-1">
-					<div>
-						<span className="text-xs font-medium text-slate-500 block">Libur Nasional</span>
-						<span className="text-2xl font-bold text-slate-900 mt-0.5 block">
-							{summary.holiday} <span className="text-xs font-normal text-slate-400">Hari</span>
-						</span>
-					</div>
-					<div className="p-2.5 bg-sky-50 text-sky-600 rounded-xl">
-						<Sparkles className="w-5 h-5" />
-					</div>
-				</div>
-			</div>
-
-			{/* Kotak Kalender Bulanan (Tanggal 1 - 31) */}
-			<div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-				<div className="overflow-x-auto">
-					<div className="min-w-180">
-						<div className="grid grid-cols-7 bg-slate-50 border-b border-slate-200">
-							{daysOfWeek.map((day) => (
-								<div
-									key={day}
-									className="py-3 px-3 text-xs font-semibold text-slate-600 text-center border-r border-slate-100 last:border-r-0"
-								>
-									{day}
-								</div>
-							))}
-						</div>
-
-						<div className="grid grid-cols-7">
-							{calendarCells.map((cell, idx) => {
-								if (cell.dayNumber === null) {
-									return (
-										<div
-											key={`empty-${idx}`}
-											style={HATCHED_BG_STYLE}
-											className="h-28 p-2.5 border-r border-b border-slate-200/80"
-										/>
-									);
-								}
-
-								const isWeekend = cell.status === "weekend";
-								const isHoliday = cell.status === "holiday";
-
-								return (
-									<button
-										key={cell.dateStr}
-										type="button"
-										onClick={() => handleSelectCell(cell)}
-										style={isWeekend ? HATCHED_BG_STYLE : undefined}
-										className={`h-28 p-2.5 flex flex-col justify-between text-left transition-colors border-r border-b border-slate-200/80 cursor-pointer focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500/40 ${isHoliday
-											? "bg-sky-50/50 hover:bg-sky-50/80"
-											: "bg-white hover:bg-slate-50/70"
-											}`}
-									>
-										<div className="flex items-center justify-between gap-1 w-full">
-											<span
-												className={`text-xs font-bold ${isWeekend
-													? "text-slate-400"
-													: isHoliday
-														? "text-sky-700"
-														: "text-slate-700"
-													}`}
-											>
-												{cell.dayNumber}
-											</span>
-											{isWeekend && (
-												<span className="text-[10px] text-slate-400 font-medium">
-													Libur
-												</span>
-											)}
-											{isHoliday && (
-												<span className="text-[10px] text-sky-600 font-semibold">
-													Nasional
-												</span>
-											)}
-										</div>
-
-										<div className="flex flex-col gap-1 w-full">
-											{cell.status === "holiday" && (
-												<>
-													<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-100/80 text-sky-800 border border-sky-200/80 w-fit">
-														<Sparkles className="w-3 h-3 text-sky-600" />
-														Libur Nasional
-													</span>
-													{cell.holidayName && (
-														<span className="text-[10px] text-sky-700/90 truncate">
-															{cell.holidayName}
-														</span>
-													)}
-												</>
-											)}
-
-											{cell.status === "present" && (
-												<>
-													<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 w-fit">
-														<CheckCircle2 className="w-3 h-3 text-emerald-600" />
-														Hadir
-													</span>
-													{cell.checkIn && (
-														<span className="text-[10px] font-mono text-slate-500">
-															{cell.checkIn} - {cell.checkOut || "-"}
-														</span>
-													)}
-												</>
-											)}
-
-											{cell.status === "late" && (
-												<>
-													<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/70 w-fit">
-														<Clock className="w-3 h-3 text-amber-600" />
-														Terlambat
-													</span>
-													<span className="text-[10px] text-amber-700/80 truncate">
-														{cell.checkIn} ({cell.note})
-													</span>
-												</>
-											)}
-
-											{cell.status === "leave" && (
-												<>
-													<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200/70 w-fit">
-														<FileMinus2 className="w-3 h-3 text-purple-600" />
-														Izin / Cuti
-													</span>
-													{cell.note && (
-														<span className="text-[10px] text-slate-500 truncate">
-															{cell.note}
-														</span>
-													)}
-												</>
-											)}
-
-											{cell.status === "absent" && (
-												<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/70 w-fit">
-													<XCircle className="w-3 h-3 text-rose-600" />
-													Tidak Hadir
-												</span>
-											)}
-										</div>
-									</button>
-								);
-							})}
-						</div>
-					</div>
-				</div>
-			</div>
-
-			{/* Modal Detail Absensi saat Kotak Diklik */}
-			<AttendanceDetailModal
-				isOpen={selectedDetail !== null}
-				onClose={() => setSelectedDetail(null)}
-				detail={selectedDetail}
-			/>
-		</div>
-	);
+export default function EmployeeAttendancePage() {
+  const today = useTodayAttendance();
+  useDayChange(today.data?.data.date);
+  const data = today.data?.data;
+  const record = data?.attendance;
+  const action = actionFor(data);
+  const [capture, setCapture] = useState<{ action: "check-in" | "check-out"; date: string }>();
+  const [detail, setDetail] = useState<number>();
+  const [notice, setNotice] = useState("");
+  return <div className="flex min-w-0 flex-col gap-5 text-slate-700">
+    <header>
+      <h1 className="text-lg md:text-2xl font-bold text-slate-900 tracking-tight">Absensi Saya</h1>
+      <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Pantau riwayat kehadiran bulanan dan lakukan presensi harian.</p>
+    </header>
+    <section className={card + " flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"}>
+      {today.isError ? <Failure error={today.error} retry={() => void today.refetch()}/> :
+        today.isLoading ? <LoadingRows label="Memuat absensi hari ini…" count={3} /> :
+        today.isPending ? <p role="status">Data belum tersedia.</p> :
+        !data?.date || (!action && record?.status !== "completed") ? <p role="alert">Data hari ini tidak tersedia.</p> : <>
+          <div><h2 className="font-semibold">Hari ini · {dateLabel(data.date)}</h2>
+            <p className="mt-1 text-sm text-emerald-700">{record ? status(record) : "Belum check-in"}</p></div>
+          <div className="flex gap-6 text-xs text-slate-500">
+            <div>Check-in (WIB)<strong className="block text-lg text-slate-900">{clock(record?.check_in_at)}</strong></div>
+            <div>Check-out (WIB)<strong className="block text-lg text-slate-900">{clock(record?.check_out_at)}</strong></div>
+          </div>
+          {action && <button className={primary} onClick={() => { setNotice(""); setCapture({ action, date: data.date }); }}>
+            {action === "check-in" ? <><LogIn size={16}/>Check-in</> : <><LogOut size={16}/>Check-out</>}
+          </button>}
+        </>}
+    </section>
+    {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
+    {today.isLoading && <CalendarLoading />}
+    {data?.date && !today.isError && <Calendar currentMonth={data.date.slice(0, 7)} open={setDetail}/>}
+    <History open={setDetail}/>
+    {detail && <AttendanceDetailModal id={detail} close={() => setDetail(undefined)}/>}
+    {capture && <AttendanceCapture {...capture} close={() => setCapture(undefined)} done={() => {
+      setNotice(capture.action === "check-in" ? "Check-in berhasil." : "Check-out berhasil.");
+      setCapture(undefined);
+    }}/>}
+  </div>;
 }

@@ -1,9 +1,16 @@
-import AdminAttendanceView from "@/features/attendance/presentation/AdminAttendancePage";
-import EmployeeAttendanceView from "@/features/attendance/presentation/EmployeeAttendancePage";
+"use client";
+
+import { useContext } from "react";
+import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
+import AdminAttendancePage from "@/features/attendance/presentation/AdminAttendancePage";
+import EmployeeAttendancePage from "@/features/attendance/presentation/EmployeeAttendancePage";
+import AccountContent from "@/components/layout/account-content";
 
 export default function Page() {
+  const user = useContext(CurrentUser);
   return (
-    // <AdminAttendanceView />
-    <EmployeeAttendanceView />
+    <AccountContent>
+      {user?.role === "employee" ? <EmployeeAttendancePage /> : <AdminAttendancePage />}
+    </AccountContent>
   );
 }

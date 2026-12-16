@@ -6,8 +6,8 @@ import { DivisionStatus } from "../../data/types/division.type";
 interface DivisionFilterProps {
     statusFilter: DivisionStatus;
     onStatusChange: (status: DivisionStatus) => void;
-    filteredCount: number;
-    totalCount: number;
+    filteredCount?: number;
+    totalCount?: number;
 }
 
 export default function DivisionFilter({
@@ -52,11 +52,11 @@ export default function DivisionFilter({
                 <span className="text-slate-500 font-medium">
                     Menampilkan{" "}
                     <span className="font-semibold text-slate-700">
-                        {filteredCount}
+                        {filteredCount ?? "…"}
                     </span>{" "}
                     dari{" "}
                     <span className="font-semibold text-slate-700">
-                        {totalCount}
+                        {totalCount ?? "…"}
                     </span>{" "}
                     data
                 </span>
