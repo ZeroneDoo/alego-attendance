@@ -17,7 +17,7 @@ export async function proxy(request: NextRequest) {
 
     // User belum login
     if (!isAuthenticated && !isLoginPage) {
-        const loginUrl = new URL("/login", request.url);
+        const loginUrl = new URL("/login", process.env.NEXTAUTH_URL || request.url);
 
         // Simpan halaman yang ingin diakses
         loginUrl.searchParams.set(
@@ -31,7 +31,7 @@ export async function proxy(request: NextRequest) {
     // User sudah login, tidak perlu kembali ke login
     if (isAuthenticated && isLoginPage) {
         return NextResponse.redirect(
-            new URL("/dashboard", request.url)
+            new URL("/dashboard", process.env.NEXTAUTH_URL || request.url)
         );
     }
 

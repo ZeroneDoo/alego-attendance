@@ -217,3 +217,9 @@ C · Ringkasan absensi bersama, ikon semantik, filter, matriks dan kalender dise
 D · Ringkasan laporan, filter, tabel, formulir dan riwayat diselaraskan. Berikutnya validasi terfokus.
 
 Validasi A–D · TypeScript dan ESLint terfokus lulus, 29/29 tes frontend lulus, git diff --check bersih. Verifikasi visual browser, build produksi dan regresi runtime ditunda ke 4.8.
+
+## Phase 5.1B–5.5 · Docker dan persiapan VPS
+
+- Compose menjalankan Next.js standalone, Nginx internal, PHP-FPM, MySQL dan scheduler snapshot harian. Lihat [panduan deployment](../DEPLOYMENT.md) untuk konfigurasi, migrasi manual, akun pertama dan backup.
+- Validasi lokal lulus pada volume baru. Kedua image berhasil dibangun, migrasi MySQL selesai, konfigurasi Nginx valid, TypeScript dan ESLint terfokus lulus. Uji HTTP mencakup login, profil, avatar sintetis, unggahan check-in dan check-out serta akses foto lintas akun.
+- Setelah container aplikasi dibuat ulang, foto tetap tersedia. Simulasi header HTTPS menguji nama cookie aman dan pencabutan token melalui logout. DNS, TLS asli, kamera browser, eksekusi scheduler tengah malam dan pemulihan backup masih perlu diverifikasi.
