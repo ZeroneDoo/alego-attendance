@@ -12,7 +12,7 @@ export function monday(date: string) {
 }
 
 export function dailyTotals(day: DailyMonitoringSummary) {
-  return [day.checked_in + day.no_check_in, day.checked_in, day.checked_out, day.no_check_in];
+  return [day.population ?? day.checked_in + day.no_check_in + (day.on_leave ?? 0), day.checked_in, day.checked_out, day.no_check_in];
 }
 
 export function cellLabel(record: AttendanceCell | undefined, future: boolean) {

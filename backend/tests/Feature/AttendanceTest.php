@@ -60,6 +60,9 @@ class AttendanceTest extends TestCase
     protected function tearDown(): void
     {
         Carbon::setTestNow();
+        if (isset($this->app) && DB::transactionLevel() > 0) {
+            DB::rollBack();
+        }
         parent::tearDown();
     }
 
@@ -68,7 +71,7 @@ class AttendanceTest extends TestCase
         $code = bin2hex(random_bytes(6));
         $user = User::create(['name' => 'Akun Uji', 'email' => $code.'@example.test',
             'password' => bin2hex(random_bytes(16)), 'role' => $role, 'is_active' => $active]);
-        $user->employee()->create(['division_id' => $this->division->id, 'employee_code' => $code]);
+        $user->employee()->create(['position'=>'QA','join_date'=>'2026-01-01', 'division_id' => $this->division->id, 'employee_code' => $code]);
 
         return $user;
     }
@@ -238,16 +241,19 @@ class AttendanceTest extends TestCase
         ])->assertOk()->assertJsonPath('data.duration_seconds', 0);
     }
 
-    public function test_admin_profiles_do_not_enter_record_list_or_summary_even_with_legacy_records(): void
+    public function test_legacy_records_are_discoverable_but_excluded_from_current_summary(): void
     {
         $admin = $this->account('admin');
-        $entry = $admin->employee->attendances()->create(['attendance_date' => today()->toDateString(), 'check_in_at' => now()]);
         Sanctum::actingAs($admin);
+        $initial = $this->getJson(self::API)->assertOk()->json('data.total');
+        $entry = $admin->employee->attendances()->create(['attendance_date' => today()->toDateString(), 'check_in_at' => now()]);
+        $this->getJson(self::API)->assertOk()->assertJsonPath('data.total', $initial);
         $filter = '?account_status=all&division_id='.$this->division->id;
-        $this->getJson(self::API.$filter)->assertOk()->assertJsonPath('data.total', 0);
+        $this->getJson(self::API.'?division_id='.$this->division->id)->assertJsonPath('data.total',0);
+        $this->getJson(self::API.$filter)->assertOk()->assertJsonPath('data.total', 1);
         $this->getJson(self::API.'/monitoring'.$filter)->assertOk()
             ->assertJsonPath('data.employees.total', 1)->assertJsonPath('data.summary.0.checked_in', 0);
-        $this->getJson(self::API.'/'.$entry->id)->assertNotFound();
+        $this->getJson(self::API.'/'.$entry->id)->assertOk();
     }
 
     public function test_weekly_monitoring_includes_missing_rows_and_counts_beyond_the_page(): void
@@ -314,8 +320,8 @@ class AttendanceTest extends TestCase
         $user = User::create(['name' => 'Uji', 'email' => bin2hex(random_bytes(8)).'@example.test',
             'role' => 'employee', 'is_active' => true, 'password' => bin2hex(random_bytes(12))]);
         Sanctum::actingAs($user);
-        $this->submit()->assertNotFound();
-        $this->getJson(self::MINE.'/today')->assertNotFound();
+        $this->submit()->assertForbidden();
+        $this->getJson(self::MINE.'/today')->assertForbidden();
         $this->assertEmpty(Storage::disk('local')->allFiles());
     }
 
@@ -338,7 +344,7 @@ class AttendanceTest extends TestCase
                 foreach ($tokens as $index => $token) {
                     $process = new Process([PHP_BINARY, base_path('tests/Support/attendance-worker.php'),
                         $kind, $index, $barrier, Storage::disk('local')->path('')],
-                        base_path(), ['TEST_BEARER' => $token]);
+                        base_path(), ['TEST_BEARER' => $token, 'AUTH_MODE'=>config('identity.mode')]);
                     $process->start();
                     $workers[] = $process;
                 }
@@ -372,39 +378,352 @@ class AttendanceTest extends TestCase
         $this->assertSame(2, DB::table('activity_logs')->where('user_id', $this->owner->id)->count());
     }
 
+    public function test_leave_lifecycle_and_privacy(): void
+    {
+        DB::beginTransaction();
+        Carbon::setTestNow('2031-01-09 08:00:00');
+        $admin = $this->account('admin');
+        $sa = $this->account('super_admin');
+        $other = $this->account();
+        $owner = $this->owner->employee->id;
+        $fields = ['employee_id'=>$owner,'category'=>'sick','reason'=>'private QA','start_date'=>'2031-01-09','end_date'=>'2031-01-13'];
+        Sanctum::actingAs($sa);
+        $this->postJson('/api/work-calendar/holidays',['name'=>'QA','date'=>'2031-01-10'])->assertCreated();
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/leaves/preview?start_date=2031-01-09&end_date=2031-01-13')
+            ->assertOk()->assertJsonCount(2,'data.effective')->assertJsonCount(3,'data.excluded');
+        $this->postJson('/api/leaves',['start_date'=>'2031-01-14']+$fields)->assertUnprocessable();
+        $this->postJson('/api/leaves',['start_date'=>'2031-01-10','end_date'=>'2031-01-12']+$fields)->assertUnprocessable();
+        $this->postJson('/api/leaves',['employee_id'=>$admin->employee->id]+$fields)->assertUnprocessable();
+        $this->post('/api/leaves',$fields+['attachment'=>UploadedFile::fake()->createWithContent('bad.pdf','%PDF-1.4 invalid')],['Accept'=>'application/json'])->assertUnprocessable();
+        $id = $this->post('/api/leaves',$fields+['attachment'=>UploadedFile::fake()->image('proof.png')],['Accept'=>'application/json'])->assertCreated()->json('data.id');
+        $path = '/api/leaves/'.$id;
+        $this->postJson('/api/leaves',$fields)->assertUnprocessable()->assertSee('2031-01-09');
+        $this->getJson('/api/leaves?date=2031-01-10&division_id='.$this->division->id)->assertJsonPath('data.records.total',0);
+        $this->getJson('/api/leaves?category=sick&status=active&division_id='.$this->division->id)->assertJsonPath('data.records.total',1)->assertDontSee('private QA');
+        $this->getJson('/api/attendances/monitoring?employee_id='.$owner.'&start_date=2031-01-09&end_date=2031-01-15&per_page=10')
+            ->assertOk()->assertJsonPath('data.summary.0.on_leave',1)->assertJsonPath('data.summary.0.no_check_in',0);
+        $this->getJson('/api/daily-reports/monitoring?status=exempt&employee_id='.$owner)->assertJsonPath('data.summary.exempt',1);
+        Sanctum::actingAs($this->account('operator'));
+        $this->getJson('/api/leaves')->assertForbidden();
+        $this->getJson($path.'/attachment')->assertForbidden();
+        Sanctum::actingAs($other);
+        $this->getJson($path)->assertNotFound();
+        $this->getJson($path.'/attachment')->assertNotFound();
+        $this->getJson('/api/leaves')->assertJsonPath('data.records.total',0);
+        Sanctum::actingAs($this->owner);
+        $this->postJson('/api/leaves',$fields)->assertForbidden();
+        $this->postJson($path.'/cancel')->assertForbidden();
+        $this->getJson($path)->assertJsonPath('data.reason','private QA')->assertJsonMissingPath('data.attachment');
+        $this->getJson($path.'/attachment')->assertOk()->assertDownload('lampiran.png');
+        $this->submit()->assertUnprocessable();
+        $this->getJson('/api/my/daily-reports/today')->assertJsonPath('data.status','exempt')->assertJsonPath('data.can_submit',false);
+        Carbon::setTestNow('2031-01-10 08:00:00');
+        $this->submit()->assertCreated();
+        Sanctum::actingAs($sa);
+        $this->postJson('/api/work-calendar/holidays',['name'=>'QA','date'=>'2031-01-13'])->assertUnprocessable();
+        $this->putJson('/api/work-calendar/weekly',['days'=>[1,2,3,4,5,6]])->assertUnprocessable();
+        unset($fields['employee_id']);
+        $this->putJson($path,$fields+['version'=>1])->assertUnprocessable();
+        $this->putJson($path,['version'=>1,'category'=>'leave','change_reason'=>'QA']+$fields)->assertOk();
+        $this->getJson($path)->assertJsonPath('data.confirmed_by',$admin->id)->assertJsonCount(2,'data.history');
+        $this->postJson($path.'/cancel',['version'=>2])->assertUnprocessable();
+        Carbon::setTestNow('2031-01-13 08:00:00');
+        $this->postJson($path.'/cancel',['version'=>1,'cancellation_reason'=>'QA'])->assertUnprocessable();
+        $this->postJson($path.'/cancel',['version'=>2,'cancellation_reason'=>'QA'])->assertOk();
+        $this->getJson($path)->assertJsonCount(2,'data.days')->assertJsonCount(3,'data.history');
+        $this->assertDatabaseHas('activity_logs',['event'=>'leave.cancelled']);
+        $this->assertFalse(DB::table('activity_logs')->where('event','like','leave.%')->where('properties','like','%private QA%')->exists());
+        Sanctum::actingAs($this->owner);
+        $this->submit()->assertCreated();
+        $this->getJson('/api/my/daily-reports/today')->assertJsonPath('data.can_submit',true);
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/leaves',['employee_id'=>$owner]+$fields)->assertUnprocessable()->assertSee('2031-01-13');
+    }
+
+    public function test_leave_rollback_and_pagination(): void
+    {
+        DB::beginTransaction();
+        Carbon::setTestNow('2032-01-05 08:00:00');
+        Sanctum::actingAs($this->account('admin'));
+        $data = ['employee_id'=>$this->owner->employee->id,'reason'=>'QA','category'=>'permission'];
+        foreach (range(0,10) as $week) {
+            $date = now()->addWeeks($week)->toDateString();
+            $this->postJson('/api/leaves',$data+['start_date'=>$date,'end_date'=>$date])->assertCreated();
+        }
+        $this->getJson('/api/leaves?page=2&division_id='.$this->division->id)->assertJsonCount(1,'data.records.data');
+        \App\Models\ActivityLog::created(fn () => throw new \RuntimeException('QA'));
+        $this->post('/api/leaves',$data+['start_date'=>'2032-12-01','end_date'=>'2032-12-01',
+            'attachment'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertServerError();
+        $this->assertDatabaseMissing('employee_leaves',['employee_id'=>$data['employee_id'],'start_date'=>'2032-12-01']);
+        $this->assertEmpty(Storage::disk('local')->allFiles('employee-leaves'));
+        $first = DB::table('employee_leaves')->where('employee_id',$data['employee_id'])->first();
+        $this->postJson('/api/leaves/'.$first->id.'/cancel',['version'=>1,'cancellation_reason'=>'QA'])->assertServerError();
+        $this->assertDatabaseHas('employee_leave_days',['leave_id'=>$first->id,'active_date'=>$first->start_date]);
+        $this->assertDatabaseHas('employee_leaves',['id'=>$first->id,'cancelled_at'=>null]);
+    }
+
+    public function test_leave_attachment_types_and_historical_conflicts(): void
+    {
+        DB::beginTransaction();
+        Carbon::setTestNow('2032-02-01 08:00:00');
+        Sanctum::actingAs($this->account('admin'));
+        $fields = ['employee_id'=>$this->owner->employee->id,'category'=>'leave','reason'=>'QA',
+            'start_date'=>'2031-12-31','end_date'=>'2032-01-02'];
+        $this->postJson('/api/leaves',['start_date'=>'2000-01-01','end_date'=>'2000-01-01']+$fields)->assertUnprocessable();
+        $this->post('/api/leaves',$fields+['attachment'=>UploadedFile::fake()->image('fake.pdf')],
+            ['Accept'=>'application/json'])->assertUnprocessable();
+        $this->post('/api/leaves',$fields+['attachment'=>UploadedFile::fake()->image('large.png')->size(5121)],
+            ['Accept'=>'application/json'])->assertUnprocessable();
+        $pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+        $second = strlen($pdf);
+        $pdf .= "2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n";
+        $offset = strlen($pdf);
+        $pdf .= "xref\n0 3\n0000000000 65535 f \n0000000009 00000 n \n".sprintf('%010d',$second)." 00000 n \ntrailer\n<< /Size 3 /Root 1 0 R >>\nstartxref\n$offset\n%%EOF\n";
+        $id = $this->post('/api/leaves',$fields+['attachment'=>UploadedFile::fake()->createWithContent('letter.pdf',$pdf)],
+            ['Accept'=>'application/json'])->assertCreated()->json('data.id');
+        $this->getJson("/api/leaves/$id/attachment")->assertDownload('lampiran.pdf');
+        $this->getJson("/api/leaves/$id")->assertJsonCount(3,'data.days');
+        $this->postJson("/api/leaves/$id/cancel",['version'=>1,'cancellation_reason'=>'QA'])->assertOk();
+        $this->post('/api/leaves',$fields+['attachment'=>UploadedFile::fake()->image('new.jpg')],
+            ['Accept'=>'application/json'])->assertCreated();
+    }
+
+    public function test_leave_race_mysql(): void
+    {
+        if (!$this->mysql) {
+            $this->markTestSkipped('MySQL only');
+        }
+        Carbon::setTestNow('2030-01-07 08:00:00');
+        $barrier = sys_get_temp_dir().'/alego-'.bin2hex(random_bytes(10));
+        mkdir($barrier);
+        $workers = [];
+        try {
+            foreach ([$this->owner,$this->account('admin')] as $index=>$actor) {
+                $process = new Process([PHP_BINARY,base_path('tests/Support/attendance-worker.php'),
+                    $index ? 'leave' : 'check-in',$index,$barrier,Storage::disk('local')->path('')],
+                    base_path(),['AUTH_MODE'=>config('identity.mode'),'TEST_BEARER'=>$actor->createToken('test')->plainTextToken,'LEAVE_RACE'=>(string) $this->owner->employee->id]);
+                $process->start();
+                $workers[] = $process;
+            }
+            $codes = [];
+            foreach ($workers as $worker) {
+                $worker->wait();
+                $codes[] = trim($worker->getOutput());
+            }
+            sort($codes);
+            $this->assertFileExists($barrier.'/0');
+            $this->assertFileExists($barrier.'/1');
+            $this->assertSame(['201','422'],$codes);
+            $this->assertSame(1,DB::table('employee_leave_days')->where('employee_id',$this->owner->employee->id)->whereNotNull('active_date')->count()
+                + Attendance::where('employee_id',$this->owner->employee->id)->count());
+        } finally {
+            foreach ($workers as $worker) {
+                $worker->stop();
+            }
+            foreach (glob($barrier.'/*') as $file) {
+                unlink($file);
+            }
+            rmdir($barrier);
+        }
+    }
+
+    public function test_correction_manual_history_permissions_and_deadline(): void
+    {
+        DB::beginTransaction();
+        Carbon::setTestNow('2030-01-07 10:00:00');
+        $base = '/api/attendance-corrections';
+        $owner = $this->owner->employee->id;
+        $admin = $this->account('admin');
+        $fields = ['employee_id'=>$owner,'date'=>'2030-01-07','check_in'=>'08:00:00','check_out'=>null];
+        Sanctum::actingAs($admin);
+        foreach ([['date'=>'2030-01-08'],['check_in'=>null],['check_in'=>'10:01:00'],['check_out'=>'08:00:00'],['check_out'=>'07:59:00'],['check_out'=>'11:00:00']] as $invalid) {
+            $this->postJson($base,$invalid+$fields)->assertUnprocessable();
+        }
+        $this->postJson($base,['date'=>'1998-01-01']+$fields)->assertCreated();
+        $id = $this->postJson($base,$fields)->assertCreated()->assertJsonPath('data.manual',true)
+            ->assertJsonPath('data.has_check_in_photo',false)->assertJsonPath('data.check_in_latitude',null)->json('data.id');
+        $this->postJson($base,$fields)->assertUnprocessable();
+        $patch = ['version'=>1,'check_in'=>'08:00:00','check_out'=>null];
+        $this->patchJson("$base/$id",$patch)->assertUnprocessable();
+        $this->patchJson("$base/$id",['check_in'=>null]+$patch)->assertUnprocessable();
+        $this->getJson(self::API.'/monitoring?employee_id='.$owner.'&start_date=2030-01-07&end_date=2030-01-07&per_page=10')
+            ->assertJsonPath('data.summary.0.checked_in',1)->assertJsonPath('data.summary.0.awaiting_check_out',1);
+        Sanctum::actingAs($this->owner);
+        $this->getJson('/api/my/daily-reports/today')->assertJsonPath('data.can_submit',true);
+        $this->postJson('/api/my/daily-reports',['title'=>'QA','description'=>'QA'])->assertCreated();
+        $reports = DB::table('daily_reports')->where('employee_id',$owner)->get();
+        $this->submit('check-out')->assertOk()->assertJsonPath('data.duration_seconds',7200);
+        $this->postJson($base,$fields)->assertForbidden();
+        $this->patchJson("$base/$id",$patch)->assertForbidden();
+        Sanctum::actingAs($this->account('super_admin'));
+        $this->patchJson("$base/$id",$patch)->assertConflict();
+        $this->patchJson("$base/$id",['version'=>2]+$patch)->assertUnprocessable();
+        $this->patchJson("$base/$id",['version'=>2,'check_in'=>'09:00:00','check_out'=>'09:30:00','reason'=>'QA private'])
+            ->assertOk()->assertJsonPath('data.duration_seconds',1800);
+        $this->patchJson("$base/$id",['version'=>3,'check_in'=>'09:10:00','check_out'=>'09:30:00'])->assertOk()
+            ->assertJsonPath('data.duration_seconds',1200);
+        $this->assertEquals($reports,DB::table('daily_reports')->where('employee_id',$owner)->get());
+        $this->postJson('/api/leaves',['employee_id'=>$owner,'category'=>'leave','reason'=>'QA','start_date'=>'2030-01-08','end_date'=>'2030-01-08'])->assertCreated();
+        Carbon::setTestNow('2030-01-08 17:00:00');
+        $this->postJson($base,['date'=>'2030-01-08']+$fields)->assertUnprocessable()->assertSee('2030-01-08');
+        $this->patchJson("$base/$id",['version'=>4,'check_in'=>'09:15:00','check_out'=>'09:30:00'])->assertOk();
+        Sanctum::actingAs($this->owner);
+        $this->getJson('/api/my/daily-reports/today')->assertJsonPath('data.can_submit',false);
+        $list = $this->getJson($base.'?date=2030-01-07')->assertOk()->assertJsonPath('data.total',4);
+        $event = $list->json('data.data.0.id');
+        $this->getJson("$base/$event")->assertOk()->assertJsonPath('data.before_in','2030-01-07 09:10:00')->assertJsonPath('data.reason',null);
+        $this->assertFalse(DB::table('activity_logs')->where('event','attendance.corrected')->where('properties','like','%QA private%')->exists());
+        Sanctum::actingAs($this->account());
+        $this->getJson("$base/$event")->assertNotFound();
+        $this->getJson($base)->assertJsonPath('data.total',0);
+        Sanctum::actingAs($this->account('operator'));
+        $this->getJson($base)->assertForbidden();
+        $this->postJson($base,$fields)->assertForbidden();
+        foreach (['update','delete'] as $op) {
+            try {
+                $q = DB::table('attendance_corrections')->where('id',$event);
+                $op === 'update' ? $q->update(['reason'=>'tampered']) : $q->delete();
+                $this->fail('History must be immutable');
+            } catch (\Illuminate\Database\QueryException $e) {
+                $this->assertStringContainsString('Immutable correction',$e->getMessage());
+            }
+        }
+    }
+
+    public function test_correction_preserves_evidence_and_rolls_back(): void
+    {
+        DB::beginTransaction();
+        $base = '/api/attendance-corrections';
+        $admin = $this->account('admin');
+        Sanctum::actingAs($this->owner);
+        $id = $this->submit()->assertCreated()->json('data.id');
+        Carbon::setTestNow('2026-12-15 12:00:00');
+        $this->submit('check-out')->assertOk();
+        $old = Attendance::findOrFail($id);
+        $disk = Storage::disk('local');
+        $bytes = $disk->get($old->check_out_photo);
+        $incoming = $disk->get($old->check_in_photo);
+        Sanctum::actingAs($admin);
+        $this->patchJson("$base/$id",['version'=>1,'check_in'=>'08:00:00','check_out'=>'11:30:00'])->assertOk();
+        $this->patchJson("$base/$id",['version'=>2,'check_in'=>'08:00:00','check_out'=>null,'remove_checkout'=>true])
+            ->assertOk()->assertJsonPath('data.status','checked_in')->assertJsonPath('data.duration_seconds',null)
+            ->assertJsonPath('data.has_check_out_photo',false);
+        $event = DB::table('attendance_corrections')->where('attendance_id',$id)->max('id');
+        Sanctum::actingAs($this->owner);
+        Carbon::setTestNow('2026-12-15 13:00:00');
+        $this->submit('check-out')->assertOk()->assertJsonPath('data.version',4);
+        $this->assertNotSame($old->check_out_photo,Attendance::find($id)->check_out_photo);
+        $this->assertSame($bytes,$disk->get($old->check_out_photo));
+        $this->assertSame($incoming,$disk->get($old->check_in_photo));
+        $this->getJson("$base/$event")->assertJsonPath('data.evidence.out.at','2026-12-15 12:00:00')
+            ->assertJsonPath('data.evidence.out.latitude',$old->check_out_latitude)->assertJsonMissingPath('data.evidence.out.photo');
+        $this->assertSame($bytes,$this->getJson("$base/$event/photos/check-out")->assertOk()->streamedContent());
+        Sanctum::actingAs($this->account());
+        $this->getJson("$base/$event/photos/check-out")->assertNotFound();
+        Sanctum::actingAs($admin);
+        \App\Models\ActivityLog::created(fn () => throw new \RuntimeException('QA'));
+        $this->patchJson("$base/$id",['version'=>4,'check_in'=>'09:00:00','check_out'=>'13:00:00'])->assertServerError();
+        $this->assertSame(4,Attendance::find($id)->version);
+        $this->assertSame(2,DB::table('attendance_corrections')->where('attendance_id',$id)->count());
+    }
+
+    public function test_correction_race_mysql(): void
+    {
+        if (!$this->mysql) {
+            $this->markTestSkipped('MySQL only');
+        }
+        Carbon::setTestNow('2030-01-07 08:00:00');
+        $admin = $this->account('admin');
+        Sanctum::actingAs($admin);
+        $id = $this->postJson('/api/attendance-corrections',[
+            'employee_id'=>$this->owner->employee->id,'date'=>'2030-01-07','check_in'=>'06:00:00','check_out'=>null,
+        ])->assertCreated()->json('data.id');
+        $barrier = sys_get_temp_dir().'/alego-'.bin2hex(random_bytes(10));
+        mkdir($barrier);
+        $workers = [];
+        try {
+            foreach ([$this->owner,$admin] as $index=>$actor) {
+                $process = new Process([PHP_BINARY,base_path('tests/Support/attendance-worker.php'),
+                    $index ? 'correction' : 'check-out',$index,$barrier,Storage::disk('local')->path('')],
+                    base_path(),['CORRECTION_ID'=>(string) $id,'AUTH_MODE'=>config('identity.mode'),'TEST_BEARER'=>$actor->createToken('test')->plainTextToken,'LEAVE_RACE'=>(string) $this->owner->employee->id]);
+                $process->start();
+                $workers[] = $process;
+            }
+            $codes = [];
+            foreach ($workers as $worker) {
+                $worker->wait();
+                $codes[] = trim($worker->getOutput());
+            }
+            sort($codes);
+            $this->assertFileExists($barrier.'/0');
+            $this->assertFileExists($barrier.'/1');
+            $this->assertContains($codes,[['200','409'],['200','422']]);
+            $record = Attendance::findOrFail($id);
+            $this->assertSame(2,$record->version);
+            $this->assertSame('completed',$record->status);
+            $this->assertSame($record->manual_checkout ? 2 : 1,DB::table('attendance_corrections')->where('attendance_id',$id)->count());
+        } finally {
+            foreach ($workers as $worker) {
+                $worker->stop();
+            }
+            foreach (glob($barrier.'/*') as $file) {
+                unlink($file);
+            }
+            rmdir($barrier);
+        }
+    }
+
     public function test_master_crud_filters_activity_and_avatar_replacement(): void
     {
         Sanctum::actingAs($this->owner);
         $this->postJson('/api/divisions', [])->assertForbidden();
         $this->getJson('/api/employees')->assertForbidden();
         $admin = $this->account('admin');
-        Sanctum::actingAs($admin);
+        auth()->forgetGuards();
+        $this->withToken($admin->createToken('test')->plainTextToken);
         $name = 'QA'.bin2hex(random_bytes(5));
         $division = $this->postJson('/api/divisions', ['name' => $name])->assertCreated()->json('data.id');
         $this->getJson("/api/divisions/$division")->assertOk()->assertJsonPath('data.name', $name);
         $this->patchJson("/api/divisions/$division", ['name' => $name.'A'])->assertOk();
         $this->getJson("/api/divisions?per_page=1&search=$name")->assertOk()->assertJsonPath('data.total', 1);
 
-        $created = $this->post('/api/employees', [
-            'name' => $name, 'email' => $name.'@example.test', 'password' => bin2hex(random_bytes(16)),
-            'role' => 'employee', 'division_id' => $division, 'avatar' => UploadedFile::fake()->image('a.jpg'),
+        $account = User::create(['name'=>$name,'email'=>$name.'@example.test','password'=>bin2hex(random_bytes(16)),'role'=>'employee','is_active'=>true]);
+        $fields=['name'=>$name,'email'=>$name.'-new@example.test','role'=>'employee','division_id'=>$division,'position'=>'QA','join_date'=>'2026-01-01'];
+        $this->postJson('/api/employees',['user_id'=>$account->id,'role'=>'admin']+$fields)->assertUnprocessable();
+        $created = $this->post('/api/employees', $fields+[
+            'avatar' => UploadedFile::fake()->image('a.jpg'),
         ], ['Accept' => 'application/json'])->assertCreated()->json('data');
         $id = $created['id'];
         $this->assertSame('EMP'.str_pad((string) $id, 4, '0', STR_PAD_LEFT), $created['employee_code']);
         $this->getJson("/api/employees/$id")->assertOk()->assertJsonPath('data.division.name', $name.'A');
         Storage::disk('public')->assertExists($created['avatar']);
         $updated = $this->post("/api/employees/$id", [
-            '_method' => 'PUT', 'is_active' => '0', 'avatar' => UploadedFile::fake()->image('b.png'),
+            ...$fields, '_method' => 'PUT', 'avatar' => UploadedFile::fake()->image('b.png'),
         ], ['Accept' => 'application/json'])->assertOk()->json('data');
         Storage::disk('public')->assertMissing($created['avatar']);
         Storage::disk('public')->assertExists($updated['avatar']);
-        $this->getJson("/api/employees?role=employee&division_id=$division&status=inactive&search=$name&per_page=1")
+        $this->getJson("/api/employees?role=employee&division_id=$division&status=active&search=$name&per_page=1")
             ->assertOk()->assertJsonPath('data.total', 1)->assertJsonPath('data.data.0.id', $id);
-        $this->deleteJson("/api/employees/$id")->assertOk();
-        $this->assertDatabaseMissing('employees', ['id' => $id]);
-        $this->deleteJson("/api/divisions/$division")->assertOk();
-        $this->assertDatabaseMissing('divisions', ['id' => $division]);
+        $this->deleteJson("/api/employees/$id")->assertStatus(405);
+        $this->postJson("/api/employees/$id/archive")->assertOk();
+        $this->assertDatabaseHas('employees',['id'=>$id]);
+        $this->postJson("/api/employees/$id/restore")->assertOk();
         $this->assertGreaterThanOrEqual(6, DB::table('activity_logs')->where('user_id', $admin->id)->count());
+    }
+
+    public function test_operator_and_archived_access(): void
+    {
+        $operator=$this->account('operator');
+        Sanctum::actingAs($operator);
+        $this->getJson('/api/auth/me')->assertOk()->assertJsonMissingPath('data.employee');
+        foreach (['user','divisions','employees','work-schedule','daily-reports','attendances','attendances/1/photos/check-in','targets','activities','my/daily-reports'] as $path) {
+            $this->getJson('/api/'.$path)->assertForbidden();
+        }
+        $this->owner->employee()->update(['archived_at'=>now()]);
+        Sanctum::actingAs($this->owner);
+        $this->getJson('/api/auth/me')->assertJsonPath('data.profile_ready',false);
+        $this->getJson(self::MINE)->assertForbidden();
     }
 
     public function test_revocation_deactivation_and_invalid_bearer(): void
@@ -454,7 +773,7 @@ class AttendanceTest extends TestCase
         $admin = $this->account('admin');
         $password = bin2hex(random_bytes(12));
         $admin->update(['password' => $password]);
-        $token = $this->postJson('/api/auth/login', ['email' => $admin->email, 'password' => $password])->assertOk()->json('data.token');
+        $token = $this->loginToken(['email' => $admin->email, 'password' => $password]);
         $this->withToken($token)->getJson('/api/auth/me')->assertOk()->assertJsonPath('data.id', $admin->id);
         $this->getJson('/api/employees')->assertOk();
         $this->getJson('/api/divisions')->assertOk();

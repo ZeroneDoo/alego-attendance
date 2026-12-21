@@ -1,4 +1,12 @@
-import type { DailyMonitoringSummary, TodayAttendance } from "../../attendance/data/types/attendance.type";
+import type { DailyMonitoringSummary, AttendanceCell } from "../../attendance/data/types/attendance.type";
+
+export function percent(value: number | null) {
+  return value == null ? "—" : value.toLocaleString("id-ID", {maximumFractionDigits:2}) + "%";
+}
+
+export function calendarLabel(working: boolean | null, holiday?: string | null) {
+  return holiday ? "Hari libur · " + holiday : working == null ? "Kalender belum diketahui" : working ? "Hari kerja" : "Hari nonkerja";
+}
 
 export function distribution(day: DailyMonitoringSummary) {
   return [
@@ -14,8 +22,7 @@ export function trend(days: DailyMonitoringSummary[], today: string) {
   }));
 }
 
-export function personalLabel(record: TodayAttendance["attendance"]) {
+export function personalLabel(record: AttendanceCell | null) {
   if (record === null) return "Belum check-in";
   return record.status === "completed" ? "Selesai" : "Belum check-out";
 }
-

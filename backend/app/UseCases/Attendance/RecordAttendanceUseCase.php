@@ -18,6 +18,8 @@ class RecordAttendanceUseCase
         private AttendancePhotoService $photos,
         private AttendanceGeocoder $geocoder,
         private DailySchedule $daily,
+        private \App\Interfaces\WorkScheduleRepositoryInterface $schedules,
+        private \App\Services\LeaveDays $leaveDays,
         private ActivityLogService $log,
     ) {}
 
@@ -25,7 +27,10 @@ class RecordAttendanceUseCase
     {
         $employee = $user->employee;
         abort_unless($employee, 404, 'Profil karyawan tidak ditemukan.');
-        $now = now()->startOfSecond();
+        $now = now(DailySchedule::ZONE)->startOfSecond();
+        if (!$checkOut) {
+            $this->leaveDays->checkIn($employee->id,$now->toDateString());
+        }
         $kind = $checkOut ? 'check-out' : 'check-in';
         $prefix = $checkOut ? 'check_out' : 'check_in';
         $lat = number_format((float) $input['latitude'], 7, '.', '');
@@ -35,6 +40,10 @@ class RecordAttendanceUseCase
         $path = $this->photos->store($input['photo'], 'attendances/'.$kind, $user->name, $now, "$lat, $lng", $address);
         try {
             return DB::transaction(function () use ($employee, $checkOut, $prefix, $now, $lat, $lng, $path, $address) {
+                if (!$checkOut) {
+                    $schedule = $this->schedules->get(forUpdate: true);
+                    $this->leaveDays->checkIn($employee->id,$now->toDateString());
+                }
                 $data = [
                     $prefix.'_address' => $address,
                     'attendance_date' => $now->toDateString(),
@@ -47,7 +56,7 @@ class RecordAttendanceUseCase
                     ? $this->repository->checkOut((string) $employee->id, $data)
                     : $this->repository->checkIn((string) $employee->id, $data);
                 if (! $checkOut) {
-                    $this->daily->capture();
+                    $this->daily->capture($schedule);
                 }
                 $this->log->record('attendance.'.$prefix, $attendance);
 

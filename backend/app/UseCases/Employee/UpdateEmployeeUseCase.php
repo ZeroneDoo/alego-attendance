@@ -6,12 +6,14 @@ use App\Classes\ApiResponseClass;
 use App\Http\Requests\Employee\UpdateEmployeeRequest;
 use App\Interfaces\EmployeeRepositoryInterface;
 use App\Services\ActivityLogService;
+use App\UseCases\Account\ManageAccounts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class UpdateEmployeeUseCase
 {
     public function __construct(
+        protected ManageAccounts $accounts,
         protected EmployeeRepositoryInterface $employeeRepository,
         protected ActivityLogService $activityLogService
     ) {}
@@ -20,18 +22,25 @@ class UpdateEmployeeUseCase
     {
         $data = $request->validated();
 
+        $newAvatar = null;
         DB::beginTransaction();
 
         try {
-            $oldEmployee = $this->employeeRepository->getById($id);
+            $oldEmployee = $this->accounts->lockProfile($request->user(), $id);
+            abort_if($oldEmployee->archived_at, 409);
 
+            $this->accounts->updateProfileIdentity($request->user(), $oldEmployee->user, $data);
+            $data = array_intersect_key($data, array_flip(['division_id', 'position', 'phone', 'avatar', 'join_date']));
             $oldValues = $oldEmployee->only(array_keys($data));
 
             $oldAvatar = $oldEmployee->avatar;
 
             if ($request->hasFile('avatar')) {
-                $data['avatar'] = $request->file('avatar')
+                $data['avatar'] = $newAvatar = $request->file('avatar')
                     ->store('avatars', 'public');
+                if (! $data['avatar']) {
+                    throw new \RuntimeException('Unggah avatar gagal.');
+                }
             }
 
             $employee = $this->employeeRepository->update($data, $id);
@@ -48,23 +57,22 @@ class UpdateEmployeeUseCase
             }
 
             DB::commit();
-
-            if (isset($data['avatar']) && $oldAvatar) {
-                Storage::disk('public')->delete($oldAvatar);
-            }
-
-            return ApiResponseClass::sendResponse(
-                $employee,
-                'Data Karyawan berhasil diubah'
-            );
         } catch (\Throwable $e) {
             DB::rollBack();
-
-            if (isset($data['avatar'])) {
-                Storage::disk('public')->delete($data['avatar']);
+            if ($newAvatar) {
+                Storage::disk('public')->delete($newAvatar);
             }
-
-            return ApiResponseClass::throw($e);
+            throw $e;
         }
+
+        if ($newAvatar && $oldAvatar && $newAvatar !== $oldAvatar) {
+            try {
+                Storage::disk('public')->delete($oldAvatar);
+            } catch (\Throwable $error) {
+                report($error);
+            }
+        }
+
+        return ApiResponseClass::sendResponse($employee, 'Data Karyawan berhasil diubah');
     }
 }

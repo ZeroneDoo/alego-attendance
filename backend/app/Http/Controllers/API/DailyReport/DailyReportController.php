@@ -35,7 +35,7 @@ class DailyReportController extends Controller
         $user = $request->user();
         $owner = $user->role === 'employee' ? $this->useCase->owner($user) : null;
 
-        return Api::sendResponse($this->reports->reports($owner, ['account_status' => 'all'])->findOrFail($id), 'Detail laporan.');
+        return Api::sendResponse($this->useCase->detail($owner, $id), 'Detail laporan.');
     }
 
     public function store(StoreDailyReportRequest $request)

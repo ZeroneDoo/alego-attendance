@@ -1,5 +1,10 @@
 "use client";
 
+import { usePageView } from "@/features/monitoring/usePageView";
+import PasswordPage from "@/features/auth/presentation/components/PasswordPage";
+import { useEffect, useRef } from "react";
+import { useLogout } from "@/features/auth/presentation/hooks/useLogout";
+import { Button } from "@/components/ui/Button";
 import { pageAccess } from "@/lib/navigation";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -13,7 +18,36 @@ import { ApiError } from "@/lib/types/api-error";
 export default function Layout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const me = useMe();
+  const viewer = me.data;
+  usePageView(path, viewer?.profile_ready && !viewer.must_change_password &&
+    pageAccess(path, viewer.role) === "available" ? viewer.id : undefined);
+  const logout = useLogout();
   const cache = useQueryClient();
+
+  useEffect(() => {
+    function refresh() { void cache.invalidateQueries({queryKey:["auth","me"]}); }
+    window.addEventListener("alego:access-changed",refresh);
+    return ()=>window.removeEventListener("alego:access-changed",refresh);
+  },[cache]);
+
+  useEffect(()=>{
+    if(me.data?.must_change_password && path!=="/password") window.history.replaceState(null,"","/password");
+  },[me.data?.must_change_password,path]);
+
+  const previousPath=useRef(path);
+  useEffect(()=>{
+    if(previousPath.current!==path){
+      previousPath.current=path;
+      void cache.invalidateQueries({queryKey:["auth","me"]});
+    }
+  },[path,cache]);
+
+  useEffect(()=>{
+    if(me.error instanceof ApiError && me.error.status===401){
+      cache.removeQueries({type:"inactive"});
+      void signOut({callbackUrl:"/login?error=SessionRequired"});
+    }
+  },[cache,me.error]);
 
   // Keep the route segment mounted for Next.js validation. AccountContent
   // renders only its loading state until this layout supplies CurrentUser.
@@ -36,6 +70,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   const user = me.data;
+  if (user.must_change_password || (path==="/password" && user.can_change_password)) {
+    return <PasswordPage key={user.id} requiredChange={!!user.must_change_password}/>;
+  }
+  if (!user.profile_ready) return <main className="grid min-h-dvh place-items-center bg-background p-4">
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-panel shadow-xs">
+      <h1 className="text-section font-semibold">Profil belum tersedia</h1>
+      <p className="max-w-sm text-sm text-muted">Profil Anda belum lengkap atau diarsipkan. Hubungi Admin untuk memperbarui profil.</p>
+      <div className="flex flex-wrap gap-2"><Button disabled={me.isFetching} onClick={()=>void me.refetch()}>Periksa status</Button>
+      <Button variant="secondary" disabled={logout.isPending} onClick={()=>logout.mutate(undefined,{onSettled:()=>location.replace("/login")})}>Keluar</Button></div>
+    </section>
+  </main>;
   const access = pageAccess(path, user.role);
 
   return (

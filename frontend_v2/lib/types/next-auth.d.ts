@@ -5,7 +5,9 @@ declare module "next-auth" {
     interface User {
         role: string;
         isActive: boolean;
-        laravelAccessToken: string;
+        sid: string;
+        deadline: number;
+        expires: number;
     }
 
     interface Session {
@@ -22,6 +24,8 @@ declare module "next-auth/jwt" {
         id: string;
         role: string;
         isActive: boolean;
-        laravelAccessToken: string;
+        sid: string;
+        deadline: number;
+        expires: number;
     }
 }

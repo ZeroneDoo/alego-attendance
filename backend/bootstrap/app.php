@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/attendances', 'api/attendances/*', 'api/work-schedule', 'api/daily-reports*', 'api/my/daily-reports*')
+        $middleware->prepend(\App\Http\Middleware\MeasureApi::class);
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*')
             ? null : route('login'));
         $middleware->alias([
             'role' => RoleMiddleware::class,
@@ -27,6 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (Throwable $error, Request $request) {
+            if ($request->is('api/internal/auth/*','api/accounts*','api/employees*','api/auth/*','api/user')) {
+                if ($error instanceof HttpResponseException) return $error->getResponse();
+                if ($error instanceof AuthenticationException) return ApiResponseClass::sendError('Silakan masuk kembali.',401);
+                if ($error instanceof ValidationException) return ApiResponseClass::sendError('Data tidak valid.',422,$error->errors());
+                $status = $error instanceof HttpExceptionInterface ? $error->getStatusCode() : 500;
+                return ApiResponseClass::sendError(match($status){
+                    403=>'Akses ditolak.',404=>'Data tidak ditemukan.',409=>'Status berubah atau tindakan tidak diizinkan.',default=>'Permintaan gagal.'
+                },$status);
+            }
             if ($request->is('api/daily-reports*', 'api/my/daily-reports*')) {
                 if ($error instanceof HttpResponseException) {
                     return $error->getResponse();

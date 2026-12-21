@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { QueryClient } from "@tanstack/react-query";
-import { distribution, personalLabel, trend } from "../features/dashboard/presentation/attendanceDashboard.ts";
+import { percent, calendarLabel, distribution, personalLabel, trend } from "../features/dashboard/presentation/attendanceDashboard.ts";
 import { nextMidnight, watchDayChange } from "../features/attendance/presentation/attendance.ts";
 import { dailyTotals } from "../features/attendance/presentation/monitoring.ts";
 import { actionFor, summary } from "../features/attendance/presentation/attendance.ts";
@@ -85,4 +85,26 @@ test("dashboard queries reuse cached data until attendance mutation invalidates 
   assert.equal(calls, 6);
   assert.equal(client.getQueryState(admin).isInvalidated, false);
   client.clear();
+});
+
+test("Operator workspace and account management are isolated",()=>{
+  assert.equal(pageAccess("/dashboard","operator"),"available");
+  for (const section of ["traffic","performance","health","anomalies"]) {
+    const path = "/monitoring/" + section;
+    assert.equal(pageAccess(path,"operator"),"available");
+    for (const role of ["super_admin","admin","employee"]) assert.equal(pageAccess(path,role),"denied");
+  }
+  assert.equal(pageAccess("/audit-trail","operator"),"available");
+  for(const path of ["/employees","/divisions","/settings","/attendance","/daily-reports","/activities","/targets","/reports"]) assert.equal(pageAccess(path,"operator"),"denied");
+  for(const role of ["employee","admin","operator"]) assert.equal(pageAccess("/accounts",role),"denied");
+  assert.equal(pageAccess("/accounts","super_admin"),"denied");
+});
+
+test("mandatory metrics distinguish unavailable values, voluntary attendance and leave",()=>{
+  assert.equal(percent(null),"—");
+  assert.equal(percent(0),"0%");
+  assert.equal(percent(88.89),"88,89%");
+  assert.equal(calendarLabel(false,"Hari perusahaan"),"Hari libur · Hari perusahaan");
+  assert.deepEqual(dailyTotals({population:100,checked_in:2,checked_out:1,no_check_in:0}),[100,2,1,0]);
+  assert.equal(actionFor({date:"2031-01-09",leave:"sick",attendance:null}),null);
 });

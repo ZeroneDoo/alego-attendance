@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Employee;
 
 use App\Http\Requests\ApiFormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreEmployeeRequest extends ApiFormRequest
 {
@@ -10,11 +11,11 @@ class StoreEmployeeRequest extends ApiFormRequest
     {
         return [
             'name' => 'required|string|max:100',
-            'email' => 'required|email|max:100|unique:users,email',
-            'password' => 'required|string|min:8',
-            'role' => 'required|string|in:admin,employee',
-            'division_id' => 'nullable|exists:divisions,id',
-            'position' => 'nullable|string|max:100',
+            'email' => 'required|string|email|max:100',
+            'role' => ['required', 'string', Rule::in($this->user()->managedRoles())],
+            'is_active' => 'sometimes|boolean',
+            'division_id' => 'required_if:role,employee|nullable|integer|exists:divisions,id',
+            'position' => 'required_if:role,employee|nullable|string|max:100',
             'phone' => 'nullable|string|max:20',
             'avatar' => [
                 'nullable',
@@ -22,7 +23,16 @@ class StoreEmployeeRequest extends ApiFormRequest
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048',
             ],
-            'join_date' => 'nullable|date',
+            'join_date' => 'required_if:role,employee|nullable|date_format:Y-m-d',
         ];
+    }
+
+    public function after(): array
+    {
+        return [function ($validator) {
+            if (array_diff($this->keys(), array_keys($this->rules()), ['_method'])) {
+                $validator->errors()->add('profile', 'Bidang profil tidak diizinkan.');
+            }
+        }];
     }
 }

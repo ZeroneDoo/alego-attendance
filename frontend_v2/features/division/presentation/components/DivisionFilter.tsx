@@ -37,7 +37,7 @@ export default function DivisionFilter({
                         <button
                             key={tab.value}
                             onClick={() => onStatusChange(tab.value)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${statusFilter === tab.value
+                            className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors cursor-pointer ${statusFilter === tab.value
                                 ? "bg-emerald-600 text-white shadow-xs"
                                 : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                 }`}
@@ -48,7 +48,7 @@ export default function DivisionFilter({
                 </div>
             </div>
 
-            <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 px-0.5 text-[11px] md:text-xs">
+            <div className="flex items-center justify-between pt-1.5 border-t border-slate-200/60 px-0.5 text-xs">
                 <span className="text-slate-500 font-medium">
                     Menampilkan{" "}
                     <span className="font-semibold text-slate-700">

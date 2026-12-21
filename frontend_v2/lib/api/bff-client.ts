@@ -48,6 +48,9 @@ export async function bffRequest<T>(
 
     const result = await response.json().catch(() => null);
 
+    if (endpoint !== "auth/me" && (response.status === 401 || result?.code === "PROFILE_INCOMPLETE")) {
+        window.dispatchEvent(new Event("alego:access-changed"));
+    }
     if (!response.ok || result?.success === false) {
         const validationErrors =
             result?.errors &&

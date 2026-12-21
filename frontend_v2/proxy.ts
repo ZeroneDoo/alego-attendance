@@ -9,16 +9,17 @@ export async function proxy(request: NextRequest) {
 
     const token = await getToken({
         req: request,
-        secret: process.env.NEXTAUTH_SECRET,
+        secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
     });
 
-    const isAuthenticated = !!token;
+    const isAuthenticated = !!token?.sid && token.deadline * 1000 > Date.now();
     const isLoginPage = pathname === "/login";
 
     // User belum login
     if (!isAuthenticated && !isLoginPage) {
         const loginUrl = new URL("/login", process.env.NEXTAUTH_URL || request.url);
 
+        if(token)loginUrl.searchParams.set("error","SessionRequired");
         // Simpan halaman yang ingin diakses
         loginUrl.searchParams.set(
             "callbackUrl",

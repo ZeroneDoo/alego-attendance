@@ -1,5 +1,7 @@
 "use client";
 
+import { useContext } from "react";
+import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import type { EmployeeRole, EmployeeStatus } from "../../data/types/employee.type";
 import type { Division } from "@/features/division/data/types/division.type";
 
@@ -26,6 +28,7 @@ export default function EmployeeFilter({
     filteredCount,
     totalCount,
 }: EmployeeFilterProps) {
+    const canAssignAdmin=useContext(CurrentUser)?.role==="super_admin";
     const statusTabs: {
         label: string;
         value: EmployeeStatus;
@@ -60,7 +63,7 @@ export default function EmployeeFilter({
                             <button
                                 key={tab.value}
                                 onClick={() => onStatusChange(tab.value)}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${statusFilter === tab.value
+                                className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors cursor-pointer ${statusFilter === tab.value
                                         ? "bg-emerald-600 text-white shadow-xs"
                                         : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                     }`}
@@ -77,11 +80,11 @@ export default function EmployeeFilter({
                         Role
                     </label>
                     <div className="flex flex-wrap items-center gap-1">
-                        {roleTabs.map((tab) => (
+                        {roleTabs.filter(t=>canAssignAdmin||t.value!=="admin").map((tab) => (
                             <button
                                 key={tab.value}
                                 onClick={() => onRoleChange(tab.value)}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${roleFilter === tab.value
+                                className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors cursor-pointer ${roleFilter === tab.value
                                         ? "bg-emerald-600 text-white shadow-xs"
                                         : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                     }`}
@@ -101,7 +104,7 @@ export default function EmployeeFilter({
                         {/* Opsi "Semua" untuk Divisi */}
                         <button
                             onClick={() => onDivisionChange("all")}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${divisionFilter === "all"
+                            className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors cursor-pointer ${divisionFilter === "all"
                                     ? "bg-emerald-600 text-white shadow-xs"
                                     : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                 }`}
@@ -114,7 +117,7 @@ export default function EmployeeFilter({
                             <button
                                 key={index}
                                 onClick={() => onDivisionChange(div.id)}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-medium transition-all cursor-pointer ${divisionFilter === div.id
+                                className={`px-2.5 py-1 rounded-control text-xs font-medium transition-colors cursor-pointer ${divisionFilter === div.id
                                         ? "bg-emerald-600 text-white shadow-xs"
                                         : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                                     }`}
@@ -131,7 +134,7 @@ export default function EmployeeFilter({
             </div>
 
             {/* Baris Informasi Jumlah Data */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 px-0.5 text-[11px] md:text-xs">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 px-0.5 text-xs">
                 <span className="text-slate-500 font-medium">
                     Menampilkan{" "}
                     <span className="font-semibold text-slate-700">

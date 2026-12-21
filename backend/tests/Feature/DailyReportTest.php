@@ -71,7 +71,7 @@ class DailyReportTest extends TestCase
     {
         $code = bin2hex(random_bytes(6));
         $u = User::create(['name' => 'QA', 'email' => $code.'@example.test', 'password' => bin2hex(random_bytes(10)), 'role' => $role, 'is_active' => $active]);
-        $u->employee()->create(['employee_code' => $code, 'division_id' => $this->division->id]);
+        $u->employee()->create(['position'=>'QA','join_date'=>'2026-01-01', 'employee_code' => $code, 'division_id' => $this->division->id]);
 
         return $u;
     }
@@ -89,11 +89,119 @@ class DailyReportTest extends TestCase
         return $this->postJson(self::M, self::F + ['employee_id' => 999, 'report_date' => '2000-01-01', 'deadline_at_submission' => '2000-01-01', 'submitted_at' => '2000-01-01'])->assertCreated()->assertJsonPath('data.employee_id', $this->owner->employee->id)->assertJsonPath('data.report_date', '2031-01-09')->assertJsonPath('data.submitted_at', '2031-01-09T07:00:00+07:00')->json('data.id');
     }
 
+    public function test_integrated_population_across_pages(): void
+    {
+        $admin = $this->account('admin');
+        $filter = 'division_id='.$this->division->id.'&per_page=5';
+        $attendance = '/api/attendances/monitoring?start_date=2031-01-09&end_date=2031-01-09&'.$filter;
+        $reports = self::A.'/monitoring?'.$filter;
+        Sanctum::actingAs($admin);
+        $this->getJson($reports)->assertOk()->assertJsonPath('data.metrics.percentage',null);
+        for ($i=0; $i<100; $i++) {
+            $user = $i ? $this->account() : $this->owner;
+            if ($i < 81) {
+                $this->attend($user);
+                if ($i < 72) {
+                    Sanctum::actingAs($user);
+                    $this->postJson(self::M,self::F)->assertCreated();
+                }
+            } elseif ($i >= 90) {
+                Sanctum::actingAs($admin);
+                $this->postJson('/api/leaves',[
+                    'category'=>$i<93 ? 'permission' : ($i<95 ? 'sick' : 'leave'),
+                    'start_date'=>'2031-01-09','end_date'=>'2031-01-09',
+                    'employee_id'=>$user->employee->id,'reason'=>'QA',
+                ])->assertCreated();
+            }
+        }
+        foreach (['attendance'=>$attendance, 'reports'=>$reports] as $module=>$url) {
+            $counts = [];
+            DB::enableQueryLog();
+            try {
+                foreach ([5, 50] as $size) {
+                    DB::flushQueryLog();
+                    $this->getJson(str_replace('per_page=5', 'per_page='.$size, $url))
+                        ->assertOk()->assertJsonCount($size, 'data.employees.data');
+                    $counts[] = count(DB::getQueryLog());
+                }
+            } finally {
+                DB::disableQueryLog();
+                DB::flushQueryLog();
+            }
+            $this->assertGreaterThan(0, $counts[0]);
+            $this->assertLessThanOrEqual($counts[0], $counts[1], $module.' query count grew with page size');
+        }
+        $this->getJson($attendance.'&page=2')->assertOk()->assertJsonCount(5,'data.employees.data')
+            ->assertJsonPath('data.summary.0.population',100)->assertJsonPath('data.summary.0.required',90)
+            ->assertJsonPath('data.summary.0.no_check_in',9)->assertJsonPath('data.summary.0.percentage',90)
+            ->assertJsonPath('data.summary.0.leave_counts',['permission'=>3,'sick'=>2,'leave'=>5]);
+        $this->getJson($reports.'&page=2')->assertOk()->assertJsonPath('data.metrics.required',81)
+            ->assertJsonPath('data.metrics.required_submitted',72)->assertJsonPath('data.metrics.percentage',88.89)
+            ->assertJsonPath('data.metrics.exempt',10);
+        $this->getJson($attendance.'&employee_id='.$user->employee->id)->assertJsonPath('data.summary.0.percentage',null);
+        $leave = DB::table('employee_leaves')->where('employee_id',$user->employee->id)->value('id');
+        $this->postJson("/api/leaves/$leave/cancel",['version'=>1,'cancellation_reason'=>'QA'])->assertOk();
+        $this->getJson($attendance)->assertJsonPath('data.summary.0.required',91);
+    }
+
+    public function test_archive_and_role_transition_keep_evidence_and_reports():void
+    {
+        $id=$this->submit();
+        $profile=$this->owner->employee;
+        $actor=$this->account('super_admin');
+        $token=$actor->createToken('test')->plainTextToken;
+        auth()->forgetGuards();
+        $this->withToken($token)->postJson('/api/employees/'.$profile->id.'/archive')->assertOk();
+        $this->getJson(self::A.'/'.$id)->assertOk();
+        $this->postJson('/api/employees/'.$profile->id.'/restore')->assertOk();
+        $this->postJson('/api/accounts/'.$this->owner->id.'/role',['role'=>'operator'])->assertNotFound();
+        $this->putJson('/api/employees/'.$profile->id,[
+            'name'=>$this->owner->name,'email'=>$this->owner->email,'role'=>'admin','is_active'=>false,
+            'division_id'=>$profile->division_id,'position'=>$profile->position,'join_date'=>$profile->join_date->format('Y-m-d')
+        ])->assertOk();
+        $this->assertFalse($this->owner->fresh()->is_active);
+        $this->getJson(self::A.'/'.$id)->assertOk();
+        $this->assertSame(1,$profile->attendances()->count());
+        $this->assertSame($profile->id,$this->owner->fresh()->employee->id);
+        $this->getJson(self::A.'/monitoring?employee_id='.$profile->id)->assertJsonPath('data.employees.total',0);
+    }
+
     private function schedule($end): void
     {
         Sanctum::actingAs($this->account('super_admin'));
         $this->putJson('/api/work-schedule', ['start_time' => '09:00', 'end_time' => $end])->assertOk();
         Sanctum::actingAs($this->owner);
+    }
+
+    public function test_optional_calendar_report_still_requires_check_in_and_deadline(): void
+    {
+        $admin = $this->account('super_admin');
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/work-calendar/holidays', ['date'=>'2031-01-09','name'=>'QA'])->assertCreated();
+        Sanctum::actingAs($this->owner);
+        $this->getJson(self::M.'/today')->assertJsonPath('data.obligation','optional')->assertJsonPath('data.can_submit',false);
+        $this->postJson(self::M, self::F)->assertUnprocessable();
+        $this->attend();
+        $this->getJson(self::M.'/today')->assertJsonPath('data.status','optional')->assertJsonPath('data.can_submit',true);
+        $id = $this->postJson(self::M, self::F)->assertCreated()->json('data.id');
+        $this->getJson(self::M.'/'.$id)->assertOk()->assertJsonPath('data.obligation','optional');
+        $this->postJson(self::M, self::F)->assertUnprocessable();
+        $other = $this->account();
+        $this->attend($other);
+        Carbon::setTestNow('2031-01-09 16:00:00');
+        $this->getJson(self::M.'/today')->assertJsonPath('data.can_edit',false);
+        Sanctum::actingAs($other);
+        $this->getJson(self::M.'/today')->assertJsonPath('data.status','optional')->assertJsonPath('data.can_submit',false);
+        $this->postJson(self::M, self::F)->assertUnprocessable();
+        Sanctum::actingAs($admin);
+        $this->getJson(self::A.'/monitoring')->assertJsonPath('data.summary.missed',0)->assertJsonPath('data.summary.optional',1)
+            ->assertJsonPath('data.metrics.percentage',null)->assertJsonPath('data.metrics.required',0)->assertJsonPath('data.metrics.optional_submitted',1);
+        $this->getJson('/api/attendances/monitoring?start_date=2031-01-09&end_date=2031-01-09')
+            ->assertOk()->assertJsonPath('data.summary.0.percentage',null)->assertJsonPath('data.summary.0.voluntary',2)
+            ->assertJsonPath('data.summary.0.no_check_in',0);
+        Carbon::setTestNow('2031-01-11 08:00:00');
+        $this->getJson(self::A.'/monitoring?date=2031-01-09&status=optional')->assertJsonPath('data.employees.total',1);
+        $this->getJson(self::A.'/monitoring')->assertJsonPath('data.obligation','optional');
     }
 
     public function test_submission_edit_and_schedule_boundaries(): void
@@ -285,7 +393,7 @@ class DailyReportTest extends TestCase
     {
         $workers = [];
         foreach ($expected as $i => $status) {
-            $workers[] = new Process([PHP_BINARY, base_path('tests/Support/report-worker.php')], base_path(), ['TEST_BEARER' => $this->owner->createToken("qa$i")->plainTextToken]);
+            $workers[] = new Process([PHP_BINARY, base_path('tests/Support/report-worker.php')], base_path(), ['AUTH_MODE' => config('identity.mode'), 'TEST_BEARER' => $this->owner->createToken("qa$i")->plainTextToken]);
         }
         DB::beginTransaction();
         try {

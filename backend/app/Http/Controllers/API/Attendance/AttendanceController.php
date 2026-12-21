@@ -51,12 +51,16 @@ class AttendanceController extends Controller
         );
     }
 
-    public function today(Request $request)
+    public function today(Request $request, \App\Services\LeaveDays $days)
     {
-        $date = today()->toDateString();
+        $date = today('Asia/Jakarta')->toDateString();
+        $leave = $days->active($this->employeeId($request), $date);
 
         return ApiResponseClass::sendResponse([
             'date' => $date,
+            'calendar' => app(\App\Services\WorkCalendar::class)->resolve($date),
+            'leave' => $leave?->category,
+            'active_leave' => $leave,
             'attendance' => $this->attendanceRepository->getByEmployeeAndDate($this->employeeId($request), $date),
         ], 'Absensi hari ini berhasil diambil.');
     }

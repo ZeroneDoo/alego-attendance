@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class DailyReportUseCase
 {
-    public function __construct(private DailyReportRepositoryInterface $reports, private WorkScheduleRepositoryInterface $schedules, private DailySchedule $daily, private ActivityLogService $log) {}
+    public function __construct(private DailyReportRepositoryInterface $reports, private WorkScheduleRepositoryInterface $schedules, private DailySchedule $daily, private \App\Services\WorkCalendar $calendar, private ActivityLogService $log) {}
 
     public function owner(User $user): int
     {
@@ -34,7 +34,10 @@ class DailyReportUseCase
         $deadline = $this->daily->deadline($date, $today, $schedule);
         $status = ! $deadline ? 'unknown' : ($now->toDateTimeString() < $deadline ? 'pending' : 'missed');
 
+        $working = $this->calendar->resolve($date)['effective_working_day'];
+
         return [[
+            'obligation' => $working === null ? 'legacy' : ($working ? 'required' : 'optional'),
             'date' => $date,
             'timezone' => DailySchedule::ZONE,
             'server_now' => $now->toIso8601String(),
@@ -42,22 +45,46 @@ class DailyReportUseCase
         ], $status];
     }
 
+    private function checkedStatus(array $time, string $checked): string
+    {
+        return $time['obligation'] === 'optional' ? 'optional' : $checked;
+    }
+
     private function state(int $employee, array $time, string $checked, ?DailyReport $report): array
     {
         $attendance = Attendance::where('employee_id', $employee)->where('attendance_date', $time['date'])->first();
         $in = $attendance?->check_in_at;
-        $open = $in && $checked === 'pending';
+        $exempt = app(\App\Services\LeaveDays::class)->category($employee,$time['date']) !== null;
+        if (!$in && $time['obligation'] === 'required') {
+            $time['obligation'] = 'not_checked_in';
+        }
+        if ($exempt) {
+            $time['obligation'] = 'exempt';
+        }
+        $open = !$exempt && $in && $checked === 'pending';
 
         return $time + [
+            'manual' => (bool) $attendance?->manual,
+            'corrected' => (bool) $attendance?->corrected,
             'has_checked_in' => (bool) $in,
             'check_in_at' => $in?->toIso8601String(),
             'check_out_at' => $attendance?->check_out_at?->toIso8601String(),
-            'status' => $report ? 'submitted' : ($in ? $checked : 'not_checked_in'),
+            'status' => $report ? 'submitted' : ($exempt ? 'exempt' : ($in ? $this->checkedStatus($time, $checked) : 'not_checked_in')),
             'can_submit' => $open && ! $report,
             'can_edit' => $open && $report,
-            'restriction_reason' => ! $in ? 'not_checked_in' : (! $open ? 'deadline_reached' : null),
+            'restriction_reason' => $exempt ? 'exempt' : (! $in ? 'not_checked_in' : (! $open ? 'deadline_reached' : null)),
             'report' => $report,
         ];
+    }
+
+    public function detail(?int $owner, int $id): DailyReport
+    {
+        $report = $this->reports->reports($owner, ['account_status'=>'all'])->findOrFail($id);
+        [$time, $checked] = $this->timing($report->report_date->toDateString());
+        $state = $this->state($report->employee_id, $time, $checked, $report);
+        $report->setAttribute('obligation', $state['obligation']);
+
+        return $report;
     }
 
     public function today(User $user): array
@@ -80,6 +107,9 @@ class DailyReportUseCase
             }
             $state = $this->state($owner, $time, $checked, $existing);
             if (! $state[$existing ? 'can_edit' : 'can_submit']) {
+                if ($state['obligation'] === 'exempt') {
+                    throw ValidationException::withMessages(['report'=>'Anda dibebaskan dari laporan hari ini.']);
+                }
                 throw ValidationException::withMessages(['report' => $state['has_checked_in'] ? 'Batas waktu laporan telah berakhir.' : 'Check-in terlebih dahulu.']);
             }
             $report = $existing ?? new DailyReport([
@@ -104,14 +134,29 @@ class DailyReportUseCase
     {
         return DB::transaction(function () use ($filters) {
             [$time,$checked] = $this->timing($filters['date'] ?? null);
-            $q = $this->reports->population($filters, $time['date'], $checked);
+            $q = $this->reports->population($filters, $time['date'], $this->checkedStatus($time, $checked), $time['obligation']);
             $summary = array_fill_keys(['not_checked_in', 'pending', 'submitted', 'missed', 'unknown'], 0);
-            $counts = (clone $q)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-            foreach ($counts as $status => $count) {
-                $summary[$status] = (int) $count;
+            if ($time['obligation'] === 'optional') {
+                $summary['optional'] = 0;
             }
+            $counts = (clone $q)->selectRaw('status, obligation, count(*) as total')
+                ->groupBy('status', 'obligation')->get();
+            $metrics = ['required'=>0, 'required_submitted'=>0, 'optional'=>0, 'optional_submitted'=>0, 'exempt'=>0];
+            foreach ($counts as $row) {
+                $n = (int) $row->total;
+                $summary[$row->status] = ($summary[$row->status] ?? 0) + $n;
+                if (isset($metrics[$row->obligation])) {
+                    $metrics[$row->obligation] += $n;
+                    if ($row->status === 'submitted' && $row->obligation !== 'exempt') {
+                        $metrics[$row->obligation.'_submitted'] += $n;
+                    }
+                }
+            }
+            $metrics['percentage'] = $metrics['required']
+                ? round(100 * $metrics['required_submitted'] / $metrics['required'], 2) : null;
 
             return $time + [
+                'metrics' => $metrics,
                 'summary' => $summary,
                 'employees' => $q->orderBy('employee_id')->paginate($filters['per_page'] ?? 15, total: array_sum($summary)),
             ];

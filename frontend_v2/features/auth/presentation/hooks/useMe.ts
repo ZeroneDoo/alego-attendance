@@ -11,13 +11,14 @@ export function useMe() {
         queryKey: ["auth", "me"],
         queryFn: async () => {
             const { data } = await authRepository.getMe();
-            if (!data?.is_active || !["admin", "super_admin", "employee"].includes(data.role)) {
+            if (typeof data?.profile_ready !== "boolean" || !data?.is_active || !["operator", "admin", "super_admin", "employee"].includes(data.role)) {
                 throw new ApiError("Akses ditolak", 403);
             }
             return data;
         },
         staleTime: 0,
         gcTime: 0,
+        refetchInterval: 30000,
         refetchOnWindowFocus: true,
         retry: false,
     });

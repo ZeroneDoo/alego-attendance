@@ -4,43 +4,56 @@ namespace App\Repositories;
 
 use App\Interfaces\AuthRepositoryInterface;
 use App\Models\User;
+use App\Services\ApplicationSessions;
+use App\Services\IdentityMode;
+use App\Services\PrivilegedPassword;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthRepository implements AuthRepositoryInterface
 {
+    public function __construct(private ApplicationSessions $sessions) {}
+
     public function login(array $credentials)
     {
-        $user = User::where('email', $credentials['email'])->first();
+        return DB::transaction(function () use ($credentials) {
+            $user = User::lockForUpdate()->whereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($credentials['email']))])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['Email atau password salah'],
-            ]);
-        }
+            $password = $credentials['password'];
+            $hash = $user?->password;
+            if (! $hash) {
+                Hash::make(bin2hex(random_bytes(24)));
+            }
+            if (! $user || ! PrivilegedPassword::matches($password, $user) || ! IdentityMode::allows($user, 'credentials')) {
+                throw ValidationException::withMessages(['email' => ['Email atau password salah']]);
+            }
 
-        if (!$user->is_active) {
-            throw ValidationException::withMessages([
-                'email' => ['Akun kamu sedang tidak aktif'],
-            ]);
-        }
-
-        // Hapus semua token sebelumnya
-        $user->tokens()->delete();
-
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        return [
-            'user' => $user,
-            'token' => $token,
-        ];
+            return $this->sessions->issue($user, 'credentials');
+        });
     }
+
     public function logout()
     {
-        return auth()->user()->currentAccessToken()->delete();
+        $this->sessions->logout(auth()->user());
     }
+
     public function me()
     {
-        return auth()->user()->load('employee.division');
+        $user = auth()->user();
+        if ($user->must_change_password) {
+            return $user->only(['id', 'name', 'email', 'role', 'is_active']) + ['profile_ready' => true, 'must_change_password' => true];
+        }
+        $ready = $user->profileReady();
+        if (! $ready || $user->role === 'operator') {
+            return $user->only(['id', 'name', 'email', 'role', 'is_active']) + ['profile_ready' => $ready];
+        }
+
+        $data = $user->load('employee.division')->toArray() + ['profile_ready' => $ready];
+        if ($user->role === 'super_admin' && array_key_exists('must_change_password', $user->getAttributes())) {
+            $data['can_change_password'] = in_array($user->currentAccessToken()?->name, ['credentials', 'hybrid:credentials'], true);
+        }
+
+        return $data;
     }
 }

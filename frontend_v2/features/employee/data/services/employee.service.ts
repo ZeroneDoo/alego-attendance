@@ -6,6 +6,15 @@ import type { ApiResponse } from "@/lib/types/api-response";
 
 const PATH = '/employees'
 
+function profileForm(data: UpdateEmployeeRequest) {
+    const form = new FormData();
+    for (const [key,value] of Object.entries(data)) {
+        if (data.role === "admin" && !["name", "email", "role", "is_active"].includes(key)) continue;
+        if (value != null) form.append(key,value);
+    }
+    return form;
+}
+
 export const employeeService = {
     getAll: (params?: EmployeeQueryParams) =>
         bffRequest<ApiResponse<PaginatedResponse<Employee>>>(
@@ -29,7 +38,7 @@ export const employeeService = {
             PATH,
             {
                 method: "POST",
-                body: JSON.stringify(data),
+                body: profileForm(data),
             }
         ),
 
@@ -38,15 +47,10 @@ export const employeeService = {
             `${PATH}/${id}`,
             {
                 method: "PUT",
-                body: JSON.stringify(data),
+                body: profileForm(data),
             }
         ),
 
-    delete: (id: string) =>
-        bffRequest<ApiResponse<null>>(
-            `${PATH}/${id}`,
-            {
-                method: "DELETE",
-            }
-        ),
+    lifecycle: (id: string, restore: boolean) =>
+        bffRequest<ApiResponse<Employee>>(PATH + "/" + id + (restore ? "/restore" : "/archive"), {method:"POST",body:"{}"}),
 };

@@ -11,6 +11,14 @@ const today = {
   date: "2031-01-09", server_now: "2031-01-09T15:59:59+07:00", deadline_at: "2031-01-09T16:00:00+07:00",
   status: "pending", has_checked_in: true, can_submit: true, can_edit: false, report: null,
 };
+test("optional reporting still requires check-in and an open deadline", () => {
+  const optional = { ...today, status: "optional", obligation: "optional" };
+  assert.equal(action(optional), "create");
+  assert.equal(action({ ...optional, has_checked_in: false }), null);
+  assert.equal(action({ ...optional, server_now: today.deadline_at }), null);
+  assert.equal(reportLink(optional, false).label, "Buat Laporan");
+});
+
 const input = { title: "Judul", description: "Isi" };
 const report = { ...input, report_date: today.date, id: 7 };
 
@@ -84,7 +92,7 @@ test("dashboard actions follow server eligibility and stale deadline suppression
   assert.equal(reportLink(editable, false).label, "Edit Laporan");
   assert.equal(reportLink(editable, true).label, "Lihat Laporan");
   assert.equal(reportLink({ ...editable, can_edit: false }, false).label, "Lihat Laporan");
-  for (const status of ["not_checked_in", "missed", "unknown"]) {
+  for (const status of ["not_checked_in", "missed", "unknown", "exempt"]) {
     assert.equal(reportLink({ ...today, status }, false).label, "Lihat Laporan");
   }
 });

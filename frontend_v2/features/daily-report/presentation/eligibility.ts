@@ -2,7 +2,7 @@ import type { TodayReport, ReportInput, DailyReport } from "../data/types/daily-
 
 export function action(today: TodayReport) {
   if (!today.has_checked_in || !today.deadline_at || !(Date.parse(today.deadline_at) > Date.parse(today.server_now))) return null;
-  if (today.status === "pending" && today.can_submit && !today.report) return "create";
+  if ((today.status === "pending" || today.status === "optional") && today.can_submit && !today.report) return "create";
   if (today.status === "submitted" && today.can_edit && today.report?.report_date === today.date) return "update";
   return null;
 }

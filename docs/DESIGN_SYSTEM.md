@@ -1,16 +1,50 @@
 # Alego — Frontend Design System & UI/UX Guidelines
 
+## 4.7C.2 · Monitoring Operator
+
+Gunakan shell putih, kanvas netral, StatCard dan Grid dari dashboard UI-R2. Empat KPI di desktop, dua kolom pada ponsel. Grafik dan panel pendamping memakai rasio 2:1 sebelum ditumpuk di layar kecil. Pertahankan akses tabel endpoint lewat gulir lokal. Anomali memakai Modal dengan ikon dan detail hanya-baca. Audit terbaru mengarah ke Audit Trail yang sudah ada.
+
+Recharts memakai biru dan zamrud untuk trafik, ungu untuk latensi, kuning tua dan merah untuk 4xx/5xx. Label, tooltip dan tabel pembaca layar menyertai grafik. Rentang hari ini per jam, 7 dan 30 hari per tanggal WIB. Jeda tanpa sampel tetap kosong. Nilai tidak tersedia memakai tanda pisah. p95 merupakan estimasi batas atas histogram dan nilai di atas 10.000 ms tidak diplot. Status kesehatan ditampilkan sebagai teks dan warna, abu-abu jika bukti belum tersedia.
+
+Saat pembaruan 30 detik, pertahankan isi, hindari animasi grafik berulang dan tampilkan peringatan jika data lama masih dipakai. Hanya pemuatan awal per kunci yang menggunakan skeleton. [Tampilan uji Operator](design/screenshots/phase-4.7c2/).
+
+## 4.7B.2.3 · Pengelolaan karyawan terpadu
+
+Gunakan modal Employee untuk identitas Google, peran, status dan profil. Admin hanya melihat pilihan Employee. Konfirmasi perubahan email dalam modal. Hilangkan menu Manajemen Akun dan dialog penyerahan sandi. Akses perubahan sandi Super Admin melalui menu akun.
+
+> Catatan versi terdahulu yang bertentangan dengan kebijakan di atas sudah tidak berlaku.
+
+## Hybrid 4722
+
+Hybrid mempertahankan panel UI-R4. Google menjadi aksi utama dan tombol Masuk sebagai Super Admin membuka formulir Credentials. Tersedia navigasi kembali. Halaman /password menggantikan shell selama pembatasan sesi dengan tiga input, tombol visibilitas, status validasi dan keluar. Manajemen Akun menampilkan status Credentials atau tautan Google, waktu login dan konfirmasi transisi. Dialog penyerahan satu kali menggunakan Modal bersama. Jangan menyalin rahasia ke notifikasi, cache, penyimpanan browser atau screenshot. [Contoh aman](design/screenshots/phase-4.7b-hybrid/).
+
+## Phase 4.7B · Implementasi sebelum cutover
+
+Pertahankan layout login UI-R4, branding Alego, fokus dan reduced motion. Mode credentials menampilkan password, dual menampilkan kedua cara masuk dan google hanya tombol Google beserta penjelasan bahwa akun harus terdaftar. Konfigurasi tidak sah menampilkan pesan aman. Tampilkan kondisi memuat, batal atau ditolak tanpa menyalin pesan OAuth mentah. Detail Manajemen Akun memisahkan status tautan Google, waktu login, aktivasi dan kesiapan profil. Ganti email dan reset tautan memakai dialog konfirmasi terpisah dengan peringatan pencabutan sesi. [Screenshot aplikasi sintetis](design/screenshots/phase-4.7b/) tidak mencakup halaman penyedia.
+
+Bagian ini menggantikan uraian autentikasi lama yang bertentangan.
+
+---
+
+## Phase 4.7A · Implementasi akun dan profil
+
+Manajemen Akun memakai panel, warna, modal, tombol, loading dan motion bersama. Tiga angka ringkasan mengikuti filter yang diizinkan. Bedakan aktivasi akun dari kelengkapan profil, gunakan aksi konfirmasi dan label aksesibel. Workspace Operator hanya menautkan Manajemen Akun. Form Employee memisahkan identitas baca-saja dan profil. Arsip dapat dipulihkan. Employee belum siap melihat pemberitahuan dengan Periksa status dan Keluar tanpa menu operasional. [Screenshot QA](design/screenshots/phase-4.7a/).
+
+Bagian ini menggantikan keterangan sebelumnya yang bertentangan. Lihat [rencana ekstensi](EXTENSION_PLAN.md) untuk fase lanjutan.
+
+---
+
 ## 1. Document Information
 
 | Property | Value |
 |---|---|
 | Project | Alego Attendance & Work Management System |
-| Version | 1.0.0 |
-| Last Updated | 2026-12-15 |
+| Version | 1.1.0 |
+| Last Updated | 2026-12-17 |
 | Scope | Frontend UI/UX |
 | Active Application | frontend_v2/ |
-| Status | Draft — Pending Design Audit |
-| Design Strategy | Existing Design First |
+| Status | UI-R4 · Application Consistency |
+| Design Strategy | UI-R1 and existing workflows |
 
 ## 2. Purpose
 
@@ -24,9 +58,9 @@ This document applies to all frontend modules and all supported user roles.
 
 ## 3. Core Design Principles
 
-### 3.1 Existing Design First
+### 3.1 UI-R1 and existing workflows
 
-The existing frontend implementation is the primary visual reference.
+Use [dashboard-rebuild-01](design/references/dashboard-rebuild-01.png) and [dashboard-rebuild-02](design/references/dashboard-rebuild-02.png) for density, spacing, compact KPI hierarchy and white surfaces. Keep Alego branding, emerald actions and real operational data. Employee and Division define form, table and dialog structure.
 
 Before designing a new page or component:
 
@@ -78,7 +112,7 @@ Prioritize readability, usability, accessibility, and task completion over decor
 
 ## 4. Existing Design References
 
-Use the following existing implementations as primary references:
+Use these implementations for structure and interaction patterns:
 
 - Employee Management.
 - Division Management.
@@ -102,34 +136,17 @@ Verify actual file paths before implementation.
 
 ## 5. Design Tokens
 
-### 5.1 Token Source of Truth
+### 5.1 Token source
 
-Existing global CSS, Tailwind configuration, theme variables, and shared components must be inspected before introducing new design tokens.
+Use Tailwind v4 utilities from frontend_v2/app/globals.css. Keep the existing Arial, Helvetica, sans-serif body stack and Geist variables.
 
-The values below are preliminary references.
+### 5.2 Primary color
 
-They must not override verified existing design tokens without approval.
+Use primary #059669 for accents, primary-dark #047857 for hover and pale-green #ECFDF5 for soft fills. For small white button text use the darker shade at rest and emerald-800 on hover.
 
-### 5.2 Primary Color
+### 5.3 Neutral colors
 
-| Token | Preliminary Value | Usage |
-|---|---|---|
-| Primary | Emerald 600 | Primary actions |
-| Primary Hover | Emerald 700 | Hover state |
-| Primary Accent | Emerald 500 | Focus and highlights |
-| Primary Surface | Emerald 50 | Subtle backgrounds |
-
-### 5.3 Neutral Colors
-
-| Token | Preliminary Value | Usage |
-|---|---|---|
-| Text Primary | Slate 900 | Main text |
-| Text Secondary | Slate 600 | Secondary information |
-| Text Muted | Slate 500 | Metadata |
-| Placeholder | Slate 400 | Input placeholders |
-| Border | Slate 200 | Component borders |
-| Surface | White | Cards and panels |
-| Surface Muted | Slate 50 | Secondary backgrounds |
+Use background #F5F6F7, card #FFFFFF, border #E5E7EB, foreground #111827 and muted #64748B.
 
 ### 5.4 Semantic Colors
 
@@ -160,28 +177,11 @@ Reuse the font family configured in the existing application.
 
 Do not introduce additional fonts without approval.
 
-Maintain a consistent hierarchy:
-
-| Element | Suggested Tailwind Reference |
-|---|---|
-| Page title | text-2xl, font-semibold |
-| Section title | text-lg, font-semibold |
-| Card title | text-sm or text-base, font-medium |
-| Body text | text-sm |
-| Form label | text-sm, font-medium |
-| Supporting text | text-xs or text-sm |
-| Table header | text-xs, font-medium |
-| Summary value | text-2xl or text-3xl |
-
-These are reference values only.
-
-Existing verified component typography takes precedence.
-
-Avoid unnecessary font-size variations.
+Use page-title (26–28px), text-section (17px) and text-kpi (32px) with semibold weight. Body text uses 14px, labels use text-label (13px medium), and supporting text and table headings use 12px. Use tabular figures for numeric comparisons.
 
 ## 7. Spacing and Layout
 
-Use the existing Tailwind spacing scale.
+Use the Tailwind spacing scale with 16–20px grid gaps, 20–24px card padding and 40px controls. Shell gutters grow from 12px to 20px and 24px. Keep one scrolling content area and let dialogs scroll independently.
 
 Maintain consistent spacing between:
 
@@ -199,17 +199,7 @@ Do not introduce a separate layout system for each module.
 
 ## 8. Border Radius, Borders, and Shadows
 
-Preserve existing component styling.
-
-Common preliminary references:
-
-| Component | Suggested Radius |
-|---|---|
-| Button | rounded-lg or rounded-xl |
-| Input | rounded-xl |
-| Card | rounded-xl or rounded-2xl |
-| Modal | Existing modal radius |
-| Status indicator | rounded-full |
+Use rounded-control (10px) for fields and buttons, rounded-card (16px) for panels, rounded-modal (20px) for dialogs and rounded-full for compact badges.
 
 Use subtle borders and restrained shadows.
 
@@ -251,6 +241,11 @@ Do not add sections that do not provide useful information.
 Reuse the page structure already implemented in Employee and Division Management.
 
 ## 11. Shared Components
+
+UI-R1 uses Button and its primary/secondary classes, field on native input, textarea and select elements, panel for cards, badge for text status and page-title for headings. StatCard uses a semantic icon container. Keep table headings compact on neutral surfaces, stack narrow rows and retain existing pagination or infinite scrolling. Pagination uses labelled secondary buttons and disables unavailable actions. Skeleton is reserved for initial loading. Keep content mounted during refetch.
+
+Use Modal for standard details and confirmations. DialogFrame supports feature forms with their own headers. Associate the visible title, label icon buttons, preserve native focus containment and return focus to the trigger. Escape and close controls respect pending operations. Block background scrolling and keep backdrop clicks non-dismissive for forms. The mobile navigation drawer also closes on backdrop click. Account disclosures close on Escape, focus leaving or outside pointer input.
+
 
 Before creating a component, inspect existing shared components.
 
@@ -481,7 +476,16 @@ A progress bar may cap its visual fill at 100%, but the displayed achievement mu
 
 ## 19. Role-Based Dashboard Design
 
-All dashboards must share the same design language.
+### UI-R2 · 17 Desember 2026
+
+Gunakan [referensi 01](design/references/dashboard-rebuild-01.png) untuk kepadatan kartu dan tabel, serta [referensi 02](design/references/dashboard-rebuild-02.png) untuk komposisi analitik dan indikator setengah lingkaran. [Screenshot UI-R2](design/screenshots/ui-r2/) menunjukkan hasil per peran.
+
+- Heading menampilkan tanggal dari server dalam WIB. Gunakan empat StatCard putih dengan ikon berwarna lembut, angka tabular dan keterangan populasi. Kartu informasi tetap statis. Grid memakai jarak 16px dan dua kolom KPI di ponsel.
+- Admin dan Super Admin memakai ManagementSummary. Total karyawan mencakup semua status. Ringkasan absensi memakai akun aktif. Grafik mingguan membandingkan masuk dan keluar, dengan tanda pisah untuk hari mendatang. Panel grafik dan distribusi berbanding 2:1 di desktop. Persentase memakai summary.submitted dibagi employees.total dari monitoring laporan. Tampilkan kelima status atau pesan kosong saat penyebut nol.
+- Employee menampilkan profil ringkas, waktu hari ini, total bulanan, kalender dan riwayat pribadi. Gunakan actionFor dan reportLink untuk menautkan alur asli dengan batas waktu server.
+- Preview menampilkan maksimal lima baris dan menumpuk label serta nilai pada ponsel. Waktu pengiriman memakai submitted_at dalam WIB. Daftar laporan diurutkan berdasarkan report_date lalu id menurun. Hindari klaim urutan jam kirim.
+- Gunakan fade-up pada judul dan grafik, stagger 50ms pada kartu, panel dan baris, serta press pada tautan aksi. Pertahankan identitas komponen saat refetch. Gunakan Skeleton hanya saat belum ada data dan Failure untuk mencoba lagi per sumber.
+
 
 ### Super Admin Dashboard
 
@@ -515,6 +519,15 @@ Employee-specific data must not expose other employees' private information.
 - Do not redesign the dashboard shell unnecessarily.
 
 ## 20. Attendance Interface
+
+### UI-R3 · Monitoring dan kalender
+
+Gunakan Heading, StatCard dan Grid UI-R2 serta token panel, field dan badge UI-R1. MonitoringFilters menyatukan pemilih karyawan, tanggal WIB dan filter tambahan. Tampilkan jumlah filter tambahan aktif saat panel tertutup. Pertahankan tombol reset, halaman dan pilihan jumlah baris. Gunakan animasi collapse dan press dari usePatterns. Batasi stagger pada KPI hingga 250 ms. Jangan memberi animasi masuk pada setiap sel atau baris monitoring.
+
+Matriks memiliki tujuh kolom hari. Hanya area matriks yang bergulir horizontal dan identitas tetap melekat di kiri. Tanggal terpilih menentukan empat KPI. Biru dengan ikon centang berarti selesai, amber dengan jam berarti belum check-out. Tampilkan waktu aktual. Bedakan tanpa catatan dengan tanda pisah dan hari mendatang dengan label atau tiga titik. Keduanya tidak menentukan pelanggaran.
+
+Kalender personal memakai tiga KPI bulanan. Sel ringkas memiliki label tanggal, status dan ikon. Detail memakai Modal lebar dengan header berikon, identitas, durasi bila tersedia, waktu dan lokasi untuk kedua aksi serta dokumentasi terpisah. Gunakan dua kolom pada desktop, satu di ponsel. Baca alamat tersimpan atau koordinat. Muat foto privat secara lazy saat detail dibuka tanpa mengubah watermark.
+
 
 ### Administrative View
 
@@ -555,6 +568,15 @@ Provide clear feedback for:
 Preserve the user's ability to retry failed operations safely.
 
 ## 21. Daily Report Interface
+
+### UI-R3 · Laporan dan catatan
+
+Gunakan enam StatCard untuk total dan lima status dari monitoring. Pertahankan label status, tanggal, batas WIB, nama, divisi, waktu kirim dan judul. Tombol detail berikon mata memiliki nama aksesibel. Tabel berubah menjadi daftar bertumpuk pada layar kecil.
+
+Halaman Employee menempatkan formulir hari ini di samping riwayat pada desktop dan di atasnya pada ponsel. Gunakan field dengan label berikon, indikator kelayakan dan tombol simpan di bagian bawah. Pertahankan draf saat refetch dan status rekonsiliasi.
+
+Modal detail menampilkan identitas, isi, waktu kirim, waktu pembaruan, batas saat dikirim dan catatan. Tampilkan nama dan peran penulis sesuai data, waktu dan isi teks biasa. Hanya penulis administratif yang melihat aksi edit dan hapus. Konfirmasi penghapusan memakai dialog terpisah. Periksa Escape, Tab dan pemulihan fokus dengan input keyboard dan mouse. [Contoh UI-R3](design/screenshots/ui-r3/).
+
 
 Use consistent form and card styling.
 
@@ -674,19 +696,11 @@ Use WCAG 2.2 AA as the proposed accessibility target.
 
 ## 27. Animation and Transitions
 
-Reuse existing transition patterns.
+Use motion/react through components/ui/motion.ts. Standard entry takes 250ms (range 200–300ms) with cubic-bezier(0.16, 1, 0.3, 1). Exit takes 170ms. Press scales to 0.96 and releases with spring stiffness 400, damping 26 and mass 0.8.
 
-Prefer subtle transitions for:
+Apply fade or fadeUp on purposeful mounts. For stagger use the parent stagger props and item variants with a zero-based custom index. Delay is 50ms per item capped at 250ms. Keep keys stable across refetches, invalidation and ordinary renders. Prefer opacity and transforms. Reserve height animation for collapsible content.
 
-- Hover states.
-- Focus states.
-- Dropdowns.
-- Modal visibility.
-- Sidebar interactions.
-
-Avoid unnecessary motion.
-
-Do not introduce animation libraries solely for decorative effects.
+Align dropdown origin to the edge nearest its trigger (top right for the account menu below its trigger). DialogFrame measures the focused trigger and reverses toward it on dismissal. Use centered scale and fade when unavailable. Respect prefers-reduced-motion, keep keyboard actions immediate and avoid rendering different markup based on browser preferences.
 
 ## 28. Language and Content
 
@@ -738,35 +752,7 @@ Before implementing new frontend functionality:
 
 ## 31. Design Token Verification
 
-During the initial design audit, record the verified values for:
-
-| Property | Verified Value |
-|---|---|
-| Font family | TBD |
-| Primary color | TBD |
-| Secondary color | TBD |
-| Page background | TBD |
-| Card background | TBD |
-| Primary text color | TBD |
-| Secondary text color | TBD |
-| Border color | TBD |
-| Button radius | TBD |
-| Input radius | TBD |
-| Card radius | TBD |
-| Modal radius | TBD |
-| Sidebar dimensions | TBD |
-| Header dimensions | TBD |
-| Content spacing | TBD |
-| Responsive breakpoints | TBD |
-| Dark mode support | TBD |
-| Notification component | TBD |
-| Loading component | frontend_v2/components/ui/Skeleton.tsx |
-
-Replace TBD values only after inspecting the actual implementation.
-
-Record the relevant source file or component for each verified value.
-
-Do not treat preliminary design references as finalized tokens.
+Verify shared tokens against sections 5–8 and app/globals.css. The shell in components/layout uses a 240px sidebar (80px collapsed), a 64px topbar and a drawer below lg. Notifications use Sonner and loading states use components/ui/Skeleton.tsx. [UI-R1 captures](design/screenshots/ui-r1/) show isolated loading failures without an authenticated BFF.
 
 ## 32. Frontend Design Definition of Done
 
@@ -815,8 +801,8 @@ Alego follows a modern minimalist SaaS operational dashboard design.
 
 Its existing visual identity is characterized by:
 
-- Floating application shell.
-- Soft neutral and slightly green-tinted backgrounds.
+- White sidebar and topbar.
+- Light neutral canvas.
 - Emerald primary accent.
 - White content surfaces.
 - Rounded panels.
@@ -826,7 +812,7 @@ Its existing visual identity is characterized by:
 - Clear information hierarchy.
 - Restrained semantic status indicators.
 
-The existing application screenshots and their corresponding source components are the primary visual references.
+Follow section 3.1 for UI-R1 visual references.
 
 Exact design tokens must be verified against the source code.
 
@@ -834,9 +820,9 @@ Exact design tokens must be verified against the source code.
 
 Preserve the existing:
 
-- Floating sidebar.
+- Collapsible sidebar.
 - Separate topbar.
-- Rounded main content canvas.
+- Neutral main content canvas.
 - Sidebar navigation groups.
 - Active navigation indicator.
 - User profile area.
@@ -920,9 +906,9 @@ Reuse existing modal and form components before introducing new implementations.
 
 The following existing visual treatments are intentional and must not be removed solely because an Anti-Slop skill discourages similar patterns:
 
-- Featured green gradient summary cards.
-- Modal backdrop blur.
-- Rounded floating application panels.
+- Emerald highlights on summary cards.
+- Dimmed modal backdrop.
+- Rounded content panels.
 - Soft icon backgrounds.
 - Compact semantic badges.
 - Subtle calendar cell patterns.
@@ -979,3 +965,16 @@ Monitoring laporan dan dashboard manajemen berbagi ReportSummary dengan enam kar
 ### Detail dan ringkasan operasional
 
 Detail absensi dan laporan memakai pola Master Data dengan ikon emerald, judul bagian hijau, informasi berlatar slate lembut dan footer Tutup. Ringkasan memakai ikon dan label teks. Biru menandai absensi selesai, amber menandai tindakan yang belum dilakukan. Dashboard manajemen menampilkan tabel ringkas tanpa tombol pantau terpisah.
+
+## UI-R4 · Konsistensi dan aksesibilitas
+
+- Login memakai Brand dan form berlabel dengan autocomplete, tombol tampilkan kata sandi dan status proses. Jangan tampilkan statistik contoh atau tautan tanpa tujuan.
+- Settings menggunakan Heading, panel dan field waktu. Visibilitas pengaturan mengikuti izin Super Admin. Halaman tertunda dan akses ditolak tetap mengikuti navigation.ts.
+- Pertahankan struktur Employee dan Division, termasuk pemuatan bertahap. Gunakan page-title, panel, field, badge, tombol primary dan secondary, serta ikon aksi konsisten. Tampilkan identitas yang tersedia dan avatar inisial dalam detail karyawan.
+- Terapkan fade-up sekali pada header, collapse pada filter dan press pada aksi. Jangan animasikan ulang daftar saat refetch. Gunakan preferensi reduced motion dari usePatterns.
+- DialogFrame menangani Escape pada dialog aktif sebelum aksi bawaan Chrome. Hormati kondisi busy, komposisi teks dan tombol yang ditahan. Backdrop formulir tidak menutup dialog. Saat konfirmasi dibatalkan, pertahankan detail, kunci gulir dan kembalikan fokus ke pemicu.
+- [Screenshot UI-R4](design/screenshots/ui-r4/) memakai data QA sintetis.
+
+## 4.7D.2 — Tab absensi
+
+Gunakan tab berbasis peran di halaman Absensi. Modal izin memakai dialog bersama, EmployeePicker dan pratinjau WIB dari server. Izin memakai FileClock amber, Sakit HeartPulse rose dan Cuti CalendarDays violet. Matriks menampilkan label serta ikon Masuk hijau, Keluar biru, Belum check-in slate dan Hari libur abu-abu. Detail pribadi menyajikan tanggal efektif dan riwayat. Lampiran hanya diunduh melalui BFF saat diminta.

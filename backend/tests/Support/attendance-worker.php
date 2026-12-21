@@ -23,13 +23,13 @@ if (! $app->environment('testing') || getenv('ALEGO_TEST_MYSQL') !== '1'
 
 [, $kind, $worker, $barrier, $root] = $argv;
 Storage::set('local', Storage::build(['driver' => 'local', 'root' => $root]));
-Carbon::setTestNow('2026-12-15 02:00:00');
+Carbon::setTestNow(getenv('LEAVE_RACE') ? '2030-01-07 08:00:00' : '2026-12-15 02:00:00');
 
-// Both requests must reach the actual insert or locking read before either proceeds.
+// Both requests must reach the shared locking read before either proceeds.
 DB::connection()->beforeExecuting(function (string $sql) use ($kind, $worker, $barrier) {
     $sql = strtolower($sql);
-    $match = $kind === 'check-in' ? 'insert into ' : 'for update';
-    if (! str_contains($sql, 'attendances') || ! str_contains($sql, $match)) {
+    $table = in_array($kind,['check-out','correction'],true) ? 'attendances' : 'work_schedules';
+    if (!str_contains($sql, $table) || !str_contains($sql, 'for update')) {
         return;
     }
     touch($barrier.'/'.$worker);
@@ -47,6 +47,17 @@ $request = Request::create('/api/attendances/'.$kind, 'POST',
     ['photo' => UploadedFile::fake()->image('selfie.jpg', 320, 240)],
     ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.getenv('TEST_BEARER')]
 );
+if ($kind === 'correction') {
+    $request = Request::create('/api/attendance-corrections/'.getenv('CORRECTION_ID'),'PATCH',[
+        'check_in'=>'06:00:00','check_out'=>'07:00:00','version'=>1,
+    ],[],[],['HTTP_ACCEPT'=>'application/json','HTTP_AUTHORIZATION'=>'Bearer '.getenv('TEST_BEARER')]);
+}
+if ($kind === 'leave') {
+    $request = Request::create('/api/leaves', 'POST', [
+        'employee_id'=>getenv('LEAVE_RACE'),'category'=>'permission','reason'=>'QA',
+        'start_date'=>'2030-01-07','end_date'=>'2030-01-07',
+    ], [], [], ['HTTP_ACCEPT'=>'application/json','HTTP_AUTHORIZATION'=>'Bearer '.getenv('TEST_BEARER')]);
+}
 $response = $kernel->handle($request);
 echo $response->getStatusCode();
 $kernel->terminate($request, $response);

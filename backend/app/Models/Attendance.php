@@ -35,6 +35,12 @@ class Attendance extends Model
     protected function casts(): array
     {
         return [
+            'manual' => 'boolean',
+            'manual_checkout' => 'boolean',
+            'corrected' => 'boolean',
+            'version' => 'integer',
+            'captured_in_at' => 'datetime:Y-m-d\TH:i:sP',
+            'captured_out_at' => 'datetime:Y-m-d\TH:i:sP',
             'employee_id' => 'integer',
             'attendance_date' => 'date:Y-m-d',
             'check_in_at' => 'datetime:Y-m-d\TH:i:sP',

@@ -1,5 +1,88 @@
 # Alego — API
 
+## 4.7C.1 · Monitoring Operator
+
+GET /api/monitoring/{section} dan enam GET BFF eksplisit /api/bff/monitoring/{section}. Laravel mengharuskan Sanctum dan peran Operator. Tamu 401, tiga peran lain 403. Respons privat tanpa cache. Audit Trail tetap di /api/audit-trail.
+
+- overview mengembalikan summary dan active_alerts saat ini.
+- performance dan errors mengembalikan summary dan trend seluruh API serta items per route dan method. errors hanya menampilkan rute dengan 4xx atau 5xx dalam items. Metrik meliputi requests, success, client_errors, server_errors, error_percent, average_ms, p95_ms dan p95_overflow. Persentase dan latensi kosong bernilai null jika tidak ada sampel.
+- traffic berisi summary, trend, roles, today, week, month dengan page_views dan visitors. active_users dan sessions selalu nilai saat ini.
+- health memeriksa laravel, database, private_storage, cache, scheduler dan heartbeat_age_seconds. Tanpa parameter.
+- anomalies memuat insiden yang rentang waktunya bersinggungan dengan filter. Kolom id, severity, category, summary, opened_at, last_seen, resolved_at (null berarti aktif) dan occurrences.
+
+Tanggal from dan to inklusif YYYY-MM-DD dalam 30 tanggal WIB terakhir. Default to hari ini dan from sama dengan to. interval hour atau day (default hour). period dan waktu insiden dalam detik Unix. Tren hanya memuat periode dengan sampel. page mulai 1, 20 items per halaman, total dan last_page. Filter tidak sah 422. Ketika tabel belum tersedia, laporan agregat mengembalikan 503. Kontrak frontend di features/monitoring/data/monitoring.ts. Gunakan interval refresh 30 detik dengan cache terpisah per akun.
+
+POST /api/telemetry/view melalui /api/bff/telemetry/view khusus pengguna terautentikasi yang diizinkan membuka aplikasi. JSON kosong, tidak menerima identitas dari klien. Batas 60 per menit. Respons 204 tidak menjamin sampel tersimpan. Tidak ada endpoint untuk mengubah atau menghapus insiden.
+
+## 4.7B.3B · Kontrak aktif
+
+GET /api/audit-trail melalui GET /api/bff/audit-trail hanya untuk Operator. Parameter opsional date (YYYY-MM-DD WIB), module, search (nama pelaku, kode, modul atau ringkasan, hingga 100 karakter) dan page mulai 1. Respons data berisi items (id, time WIB, actor, role, module, event, summary), modules, total dan last_page. Urutan terbaru, 15 baris per halaman. Detail memakai baris yang sama. Nama dan peran berasal dari akun saat ini, bisa kosong. Event di luar daftar izin, payload mentah, target, IP dan user agent tidak dikirim. Tidak ada operasi tulis.
+
+POST /api/auth/password mewajibkan sandi saat ini, konfirmasi dan sandi baru berbeda, minimal 8 karakter dan maksimal 72 byte tanpa NUL. Semua sesi akun dicabut saat berhasil.
+
+## 4.7B.2.3 · Pengelolaan karyawan terpadu
+
+POST /api/employees membuat akun dan profil. PUT atau PATCH /api/employees/{id} memperbarui identitas dan profil. Kirim name, email dan role. Khusus Employee wajib menyertakan division_id, position dan join_date, dengan phone, avatar dan is_active opsional. Jangan kirim user_id atau password. Konflik email terdaftar menghasilkan 409. GET daftar dan detail mengikuti cakupan aktor. POST /api/employees/{id}/archive dan /restore menjaga riwayat. BFF memakai prefiks /api/bff/employees. Seluruh rute /api/accounts, /api/bff/accounts dan pemilih employees/eligible-accounts lama dinonaktifkan. Kontrak lama di bawah hanya riwayat.
+
+Super Admin mengelola Admin dan Employee lewat Employee Management. Admin hanya mengelola Employee. Operator hanya memantau teknis. Employee tidak mengelola akun. Hanya seeder instalasi yang membuat Super Admin (Credentials) dan Operator (Google). Admin dan Employee memakai Google. Target hybrid belum diaktifkan.
+
+> Catatan versi terdahulu yang bertentangan dengan kebijakan di atas sudah tidak berlaku.
+
+## Hybrid 4722
+
+Aturan ini menggantikan kontrak Google-only yang bertentangan. NextAuth menyediakan kedua provider. Laravel memeriksa metode terhadap role terkunci. POST /api/auth/login (server Next) hanya Super Admin di hybrid. POST /api/internal/auth/google/start dan /exchange hanya menghasilkan sesi Google untuk tiga role lainnya. POST /api/internal/auth/session memvalidasi mode, provider, status, role dan masa berlaku. GET /api/auth/me mengembalikan must_change_password=true saat terbatas dan can_change_password untuk Super Admin permanen yang memenuhi syarat. POST /api/auth/logout hanya sesi terkait.
+
+- POST /api/auth/password melalui POST /api/bff/auth/password menerima hanya current_password, password dan password_confirmation melalui BFF. Sukses 200 mencabut semua sesi. Login ulang diperlukan. 401 sesi tidak berlaku, 403 akses salah, 422 validasi, 429 batas tercapai. Tersedia juga untuk Super Admin yang masuk dengan Credentials di dual setelah migrasi.
+- GET /api/accounts dan /api/accounts/{id} menambahkan auth_method serta password_status (temporary, expired, permanent, missing atau null). POST /api/accounts menerima name, email, role tanpa password di hybrid. POST /api/accounts/{id}/role memerlukan role dan confirm=true. Hanya pembuatan Super Admin (201) atau promosi aktual (200) menyertakan data.temporary_password satu kali, private no-store. Tidak ada GET untuk pengambilan ulang. Jalur BFF memakai /api/bff/accounts dengan sufiks sama. Aksi identity dan unlink ditolak untuk Super Admin di hybrid.
+- Login Credentials dibatasi 30 per menit per sumber dan 6 kegagalan per menit per email ternormalisasi di hybrid. Perubahan kata sandi 6 per menit per pengguna. Sesi sementara hanya boleh membaca identitas, keluar atau mengubah kata sandi. Akses lain ditolak. Tidak ada endpoint recovery publik.
+
+## Phase 4.7B · Implementasi sebelum cutover
+
+Seluruh path Laravel di bawah berprefiks /api. Rute internal hanya dipanggil server Next.js dengan X-Alego-Exchange, X-Alego-Mode dan X-Alego-Client untuk mode Google. Jangan membuat rute BFF publik untuk pertukaran ini. Mutasi memakai JSON. Respons berformat success, message dan data. Detail penolakan Google disamarkan.
+
+| Rute | Kontrak |
+|---|---|
+| POST auth/login | Credentials melalui server NextAuth, email dan password hanya pada credentials atau dual. Hasil internal user, sid dan expires Unix. Google-only menolak. |
+| POST internal/auth/google/start | nonce dari URL NextAuth, dicatat sebelum redirect. |
+| POST internal/auth/google/exchange | id_token Google. Laravel memvalidasi token, mengonsumsi nonce dan menerbitkan user, sid dan expires. |
+| POST internal/auth/session | sid dari JWT NextAuth, menghasilkan token dan expires hanya bagi server tepercaya. Sesi invalid atau kedaluwarsa 401. |
+| GET auth/me dan POST auth/logout | BFF eksplisit, Sanctum bearer. Logout mencabut sesi saat ini. |
+| GET accounts dan accounts/{id} | google_linked boolean dan last_login_at nullable WIB, terpisah dari is_active dan profile_ready. Sub mentah tidak diberikan. |
+| POST accounts | name, email dan role. Password wajib pada credentials dan dual. Pada google, hilangkan field password. |
+| PATCH accounts/{id} | name saja. Perubahan email melalui aksi terpisah. |
+| POST accounts/{id}/identity | email baru dan confirm=true. Konfirmasi perubahan, hapus tautan dan cabut semua sesi. |
+| POST accounts/{id}/unlink | confirm=true. Reset tautan tanpa mengganti email dan cabut sesi. |
+
+Dua aksi terakhir memiliki pasangan BFF eksplisit. Target Operator terbatas pada Admin dan Employee. Super Admin dapat mengelola identitas istimewa selain dirinya dengan perlindungan pengelola terakhir. Tidak menerima google_subject. Konflik 409, input 422, rate limit 429, konfigurasi tidak lengkap 503. Role dan profil diperiksa di Laravel. NextAuth menyediakan /api/auth/signin/google, /api/auth/callback/google, /api/auth/session dan /api/auth/signout. Respons sesi browser hanya memuat identitas aplikasi dan waktu kedaluwarsa.
+
+Bagian ini menggantikan uraian autentikasi lama yang bertentangan.
+
+---
+
+## Phase 4.7A · Implementasi akun dan profil
+
+Laravel memakai prefiks /api dan frontend_v2 memakai pasangan eksplisit /api/bff. Login Credentials tetap lewat NextAuth ke /api/auth/login. GET auth/me mengembalikan profile_ready. Saat profil Employee belum siap hanya auth/me dan POST auth/logout yang tersedia setelah login. Akses operasional ditolak 403 dengan code PROFILE_INCOMPLETE.
+
+| Metode dan path | Input dan hasil |
+|---|---|
+| GET accounts | search, role, status active/inactive, page, per_page 1–50 default 10. data.accounts paginator, data.active dan data.inactive mengikuti cakupan serta filter yang sama. |
+| GET accounts/{id} | id, name, email, role, is_active, profile_ready yang null untuk non-Employee. |
+| POST accounts | name, email unik, role, password ASCII 16–72 karakter. Aktif saat dibuat, 201. Tidak ada rahasia dalam hasil. |
+| PATCH accounts/{id} | name dan email wajib. |
+| POST accounts/{id}/deactivate atau reactivate | JSON objek kosong. Perubahan nyata mencabut token. |
+| POST accounts/{id}/role | JSON role, Super Admin saja. |
+| GET employees/eligible-accounts | search, page, 15 kandidat per halaman, hanya id, name, email. |
+| GET employees dan GET employees/{id} | Filter lama tetap tersedia. archived=1 hanya arsip, default tanpa arsip. operational=1 membatasi populasi aktif lengkap. |
+| POST employees | user_id kandidat, division_id, position, join_date YYYY-MM-DD wajib. phone dan avatar opsional. Kode EMP otomatis. |
+| PUT atau PATCH employees/{id} | Semua bidang profil wajib seperti create kecuali user_id yang dilarang. BFF mendukung JSON atau multipart, menambahkan method override sendiri saat unggah. |
+| POST employees/{id}/archive atau restore | JSON objek kosong. Tidak mengubah status akun. DELETE employees/{id} dihapus. |
+
+Gunakan JSON dengan Content-Type sesuai isi. Respons mengikuti success, message, data. Sesi tidak valid 401, aksi terlarang 403, target di luar cakupan 404, benturan 409, validasi 422. Bidang di luar daftar pada mutasi akun dan formulir profil ditolak. Detail riwayat pengelola dan daftar rekaman absensi/laporan dengan account_status=all mencakup rekaman profil lintas peran dan arsip. Monitoring tetap menggunakan profil Employee lengkap tanpa arsip, aktif secara default.
+
+Bagian ini menggantikan keterangan sebelumnya yang bertentangan. Lihat [rencana ekstensi](EXTENSION_PLAN.md) untuk fase lanjutan.
+
+---
+
 Version 1.0.0 | 14 Desember 2026 | Draft for Review
 
 ## Contract (Proposed)
@@ -307,3 +390,46 @@ Employee memakai /daily-reports, berbeda dari /reports. Riwayat 10 per halaman, 
 ### Laporan harian · 4.6–4.7
 
 Monitoring /api/bff/daily-reports/monitoring dipakai juga oleh dashboard manajemen dengan per_page=1. Total memakai employees.total, kategori memakai summary setelah semua filter termasuk status. Dashboard Employee membaca /api/bff/my/daily-reports/today. Kontrak Laravel tetap.
+
+## 4.7D.1 — Kalender kerja
+
+Hanya Super Admin aktif. Awalan Laravel /api/work-calendar dan BFF /api/bff/work-calendar. Respons memakai amplop API standar. Validasi 422, akses terlarang 403 dan ID tidak ditemukan 404.
+
+| Metode dan jalur | Data |
+| --- | --- |
+| GET weekly, PUT weekly | PUT menerima days berisi 1–7 nomor hari ISO unik (Senin 1). Respons days dan today WIB. |
+| GET holidays?year=2031 | Tahun wajib. Respons today serta items berurutan menurut tanggal, masing-masing memuat id, name, date dan description. |
+| POST holidays, PATCH holidays/{id} | name wajib maksimal 120 karakter, date wajib YYYY-MM-DD unik mulai hari ini WIB, description opsional maksimal 500 karakter atau null. Respons id, status 201 saat membuat. |
+| DELETE holidays/{id} | Hanya hari ini atau mendatang. Mengembalikan id. |
+
+Laporan pribadi hari ini dan monitoring mengembalikan obligation (required, optional atau legacy). Status submitted dan not_checked_in tetap berlaku. Setelah check-in tanpa laporan pada hari opsional, status serta filter optional berlaku juga setelah tenggat. summary.optional tersedia pada hari opsional. Hak tulis tetap mengikuti can_submit dan can_edit. Dashboard tidak menghitung persentase wajib untuk hari opsional.
+
+## 4.7D.2 — Izin, sakit dan cuti
+
+Awalan Laravel /api/leaves, BFF /api/bff/leaves. Super Admin dan Admin mengelola. Employee hanya dapat melihat daftar, detail dan lampiran sendiri. Operator ditolak. Permintaan mutasi dari browser mengikuti perlindungan asal BFF.
+
+| Metode dan jalur relatif | Kontrak |
+| --- | --- |
+| GET / | search nama atau kode, division_id, date tanggal efektif, category permission/sick/leave, status active/cancelled, page. records berisi 10 baris per halaman. summary menghitung catatan belum dibatalkan per jenis sesuai pencarian, divisi dan tanggal sebelum filter jenis/status. Tanpa tanggal, mencakup seluruh periode. |
+| GET /preview | Khusus pengelola. start_date dan end_date inklusif YYYY-MM-DD WIB. effective berisi tanggal kerja, excluded memetakan tanggal ke nama libur atau alasan pengecualian. |
+| POST / | employee_id Employee aktif berprofil lengkap, category, start_date, end_date, reason, attachment opsional. JSON atau multipart. Hasil 201 dengan id. |
+| GET /{id} | Identitas, rentang, days efektif, duration, version, reason, has_attachment, metadata konfirmasi, pembatalan dan history. Waktu riwayat dalam UTC. |
+| PUT /{id} | Isian seperti POST tanpa employee_id, wajib version dan change_reason. Tanpa file baru, lampiran dipertahankan. BFF meneruskan multipart melalui POST dengan override PUT. |
+| POST /{id}/cancel | JSON version dan cancellation_reason. Seluruh catatan dibatalkan. Tidak ada DELETE. |
+| GET /{id}/attachment | Unduhan privat dengan nama generik dan no-store. PDF, JPEG atau PNG maksimal 5 MiB. |
+
+Kesalahan 403 untuk role terlarang, 404 untuk detail milik orang lain atau berkas tidak tersedia, 422 untuk versi usang, konflik, kalender tidak diketahui dan data invalid. Konflik mencantumkan tanggal.
+
+Absensi hari ini menyertakan leave atau null. Monitoring menambahkan leaves per karyawan, on_leave dan holiday per hari. no_check_in mengecualikan tanggal izin efektif. Laporan pribadi mengenali obligation, status dan restriction_reason exempt. Monitoring mendukung filter status=exempt dan summary.exempt bila ada. Laporan terkirim tetap submitted. Hari nonkerja tetap opsional sesuai kalender.
+
+## 4.7E · Koreksi absensi
+
+Laravel /api/attendance-corrections dan BFF /api/bff/attendance-corrections. Admin dan Super Admin dapat POST employee_id, date (YYYY-MM-DD), check_in dan check_out (HH:mm:ss WIB, keluar boleh null), reason opsional hingga 3000 karakter. PATCH /{attendanceId} memakai version, kedua jam, reason opsional dan remove_checkout=true untuk menghapus jam keluar. Konflik versi 409, validasi 422.
+
+GET daftar menerima search, division_id, date (tanggal absensi), action (manual, check_in, check_out, both, remove_checkout), page. Urutan terbaru, 10 per halaman. GET /{correctionId} dan /{correctionId}/photos/{check-in|check-out} memeriksa kepemilikan. Employee hanya membaca miliknya. Operator tidak memiliki akses.
+
+## 4.7F · Statistik operasional
+
+- GET /api/attendances/monitoring memperluas summary per tanggal dengan population, required, effective_working_day, percentage, voluntary dan leave_counts (permission, sick, leave). checked_in dan checked_out tetap jumlah aktual. required null bila kalender tidak diketahui. GET /api/attendances/my-attendance/today menambahkan calendar dan active_leave (kategori dan rentang tanggal).
+- GET /api/daily-reports/monitoring memisahkan summary status dari metrics (required, required_submitted, optional, optional_submitted, exempt, percentage). Persentase memakai pembilang wajib, skala 0–100, presisi dua desimal, null bila penyebut nol. Semua filter aktif diterapkan sebelum paginasi.
+- Baris monitoring, laporan pribadi hari ini dan detail memakai obligation required, optional, exempt, not_checked_in atau legacy. Status submitted tetap dipertahankan. Waktu WIB dan aturan perubahan laporan tetap berlaku.

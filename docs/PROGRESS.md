@@ -1,5 +1,17 @@
 # Alego — Progres Pengembangan
 
+## 4.7B.2.3 · Pengelolaan karyawan terpadu
+
+Super Admin mengelola Admin dan Employee lewat Employee Management. Admin hanya mengelola Employee. Operator hanya memantau teknis. Employee tidak mengelola akun. Hanya seeder instalasi yang membuat Super Admin (Credentials) dan Operator (Google). Admin dan Employee memakai Google. Target hybrid belum diaktifkan.
+
+Ketentuan ini menggantikan alur akun dahulu, Manajemen Akun terpisah, pendaftaran dan perubahan peran istimewa, serta pemberian kata sandi sementara saat registrasi. Kata sandi sementara hanya untuk pemulihan darurat Super Admin. Aturan lain tetap berlaku. Tidak ada akun Admin atau Employee tanpa profil pada pemeriksaan agregat development. Profil Super Admin lama dipertahankan. Tidak ada migrasi, seeding development, rotasi atau perubahan mode. Kedua aplikasi tetap dual. Pemilik harus masuk dengan Credentials dan mengganti sandi terekspos melalui /password sebelum persetujuan cutover.
+
+SQLite lulus 11 tes dengan 241 asersi. Dua tes khusus MySQL dilewati di SQLite. Audit Composer pada lockfile tidak menemukan advisory. MySQL terisolasi lulus 8 tes dengan 217 asersi termasuk konkurensi. TypeScript, ESLint terarah, 7 tes frontend dan satu build produksi lulus. Chrome dengan NextAuth, BFF, Laravel dan OIDC sintetis memverifikasi penolakan Google Super Admin, login Credentials, tambah dan edit, fokus modal, Escape, ukuran 1440/390/320, batas Admin dan penolakan Operator. Google nyata tidak diuji ulang.
+
+4.7C wajib mencakup Dashboard, Traffic Analytics, Performance, System Health, Error & Anomalies dan Audit Trail. Gunakan Activity Log dengan daftar kolom aman seperti waktu, jenis peristiwa dan hasil. Kecualikan isi operasional, sandi, token, subjek Google mentah, foto absensi dan isi laporan. Modul baru masih tertunda.
+
+> Catatan versi terdahulu yang bertentangan dengan kebijakan di atas sudah tidak berlaku.
+
 ## 15 Desember 2026 — Phase 2.5 Role-Based Dashboard Foundation
 
 **Status** Implementasi dasar tersedia. Verifikasi integrasi dan build produksi masih tertunda.
@@ -223,3 +235,299 @@ Validasi A–D · TypeScript dan ESLint terfokus lulus, 29/29 tes frontend lulus
 - Compose menjalankan Next.js standalone, Nginx internal, PHP-FPM, MySQL dan scheduler snapshot harian. Lihat [panduan deployment](../DEPLOYMENT.md) untuk konfigurasi, migrasi manual, akun pertama dan backup.
 - Validasi lokal lulus pada volume baru. Kedua image berhasil dibangun, migrasi MySQL selesai, konfigurasi Nginx valid, TypeScript dan ESLint terfokus lulus. Uji HTTP mencakup login, profil, avatar sintetis, unggahan check-in dan check-out serta akses foto lintas akun.
 - Setelah container aplikasi dibuat ulang, foto tetap tersedia. Simulasi header HTTPS menguji nama cookie aman dan pencabutan token melalui logout. DNS, TLS asli, kamera browser, eksekusi scheduler tengah malam dan pemulihan backup masih perlu diverifikasi.
+
+## 17 Desember 2026 · UI-R1 · Foundation and Shell
+
+- Checkpoint A. Referensi dashboard-rebuild-01 dan dashboard-rebuild-02 ditinjau bersama alur Employee dan Division. Token Tailwind, tipografi, kontrol, panel, badge, header, tabel, Skeleton dan StatCard diselaraskan. Font lama dipertahankan.
+- Checkpoint B. Motion menjadi satu-satunya dependensi langsung baru. DialogFrame berbasis dialog native dipakai bersama untuk detail, formulir dan konfirmasi. Sidebar dan topbar memakai menu sesuai peran dan alur logout yang sudah ada.
+- Checkpoint C. TypeScript, ESLint terfokus, build produksi, 29/29 tes permanen dan git diff --check lulus. Build mencatat kegagalan permintaan BFF saat prerender. Node memberi peringatan deteksi tipe modul pada tes.
+- [24 screenshot sebelum dan sesudah](design/screenshots/ui-r1/) berasal dari pratinjau Chrome terisolasi pada 1440, 390 dan 320px. Employee dan Division menampilkan kondisi gagal memuat karena pratinjau tanpa BFF. Tidak ada overflow horizontal pada main. Tab, Escape, tombol tutup, pemulihan fokus, kunci scroll, reduced motion, posisi menu akun, collapse dan drawer diperiksa. Pergantian properti akun Super Admin → Admin → Employee memperbarui menu dan menutup dropdown. Pergantian sesi nyata dan tabel berisi data belum diuji di browser.
+
+Menunggu persetujuan untuk UI-R2 · Dashboard Rebuild. Urutan berikutnya UI-R3 · Attendance and Daily Report, UI-R4 · Application Consistency, lalu Phase 4.8 · Consolidated Final QA.
+
+## UI-R2 · Dashboard Rebuild
+
+A · Pemeriksaan fondasi. Build diagnostik mengidentifikasi 16 NEXT_PRERENDER_INTERRUPTED pada rute BFF. Handler meneruskan sinyal framework dengan unstable_rethrow sebelum pemetaan error aplikasi. Kontrak API dan autentikasi tetap. Urutan laporan memakai report_date lalu id menurun.
+
+B · Admin dan Super Admin berbagi empat KPI, grafik mingguan, distribusi laporan dan dua tabel lima baris. Lima permintaan awal, termasuk metadata semua akun karyawan dan populasi aktif terpisah.
+
+C · Employee memakai data akun, absensi hari ini, kalender dan riwayat pribadi, status dan riwayat laporan. Aksi menuju alur asli dengan actionFor dan reportLink.
+
+D · Validasi dan tinjauan visual UI-R2, 17 Desember 2026
+
+- Admin dan Super Admin memakai lima GET dashboard. Employees role employee per_page=1 untuk total, monitoring absensi hari ini per_page=5, monitoring week_start Senin per_page=1, monitoring laporan per_page=1 dan daftar laporan per_page=5. Tabel memakai tanggal laporan lalu ID menurun sesuai urutan Laravel.
+- Employee memakai lima GET dashboard. Absensi hari ini, kalender bulan server, riwayat absensi per_page=5, laporan hari ini dan riwayat laporan per_page=5. Profil memakai konteks akun. Chrome mengukur satu GET auth/me tambahan pada masing-masing login baru. Hook mempertahankan cache, invalidasi dan refetch fokus, interval serta batas waktu yang ada. Tidak ada permintaan foto atau permintaan per karyawan.
+- TypeScript, ESLint dashboard dan BFF, 29/29 tes permanen, build produksi dan git diff --check lulus. Build setelah perbaikan tidak lagi mencatat 16 interupsi prerender sebagai error. BFF tanpa sesi tetap mengembalikan 401.
+- Chrome memakai Next.js standalone, NextAuth, BFF, Laravel dan Sanctum dengan SQLite terisolasi. Data sintetis tersimpan mencakup 13 karyawan aktif, 10 check-in, 4 check-out dan 7 laporan hari ini (53,8%). Kedua tabel memuat lima baris per peran. [15 screenshot](design/screenshots/ui-r2/) mencakup 1440, 390 dan 320px. Perbandingan kedua referensi menghasilkan penyesuaian tinggi kartu, total mingguan dan posisi teks aksesibilitas. Tidak ada luapan horizontal atau scrollbar dokumen tambahan pada ketiga lebar.
+- Logout dan login berurutan Super Admin → Admin → Employee → Employee lain, riwayat kosong, populasi aktif nol, Skeleton, gangguan jaringan satu daftar dan retry berhasil diuji. Refetch laporan saat fokus mempertahankan judul tanpa animasi ulang yang teramati. Reduced motion diuji melalui emulasi Chrome. Edit laporan melalui halaman asli memperbarui tabel. Perubahan absensi pada data uji terlihat setelah muat ulang beserta perubahan tautan check-in menjadi check-out dan kelayakan laporan.
+- Batas verifikasi mencakup SQLite, viewport emulasi dan perubahan absensi melalui fixture. Belum menguji MySQL, kamera, GPS atau cache setelah pengiriman absensi langsung di browser pada tahap ini. Tidak ada perubahan database operasional. UI-R2 menunggu tinjauan sebelum UI-R3.
+
+## UI-R3 · Absensi dan laporan harian
+
+A · Absensi manajemen memakai empat StatCard, filter yang dapat dibuka, pencarian, navigasi minggu dan matriks tujuh hari dalam satu panel. Identitas tetap melekat saat matriks digulir. Semua filter dan parameter pagination dipertahankan.
+
+B · Panel hari ini, KPI bulanan, kalender, riwayat dan konfirmasi Employee memakai token UI-R1. Detail absensi memisahkan jam dan lokasi dari dokumentasi privat. Alamat tersimpan diprioritaskan, koordinat tetap menjadi cadangan.
+
+C · Pelaporan manajemen memakai enam metrik, filter bersama dan aksi detail berlabel. Employee memakai formulir dan riwayat berdampingan pada desktop. Detail menampilkan waktu pengiriman, perubahan dan batas saat pengiriman. Kontrol catatan mengikuti hak penulis.
+
+D · QA terfokus UI-R3 di Chrome dengan Next.js standalone, NextAuth, BFF, Laravel, Sanctum dan salinan SQLite berisi akun sintetis. [25 screenshot](design/screenshots/ui-r3/) mencakup tampilan 1440, 390 dan 320px. Acuan visual memakai UI-R2, halaman dan dialog Employee/Division serta referensi absensi. Gambar uji foto privat memakai ikon Alego.
+
+- TypeScript, ESLint terfokus, build produksi, 29/29 tes frontend dan git diff --check lulus. Tidak ada luapan horizontal halaman pada lebar uji. Matriks mempertahankan tujuh hari dan posisi kolom nama saat digulir 420px.
+- Admin dan Super Admin membuka monitoring, detail serta foto privat. Pencarian, filter divisi dan status, minggu, tanggal dan pagination diperiksa. Employee membuka kalender bulan sebelumnya dan halaman kedua riwayat. Akses ke foto karyawan lain mengembalikan 404. Detail memakai alamat tersimpan atau koordinat.
+- Laporan Employee diuji sebelum check-in, saat dapat mengirim, dan saat sudah terkirim. Draf tetap ada setelah penyegaran status. Riwayat kosong, Skeleton, gangguan jaringan satu daftar dan retry diperiksa. Admin dan Super Admin hanya melihat kontrol pada catatan sendiri. CRUD Super Admin berhasil setelah menunggu refetch selesai. Employee hanya membaca catatan.
+- Tab, scroll lock, Escape, pemulihan fokus dan reduced motion diuji. Saat konfirmasi dibuka dengan mouse atau Enter, Escape pertama mengembalikan fokus ke Hapus catatan dan Escape kedua menutup detail. Aktivasi terprogram melalui DOM click tanpa input pengguna dapat membuat Chrome mengirim dua event cancel terpisah dan menutup kedua dialog.
+- Batas QA meliputi SQLite dan viewport emulasi. Belum menguji ulang jam tenggat nyata, perpanjangan jadwal dan respons mutasi ambigu di browser. MySQL, perangkat fisik, kamera, GPS, unggahan foto dan regresi lintas modul ditunda ke Phase 4.8. UI-R3 menunggu persetujuan sebelum UI-R4.
+
+## UI-R4 · Konsistensi aplikasi
+
+A · Employee dan Division mempertahankan struktur daftar, infinite scroll dan dialog. Refinemen mencakup hierarki judul, identitas karyawan, pencarian, filter, ikon aksi dan tombol bersama.
+
+B · Login memakai Brand, field dan tombol bersama tanpa statistik contoh. Settings mempertahankan pemeriksaan Super Admin. Identitas ada di menu akun dan detail karyawan. Help dan halaman tertunda mengikuti aturan akses yang ada.
+
+C · DialogFrame menangani Escape sebelum aksi bawaan browser agar satu penekanan hanya menutup dialog aktif. Tombol tutup dan requestClose tetap memakai cancel.
+
+D · QA terfokus UI-R4 pada Next.js standalone, NextAuth, BFF dan Laravel dengan salinan SQLite sintetis. TypeScript, ESLint terfokus, 29/29 tes permanen, build produksi dan git diff --check lulus.
+
+- CRUD Employee dan Division, simpan jadwal dan muat ulang, login, logout, pergantian tiga peran serta penolakan Settings untuk Admin dan daftar karyawan untuk Employee teruji. Tidak ada rute profil mandiri. Help tetap ditolak oleh navigation.ts sehingga konten placeholder tidak terlihat melalui rute tersebut.
+- Regresi UI-R3 dikonfirmasi dari dua event cancel native. Tes browser terpisah lulus untuk aktivasi sintetis, Escape, fokus dan kunci gulir. Ulangi dari frontend_v2 dengan node tests/browser/nested-dialog.mjs <port-debug-Chrome> <port-Next> setelah membuka detail laporan berisi catatan milik akun QA di Chrome terisolasi. Enter, backdrop, Escape berurutan dan penghapusan catatan uji juga mempertahankan dialog induk sampai ditutup sendiri.
+- Tinjauan 1440, 390 dan 320px mencakup login, Settings, Employee dan Division tanpa luapan horizontal halaman. Filter dan dialog menghormati reduced motion. [11 screenshot](design/screenshots/ui-r4/) dibandingkan dengan referensi dashboard dan UI-R2–R3.
+- Phase 4.8 belum dimulai. Verifikasi MySQL, perangkat fisik, kamera, GPS dan regresi lintas modul masih menunggu persetujuan.
+
+## 17 Desember 2026 · Phase 4.7.0 · Requirements and Architecture Planning
+
+- Audit kode terbatas pada autentikasi, akses, akun/profil, absensi, jam kerja, laporan, audit dan dashboard. [Rencana ekstensi](EXTENSION_PLAN.md) memuat 18 aturan final, opsi teknis, risiko, pemulihan dan skenario penerimaan.
+- Risiko utama meliputi CRUD profil yang juga menulis akun, penghapusan cascade, sesi lama dan snapshot jam yang belum menyimpan klasifikasi hari. Verifikasi skema target sebelum migrasi.
+- Dokumentasi saja. Tidak ada implementasi atau uji runtime. Menunggu persetujuan 4.7A dan keputusan siklus akun pada bagian 13. Phase 4.8 dijadwalkan setelah 4.7F.
+
+## Phase 4.7A · Operator, RBAC dan akun
+
+- A · Fondasi Laravel, bearer Sanctum, guard profil, pemisahan tulis profil dan populasi aktif. SQLite in-memory dengan pdo_sqlite CLI, 35 tes, 545 asersi, 2 dilewati khusus MySQL. Skema aditif belum diterapkan ke database pengembangan atau operasional.
+- B · API akun, RBAC, audit, revokasi dan pemulihan CLI. SQLite 58 asersi, MySQL 8.0.30 terisolasi 77 asersi dan 13 asersi konkurensi dua proses. Satu deaktivasi 200, satu 403, satu Super Admin tetap aktif.
+- C · BFF eksplisit, manajemen akun, ruang Operator, notifikasi profil, pemilih akun dan arsip/pulihkan. TypeScript, ESLint terarah, build produksi dan 30 tes Node lulus.
+- D · Validasi final SQLite in-memory 42 tes terdaftar, 38 lulus, 638 asersi dan 4 khusus MySQL dilewati. MySQL 8.0.30 lokal terisolasi memakai database sintetis baru. AccountTest 6 tes lulus, 128 asersi, termasuk dua pasang proses independen dengan barrier. Dua Super Admin saling menonaktifkan menghasilkan 200/403 dan satu tetap aktif. Dua Admin menautkan akun yang sama menghasilkan 201/409 dan satu profil. Regresi konkurensi absensi dan laporan lama tidak diulang pada MySQL dalam fase ini.
+- Pemeriksaan agregat READ ONLY database lokal sebelum migrasi menemukan 3 akun Employee, 0 tanpa profil dan 0 profil tidak lengkap. Tidak ada perubahan ke data atau skema pengembangan dan operasional. Verifikasi ulang target aktual sebelum penerapan.
+- Browser Chrome headless memakai NextAuth Credentials, BFF eksplisit dan Laravel MySQL terisolasi. Login empat role, pergantian Admin ke Operator setelah logout, guard halaman, detail dan formulir akun, pencarian kosong, kegagalan jaringan dan retry, form profil create/edit, notifikasi dan refresh setelah profil lengkap, pembatasan arsip, restore, perubahan peran, deaktivasi dan reaktivasi. Sebagian aksi mutasi, pemeriksaan akses monitoring dan data pribadi dilakukan lewat fetch BFF pada browser terautentikasi. Token lama tetap 401. Setelah arsip, fetch langsung segera 403, layar sebelumnya dapat bertahan hingga refetch. Navigasi ulang ke Absensi menampilkan pemberitahuan.
+- [Empat screenshot sintetis](design/screenshots/phase-4.7a/) mencakup 1440, 390 dan 320 px. Dialog akun diperiksa dengan Tab, Escape, pemulihan fokus dan emulasi reduced motion. Tidak mengukur seluruh animasi atau menguji setiap kombinasi halaman dan viewport. QA browser mendahului penyesuaian akhir serialisasi tanggal bergabung, cleanup avatar dan sanitasi error backend. Tes backend dijalankan ulang sesudahnya.
+- TypeScript, ESLint terarah, build produksi, 30 tes frontend dan git diff --check lulus. RTK 1.3.0 digunakan untuk status/diff dan gain. Penghematan global 402 token (1,2%). Diagnostik PHP, MySQL, frontend dan browser memakai output native.
+- Lihat [kontrak API](API.md), [migrasi maju dan pemulihan](DATABASE.md) dan [26 aturan serta prosedur recovery](EXTENSION_PLAN.md). Riwayat keanggotaan tidak dapat direkonstruksi sepenuhnya. Pemulihan konsol hanya mengaktifkan kembali Super Admin terdaftar. Tidak ada simulasi pemulihan bencana, Google OAuth atau QA perangkat fisik. Phase 4.7B menunggu persetujuan.
+
+## Phase 4.7B · Autentikasi Google
+
+- A · Audit NextAuth 4.24.15, Sanctum bearer dan batas akses 4.7A. Regresi SQLite 7 lulus dari 9 dengan 137 asersi dan 2 khusus MySQL dilewati. Chrome terisolasi memakai NextAuth, BFF, Laravel dan MySQL sintetis untuk formulir akun/profil, empat peran, arsip, perubahan peran, deaktivasi dan pergantian akun. Migrasi aditif dan pemeriksaan konflik email tersedia. Tidak ada penerapan ke database pengembangan atau produksi.
+- B · Verifikasi independen firebase/php-jwt 7.3.1, transaksi nonce dan revision, identitas, sesi server, revokasi dan recovery. MySQL terisolasi 5 tes GoogleTest dengan 146 asersi termasuk race dua proses dan perubahan lifecycle. Kunci RSA sintetis dan HTTP JWKS simulasi, tanpa login Google nyata.
+- C · NextAuth dan BFF mengirim bukti melalui koneksi server, mempertahankan state/PKCE/nonce, menyimpan referensi sesi, memisahkan formulir email dan reset tautan, serta merender mode login dari runtime. Build produksi, TypeScript dan lint awal lulus. Browser dual dengan penyedia lokal lulus untuk empat role, pengulangan login, penolakan akun asing, sesi paralel dan revokasi.
+- D · Pemulihan server tersedia melalui alego:recover-super-admin ID --replace-email. Pengujian terisolasi membuktikan penggantian, pencabutan sesi, reset, audit, login ulang dengan identitas pengganti sintetis dan rollback ketika audit gagal. [32 aturan, pemulihan dan prosedur cutover](EXTENSION_PLAN.md) menggantikan usulan sesi delapan jam. Mode lokal tercantum dual di kedua aplikasi, tetapi AUTH_EXCHANGE_SECRET belum ditemukan di kedua file lokal yang diperiksa. Konfigurasi efektif produksi tidak diverifikasi. Compose belum meneruskan seluruh variabel yang dibutuhkan. Tidak ada aktivasi, migrasi pengembangan/produksi atau perubahan hash lama.
+- D · Tertahan sebelum persetujuan cutover. Setelah konfigurasi runtime aman dan persetujuan migrasi di lingkungan tujuan, lakukan Google OAuth nyata lewat dual dengan akun uji empat peran. Verifikasi login pertama dan ulang, minimal satu Super Admin aktif tertaut, pengelola lain, recovery uji dan rollback sebelum meminta persetujuan Google-only. Jangan membagikan kredensial atau kode OAuth. D.4 belum dilakukan.
+- E · QA pra-cutover terisolasi. Sebelum interupsi, suite fitur SQLite mencatat 47 tes, 733 asersi dan 5 skenario MySQL dilewati. Sesudah penambahan regresi, GoogleTest terarah SQLite 7 lulus, 1 khusus MySQL dilewati, 124 asersi. GoogleTest MySQL 8 terisolasi 8 lulus, 201 asersi. Meliputi tanda tangan RSA sintetis, klaim salah, replay, izin reset, keunikan sub peka kapital, kedaluwarsa, login paralel, tabrakan penautan dan perubahan akun ketika login. Hasil terarah tidak dijumlahkan dengan suite sebelumnya.
+- E · Build produksi lulus setelah koreksi status BFF 502 saat jaringan upstream gagal. TypeScript, ESLint terarah, 30 tes frontend termasuk pengujian waktu sesi dengan jam simulasi dan git diff --check lulus. Harness integrasi Next memberi peringatan penggunaan output standalone. Image Docker produksi tidak diuji. Audit Composer saat instalasi yang disetujui melaporkan 82 advisory pada 14 paket lama, perlu triase sebelum rilis. Tidak ada instalasi baru saat melanjutkan sesi.
+- E · Browser Chrome headless memakai NextAuth, BFF dan Laravel aktual dengan endpoint penyedia OIDC lokal, kunci dan akun sintetis. Mode dual mencakup callback empat role, login ulang, akun asing ditolak, logout satu perangkat, login Credentials, data pribadi dan monitoring serta revokasi setelah ganti email. Mode google hanya di QA terisolasi mencakup UI, provider Credentials ditolak, registrasi tanpa password, pembatasan profil, penyelesaian, arsip, deaktivasi, Tab, Escape dan emulasi reduced motion. [Enam screenshot](design/screenshots/phase-4.7b/) mencakup 1440, 390 dan 320 px termasuk regresi profil 4.7A. Tidak ada layar Google pribadi. Proses QA dihentikan. Belum ada verifikasi eksternal, uji 24 jam waktu nyata, cutover atau QA pascaaktivasi.
+- RTK 1.3.0 digunakan untuk status dan diff. Penghematan global terukur 402 token (1,2%). Pemeriksaan source, PHPUnit, MySQL, browser, TypeScript, ESLint dan tes Node menggunakan diagnostik native. Phase 4.7C belum dimulai.
+
+## 17 Desember 2026 — Phase 4.7B.1 · Development
+
+- Laravel local, MySQL 8.0.30 loopback 3306, absensi-alego. Backup privat di %LOCALAPPDATA%\Alego\Backups\20261217-231243\absensi-alego.sql (27.711 byte). SHA-256 cocok dan pemulihan MySQL terpisah cocok struktur serta isi 23 tabel. Instans uji sudah dihentikan dan direktori sementara dibersihkan.
+- 4.7A sudah terpasang. Hanya 2026_12_19_000001_google_authentication dijalankan. Migrasi 19 → 20, pending 1 → 0, tabel 23 → 24. Tidak ada konflik normalisasi email. Digest seluruh kolom lama cocok segera setelah migrasi, termasuk ID dan tiga hash. Tetap 3 user, 3 profil, 1 divisi, 1 jadwal, 1 snapshot, 0 absensi dan 0 laporan. Password nullable, subject unik ascii_bin, kolom sesi, revisi kunci dan tabel nonce terverifikasi.
+- Kedua server dual. Secret exchange acak 48 byte disimpan di berkas lokal yang diabaikan Git. Client ID cocok. Laravel /up dan Next /login 200, dua provider tersedia. Google start internal 401 tanpa otorisasi dan 200 dengan otorisasi. Redirect Google memuat callback yang benar, state, PKCE dan nonce. Belum ada callback eksternal.
+- Credentials melalui NextAuth dan BFF berhasil pada tiga akun seeder yang dicocokkan dengan hash. Me 200, daftar akun 200 hanya Super Admin, profil karyawan 200 untuk Super Admin dan Admin, 403 untuk Employee. Absensi dan laporan hari ini Employee 200. Logout ketiganya berhasil, me 401. Pasca-smoke ada 3 last_login_at, 6 log, 2 percobaan Google, 0 tautan dan 0 token aktif. Pembatasan profil diuji terpisah melalui AccountTest SQLite, 3 tes lulus dengan 67 asersi.
+- [Audit Composer](SECURITY_AUDIT_4_7B_1.md) mengonfirmasi 82 entri pada 14 paket. Tahan cutover sampai remediasi P0, uji ulang, verifikasi Google empat role termasuk Operator yang belum tersedia, recovery dan persetujuan eksplisit. Konfigurasi Cloud dan kepemilikan alamat uji belum diverifikasi. Tidak ada perubahan produksi atau aktivasi Google-only.
+
+## 18 Desember 2026 — Phase 4.7B.2.1
+
+- A selesai. Pengguna mengonfirmasi login Google nyata sebelum patch, terpisah dari OIDC sintetis. Cakupan role belum dikonfirmasi. Audit ulang 82 ID identik pada 14 paket (12 high, 55 medium, 15 low). Rencana penanganan mencakup 14 patch minimum hasil hitung ulang Packagist, pin sementara saat resolusi, dry-run tanpa skrip, lalu tolak paket baru atau perubahan lain. Salinan kedua file Composer diverifikasi di %LOCALAPPDATA%\Alego\Backups\composer-47b21.
+- B selesai. Dry-run lalu update terarah 15 versi termasuk promises 2.6.2 dan PSR-7 2.13.8 wajib Guzzle. Tanpa penambahan atau penghapusan paket. Vendor sesuai lock, platform lulus, audit lock 0. Peringatan validasi pin JWT 7.3.1 tetap dicatat.
+- C selesai. SQLite Feature 50 tes termasuk 5 skip MySQL, 767 asersi. MySQL 8 terisolasi 15 lulus, 366 asersi (GoogleTest, AccountTest dan konkurensi termasuk absensi). Recovery sintetis lulus.
+- D selesai. TypeScript, lint terarah, build dan 30 tes frontend lulus. Chrome dengan OIDC sintetis, BFF dan Laravel aktual lulus empat role, sesi, perpindahan akun, profil, upload JPEG dan laporan. Race Daily Report MySQL terpisah lulus 1 tes 19 asersi.
+- E selesai. Audit akhir paket terpasang 0 advisory. [Laporan dan prosedur](SECURITY_REMEDIATION_4_7B_2_1.md). Siap review 4.7B.3 setelah persetujuan. Uji Google nyata pascapatch serta recovery akun uji masih diperlukan sebelum aktivasi. Tetap dual.
+
+## 18 Desember 2026 — 4.7B.2.2
+
+- A · Kebijakan hybrid terpusat saat transaksi login, resolusi sesi dan Sanctum. Token hybrid dibedakan dengan prefiks. Pengguna mengonfirmasi Google nyata empat role termasuk izin, logout dan login ulang di dual setelah remediasi. Belum ada cutover.
+- B · Migrasi maju disiapkan. Bcrypt tetap, kata sandi sementara 24 jam, pembatasan sesi dan perubahan transaksional. Seeder tidak dijalankan.
+- C · Registrasi, promosi, demosi, recovery CLI dan persiapan cutover teraudit diimplementasikan. Pengujian terisolasi menyusul.
+- D · Login hybrid, halaman /password, BFF eksplisit, status kredensial dan dialog penyerahan sekali. Regresi awal 4 tes hybrid SQLite lulus 88 asersi. Pemeriksaan baca-saja menemukan satu Super Admin aktif dengan hash cocok kata sandi seeder lama di bawah batas minimum. Tidak ada rotasi atau seeding development.
+- E · SQLite Feature 57 tes, 51 lulus, 6 dilewati khusus MySQL, 875 asersi. MySQL 8 terisolasi 23 lulus, 550 asersi termasuk race callback dengan promosi, akun, absensi dan laporan. Setelah penambahan pengujian bootstrap kosong dan pengamanan prompt tersembunyi, pengujian terarah SQLite 2 lulus, 30 asersi. Tidak dijumlahkan ulang. Seeder lama memuat password literal dan create tanpa audit. Bootstrap baru hanya untuk instalasi kosong. Pemeriksaan development baca-saja, seeder dan migrasi tidak dijalankan di sana.
+- E · TypeScript, lint terarah, build, 30 tes frontend lulus. Chrome headless dengan NextAuth, BFF, Laravel dan OIDC sintetis lulus matriks delapan kombinasi, pergantian akun, login ulang, dialog sekali, fokus dan Escape, sesi terbatas, penggantian wajib, promosi/demosi dan revokasi. Layout 1440/390/320 dan emulasi reduced motion. [Screenshot aman](design/screenshots/phase-4.7b-hybrid/). Audit Composer lock 0 advisory. Checksum dependensi tidak berubah. RTK global 402 token (1,0%). Diagnostik native untuk Composer, PHPUnit, Git, browser dan frontend.
+- F · [Runbook development](ARCHITECTURE.md#hybrid-4722) tersedia. Belum ada izin migrasi, penggantian password, pembersihan tautan atau cutover. Sesi Google nyata empat role terkonfirmasi di dual sebelum hybrid. Uji Google nyata hybrid, recovery terminal nyata dan pemeriksaan operasional setelah aktivasi masih tertunda. Tidak memulai 4.7C.
+
+## 18 Desember 2026 — 4.7B.3A
+
+- A · Target loopback Laragon absensi-alego terverifikasi lewat konfigurasi efektif, hostname lokal, UUID server yang sama, direktori data dan port 3306. Dual di Next dan Laravel. Hanya 2026_12_20_000001_hybrid_credentials tertunda. Empat akun aktif tertaut, satu per role.
+- B · Dump privat MySQL 8.0.30 InnoDB di %LOCALAPPDATA%\Alego\Backups\20261218-093032\absensi-alego.sql, 35.423 byte. SHA-256 81508cc667798ad71c4f694a802cf2bea215a115c34dc1ecabc12bb8cb8e03bb. Pemulihan independen port 19362 lulus perbandingan metadata kolom, struktur dan digest seluruh baris 24 tabel.
+- C · Migrasi hybrid saja berhasil. 21 migrasi terpasang, 0 tertunda. Empat kolom sesuai default false/null. Perbandingan pascamigrasi pada 24 tabel lulus untuk seluruh data dan struktur lama, termasuk ID, email, hash dan tautan. Satu-satunya tambahan baris adalah catatan migrasi.
+- D · [Rotasi manual](ARCHITECTURE.md#47b3a--rotasi-manual-development-dalam-dual) tersedia di /password sesudah login Credentials Super Admin. Tidak ada rotasi oleh agen. /up dan /login 200, provider Google dan Credentials aktif, /password anonim mengarah ke login, me anonim 401. Guard exchange menerima konfigurasi server dan menolak payload kosong dengan 422. Tidak mengulangi OAuth nyata.
+- E · Preview alego:prepare-hybrid tanpa opsi perubahan di transaksi baca-saja berhasil. Satu kandidat permanen, satu tautan Super Admin dan tiga role Google tertaut. Satu sesi Google aktif saat pemeriksaan. Flag wajib ganti dan hybrid_managed false. Preview tidak membuktikan kekuatan hash. Riwayat bbfc3df memuat literal di DatabaseSeeder.php serta UserFactory.php. Hash Super Admin aktif masih cocok dengan nilai lama yang tidak memenuhi syarat. Perlakukan sebagai terekspos. Tinjau penggunaan ulang dan akses histori secara terpisah. Tidak ada penulisan ulang Git.
+- Validasi terarah SQLite in-memory 3 tes permanen 42 asersi (bootstrap, rotasi dual sintetis, replay/sesi dan konfigurasi), ditambah 1 tes sementara 13 asersi (migrasi atas akun lama, akses anonim 401, Google Super Admin dan Credentials Admin 403, Credentials Super Admin mencapai validasi). Pengujian sementara mengisolasi guard antarpermintaan setelah run awal mewarisi guard sebelumnya. Composer audit lock 0 advisory. RTK global 402 token (0,9%). Diagnostik native untuk MySQL, PHP, HTTP, audit dan Git. Belum ada perubahan mode, tautan atau kredensial. Tidak memulai 4.7C.
+
+## Penyempurnaan login
+
+Pada dual dan hybrid, Google tampil pertama. Pilih ikon perisai Akses Super Admin di sebelah logo Alego untuk membuka formulir Credentials, termasuk sebelum rotasi manual di /password. Panah kembali membersihkan isian dan error. Provider tunggal tetap mengikuti konfigurasi. TypeScript dan ESLint terarah lulus. Chrome memverifikasi perpindahan dua arah dengan tinggi panel tetap di 1440 dan 390 px. [Screenshot](design/screenshots/login-ui/).
+
+## 4.7B.3B · A — Kebijakan akses
+
+Verifikasi seeder dan izin terintegrasi selesai. Batas sandi baru dan pemeriksaan cutover diselaraskan menjadi minimal 8 karakter dan maksimal 72 byte.
+
+B — Formulir Admin cukup nama dan email Google dengan pilihan peran oleh Super Admin. Kolom profil lama tetap tersimpan. Divisi, jabatan dan tanggal bergabung wajib untuk Employee.
+
+C — MySQL lokal 8.0.30, kedua aplikasi dual. Pratinjau prepare-hybrid menemukan satu kandidat permanen. Tidak ada timestamp atau audit rotasi pada Super Admin aktif dan pemilik belum berhasil login. Cutover ditunda sebelum backup baru dan mutasi. Tidak ada perubahan sesi, identitas, mode atau database development.
+
+D — Audit Trail Operator menggunakan GET /api/audit-trail dan BFF eksplisit. Daftar dan detail hanya memakai proyeksi peristiwa yang diizinkan. Identitas dan peran memakai data akun saat ini karena log tidak menyimpan snapshot peran.
+
+E — SQLite terisolasi lulus 7 tes terarah setelah isolasi variabel bootstrap pada tes seeder. TypeScript, ESLint terarah, 7 tes frontend dan build produksi lulus. Smoke Chrome dengan SQLite, NextAuth, BFF dan Laravel dalam hybrid sintetis lulus untuk login Credentials Super Admin, pembuatan Admin minimal, batas formulir Admin, penolakan audit Admin dan modal Operator (Escape, desktop dan mobile). Google nyata hybrid dan konkurensi MySQL tidak diuji di fase ini.
+
+F — Client ID, mode dan konfigurasi pertukaran lokal cocok. Port 8000 semula tidak aktif. Setelah Laravel dinyalakan di loopback, /up merespons 200. Masuk lewat ikon perisai, ganti sandi di /password dan konfirmasi login ulang. Sebelum cutover verifikasi backup terbaru, ulangi pratinjau dan ikuti runbook ARCHITECTURE.md. Jangan gunakan seeder untuk pemulihan.
+
+## 4.7B.3C · Preflight
+
+MySQL 8.0.30 lokal terverifikasi. Super Admin ID 1 aktif, sandi permanen, rotasi teraudit dan login sesudahnya terkonfirmasi. Pratinjau dual menemukan satu kandidat, tanpa tautan Google Super Admin. Konfigurasi Google dan pertukaran cocok. Backup privat hybrid-20261218-143610/dev.sql (24 tabel, 32.206 byte) cocok SHA-256 dengan dump kedua. Rollback mengikuti runbook, tanpa memulihkan sesi lama.
+
+### 4.7B.3C · Aktivasi tertunda dan validasi
+
+Rotasi kedua teraudit pada 14.37.35 WIB, sesudah login 14.31.42. Backup pengganti privat hybrid-20261218-143841/dev.sql (31.901 byte, 24 tabel) sesuai SHA-256 dua dump. Pratinjau satu kandidat tanpa tautan. Terminal interaktif --apply ditutup tanpa bukti sukses. Tidak ada event auth.hybrid.prepare atau unlink baru. Pencabutan sesi tercatat bersama rotasi. Pemeliharaan berakhir, kedua aplikasi tetap dual. Wajib verifikasi login Credentials terbaru, perbarui backup dan jalankan kembali prosedur interaktif.
+
+Tujuh tes SQLite terarah lulus setelah mengisolasi status pemeliharaan dan variabel bootstrap. Laravel /up, login dan daftar provider HTTP 200 dalam dual. Verifikasi nyata hybrid menunggu aktivasi.
+
+### 4.7B.3C · Verifikasi lanjutan 18 Desember 2026
+
+Pemilik mengonfirmasi login, tetapi Laravel lokal dan MySQL absensi-alego masih menunjukkan last_login_at 14.31.42 WIB sebelum rotasi 14.37.35. Belum ada auth.login setelah rotasi, sesi Credentials atau audit auth.hybrid.prepare. Tidak ada tautan Google Super Admin atau callback tertunda. Checksum backup 14.38.41 cocok. Tidak ada pengulangan --apply tanpa bukti login lokal. Mode kedua aplikasi dual, maintenance nonaktif. Login melalui ikon perisai di localhost:3000, tanpa rotasi lanjutan. Setelah login, periksa perubahan sejak backup dan gunakan terminal interaktif Artisan.
+
+SQLite terisolasi lulus 7 tes (164 asersi). Laravel /up, halaman login dan daftar provider merespons HTTP 200. Belum ada verifikasi nyata hybrid.
+
+### 4.7B.3C · Diagnosis lanjutan 18 Desember 2026
+
+MySQL lokal absensi-alego menunjukkan tabel migrations, activity_logs dan users dibuat pada 14.48.47–49 WIB, lalu dua peristiwa account.bootstrap. Penyebab pembuatan ulang tidak diketahui. Ini menjelaskan hilangnya metadata lama, bukan selisih zona waktu. Backup sebelum perubahan tetap disimpan. Identitas dan sandi bootstrap Super Admin cocok dengan akun pascarotasi di backup terverifikasi. Login Credentials baru 14.49.18 WIB memperbarui last_login_at, menulis auth.login dan membuat sesi yang digunakan pukul 14.49.23, berlaku maksimal 24 jam. Resolusi sesi tidak membuat login baru. Tidak ditemukan cacat autentikasi.
+
+Kedua proses lokal sesuai workspace, konfigurasi pertukaran cocok, Laravel tanpa cache konfigurasi. Backup pengganti privat hybrid-20261218-145015/dev.sql (29.244 byte, 24 tabel) lolos pembandingan SHA-256 dua dump. Pratinjau satu kandidat aktif ID 1 tanpa tautan Google. Belum ada aktivasi. Kedua mode tetap dual sampai operator menjalankan php artisan alego:prepare-hybrid 1 --apply dalam jendela pemeliharaan dengan konfirmasi interaktif tersembunyi. Setelah sukses, periksa audit dan revokasi sebelum menyelaraskan mode serta memulai ulang layanan. Jangan pulihkan sesi lama.
+
+### 4.7B.3C · Aktivasi development selesai
+
+18 Desember 2026, auth.hybrid.prepare pukul 14.52.19 WIB, exit 0 dikonfirmasi pengguna. Satu sesi dicabut, nol token dan callback tertunda tersisa saat pemeriksaan. Super Admin aktif tanpa tautan Google. Tidak ada pengulangan perintah. Backend dan frontend development efektif AUTH_MODE=hybrid. Cache konfigurasi Laravel dibersihkan, layanan dimulai ulang dan maintenance diakhiri setelah konfigurasi cocok.
+
+Matriks delapan kombinasi lulus pada model sintetis lengkap. SQLite terisolasi 3 tes, 49 asersi. Provider Google dan Credentials tersedia. /up dan /login 200, akses anonim /api/auth/me dan /api/bff/audit-trail 401. Login pribadi Super Admin dan Google nyata ketiga peran di hybrid masih memerlukan verifikasi manual. Tidak ada perubahan production.
+
+## 4.7C.1 · A — Fondasi observabilitas
+
+Audit Trail tetap sumber audit bisnis. Telemetri memakai agregat terpisah, token Sanctum yang ada dan scheduler Laravel. Tanpa perubahan kebijakan login atau migrasi development.
+
+B — Middleware terminasi mengagregasi waktu respons, kelas status, metode dan pola route per menit dengan upsert atomik. Histogram menyimpan hitungan bucket, tanpa payload.
+
+C–E — Kunjungan per jam dengan pseudonim, sesi aktif, ringkasan WIB, probe lokal, heartbeat, anomali dan pembersihan agregat terjadwal ditambahkan. Dashboard tidak dibuat.
+
+F–G — Retensi 30 hari terbatas pada tabel monitor. Enam handler GET BFF eksplisit, kontrak TypeScript dan sinyal kunjungan tanpa URL atau isi halaman. Tidak ada UI monitoring.
+
+H — Pengukuran lokal pada MySQL 8.0.30 QA dengan GET /api/auth/me sintetis. Setelah 20 pemanasan, 100 sampel per kondisi berselang-seling pada kernel Laravel yang sama termasuk terminate. Monitoring nonaktif rata-rata 3,658 ms, median 3,512 ms, p95 4,612 ms. Aktif rata-rata 6,068 ms, median 5,923 ms, p95 7,009 ms. Tambahan rata-rata 2,410 ms termasuk persistensi pascarespons. Bukan tolok ukur latensi jaringan atau kapasitas produksi.
+
+I–J — SQLite 8 lulus, 154 asersi termasuk regresi autentikasi dan Audit Trail, satu kasus khusus MySQL dilewati. MySQL 8 terisolasi 5 lulus, 127 asersi termasuk 4 proses × 50 pembaruan, hasil 200. TypeScript, ESLint terarah, schedule:list dan git diff --check lulus. Heartbeat setiap menit dan retensi setiap lima menit terdaftar. Instance QA sudah dihentikan. Belum ada migrasi development, pengujian browser atau verifikasi scheduler aktual development. Kontrak, skema, batas pengukuran dan roadmap didokumentasikan. Tidak ada UI dashboard atau pekerjaan fase berikutnya.
+
+## 4.7C.2 · A — Persiapan
+
+MySQL lokal 8.0.30 sudah menjalankan migrasi monitoring pada batch 2. Tidak ada migrasi tertunda. Backup privat monitoring-20261218-182857/dev.sql (29 tabel, 36.971 byte) cocok SHA-256 dua dump. Tidak menjalankan migrasi atau seed development. Recharts sudah tersedia.
+
+B — Navigasi Monitoring dengan empat halaman khusus Operator. Dashboard tiga peran lain dan Audit Trail tetap memakai komponen sebelumnya. Filter anomali dan urutan latensi opsional diterapkan sebelum pagination.
+
+C–G — Dashboard Operator, analitik trafik, performa API, kesehatan dan anomali memakai data aktual, Recharts, StatCard, Modal serta QueryProvider yang ada. Refresh 30 detik, cache per akun, penanganan gagal per bagian dan rentang tanggal WIB.
+
+H–I — TypeScript, ESLint terarah, 7 tes frontend, 2 tes SQLite (53 asersi) dan build Next.js lulus. Untuk pemeringkatan lintas halaman, performance menerima sort=latency atau requests. Anomalies menerima status active/resolved, severity warning/critical dan category failed_login/server_error/latency/volume/heartbeat. BFF hanya meneruskan parameter terdaftar. Dashboard mengambil traffic, performance, health, anomalies dan Audit Trail. Tidak ada panggilan overview redundan.
+
+Chrome terisolasi dengan NextAuth, BFF, Laravel, SQLite dan OIDC sintetis memverifikasi akses empat peran, navigasi Operator, nilai grafik, filter, pagination, modal dan fokus, reduced motion, skeleton, hasil kosong, simulasi 503 dan retry. Satu permintaan per sumber monitoring per interval, berhenti saat visibilityState disimulasikan hidden. Screenshot 1440, 390 dan 320 px di docs/design/screenshots/phase-4.7c2/. Google nyata, scheduler development dan kontrak filter baru di MySQL belum diuji dalam fase ini.
+
+## 4.7C.3 — Pemeriksaan awal
+
+MySQL development lokal diperiksa tanpa mutasi. Heartbeat kosong dan proses scheduler tidak terdeteksi. Ditambahkan mutex per tugas monitoring serta penanda sumber HMAC dari BFF untuk mengganti IP bersama. Validasi terisolasi berlangsung.
+
+4.7C.3 — Scheduler, metrik, anomali, konkurensi, hybrid dan akses audit lulus di MySQL QA. Fixture CRUD lama menerima 422 karena mengirim user_id. Disesuaikan dengan registrasi terintegrasi untuk uji ulang. Build, TypeScript, ESLint dan 12 tes frontend lulus.
+
+4.7C.3 — Validasi akhir terarah lulus. Dua sumber NextAuth menghasilkan 2 dan 3 penolakan terpisah. Kueri trafik hari ini 8 → 7. Overhead kernel +3,971 ms termasuk terminate. Uji ulang CRUD dan scheduler lulus, termasuk status degraded. Chrome sintetis memverifikasi RBAC, perpindahan akun, polling, prefetch dan retry. Scheduler development belum aktif saat diperiksa. Lihat [hasil dan keterbatasan](qa/MONITORING_QA.md).
+
+## 4.7D.1 — Kalender kerja
+
+Backend awal: versi mingguan per tanggal WIB, hari libur unik, resolver, transaksi dengan lock jadwal global, audit dan status laporan opsional. Migrasi hanya untuk QA terisolasi.
+
+4.7D.1 — 13 uji backend terarah lulus di SQLite (230 assertion) dan MySQL QA (308 assertion). Tiga bagian Pengaturan, BFF dan data layer terhubung. Validasi browser menyusul.
+
+4.7D.1 — Validasi UI dan integrasi selesai. TypeScript, ESLint terarah, 17 tes frontend dan build lokal lulus. Chrome QA dengan Laravel, NextAuth, BFF dan MySQL sintetis memverifikasi simpan mingguan, CRUD, tahun, duplikat, Escape dan penolakan Admin. Selector QA awal mengenai dialog tertutup, uji ulang dialog aktif lulus. Audit Trail hanya menampilkan ringkasan kalender. Uji kalender terakhir lulus di SQLite dan MySQL. Bukti 1440 dan 390 px di docs/design/screenshots/phase-4.7d1/. Migrasi development belum disetujui. Perubahan berlaku mulai hari ini WIB, riwayat lampau terkunci. Tidak ada implementasi izin atau koreksi.
+
+## 4.7D.2 — Izin, sakit dan cuti
+
+A. Migrasi, reservasi tanggal efektif unik, histori versi, akses lampiran privat, audit dan pengamanan perubahan kalender dibuat. Penugasan hanya untuk Employee aktif berprofil lengkap. Belum dimigrasikan ke development.
+
+B. Check-in memeriksa izin sebelum foto dan di dalam lock jadwal, matriks memisahkan izin dari belum check-in. Laporan pribadi dan monitoring mengenali exempt dan mempertahankan submitted.
+
+C. Tab izin administrasi dan riwayat pribadi, formulir, detail, pratinjau, BFF, cache per akun serta indikator absensi dan laporan terhubung. Validasi antarmuka berlangsung.
+
+D. Validasi terarah — SQLite 7 tes/199 assertion dan MySQL 8 terisolasi 9 tes/291 assertion lulus, termasuk dua proses berebut tanggal check-in. Penyesuaian fixture menyamakan mode dan waktu penerbitan token worker serta menguji kegagalan melalui event audit. TypeScript, ESLint, 30 tes frontend dan build lokal lulus. Chrome sintetis memverifikasi pembuatan, edit setelah pratinjau, unduhan pribadi, exempt, pembatalan dan penolakan Operator. Bukti di docs/design/screenshots/phase-4.7d2/. Migrasi D.1 dan D.2 belum diterapkan ke development.
+
+D. Build akhir diuji ulang di database browser terpisah. Skrip awal salah mengenali deskripsi halaman sebagai pratinjau siap. Setelah menunggu hasil API di dialog aktif, alur lengkap tambah, ubah, baca pribadi, unduh lampiran, pembatalan dan larangan Operator lulus. OAuth sintetis. Tidak ada perubahan autentikasi.
+
+## 4.7D — Migrasi development · 19 Desember 2026 WIB
+
+- Laragon lokal 127.0.0.1:3306, MySQL 8.0.30, absensi-alego. D.1 sudah tercatat batch 3. Hanya 2026_12_23_000001_create_employee_leaves dijalankan via --path pada batch 4. Pending 0.
+- Backup privat %LOCALAPPDATA%\Alego\Backups\D47_20261219_041918\development.sql (42.029 byte), SHA-256 C3E2187AD3DDADC38AE90B550916C98208D0B470F4274EF7FD0527083FC26535. Pemulihan MySQL terisolasi port 19361 berhasil. Hitungan per tabel di before.json dan after.json. Skema dan sidik data 31 tabel lama cocok setelah normalisasi deklarasi charset, pengecualian heartbeat scheduler dinamis dan entri migrasi baru.
+- 31 → 34 tabel, 23 → 24 migrasi. Tetap 2 akun, 1 token, 0 sesi tabel sessions, 0 karyawan, 0 absensi, 0 laporan, 10 log aktivitas, 10 bucket API, 2 baris kunjungan dan 1 anomali. Hash kredensial dan tautan Google tidak berubah. Kolom, indeks termasuk reservasi unik dan FK diperiksa. Kalender Senin–Jumat, tanpa libur, 5 hari efektif dalam 7 hari.
+- Hybrid kedua aplikasi dipertahankan. GET /up, /login dan /api/auth/providers 200. Google dan Credentials tersedia. BFF kalender dan izin tanpa sesi 401. Resolver, preview dan pembacaan daftar izin berhasil. Tidak ada login pribadi, seeder atau mutasi bisnis. Status ini menggantikan catatan migrasi tertunda D.1/D.2.
+
+## 4.7E — Koreksi absensi
+
+A. Preflight development baca-saja menunjukkan batch 4 tanpa migrasi tertunda sebelum implementasi. Migrasi baru, ledger append-only, lock, versi dan penyimpanan bukti privat dibuat untuk validasi terisolasi.
+
+B. Otorisasi Laravel berbasis role dan kepemilikan, foto versi privat, audit teknis terbatas, pembaruan versi saat check-out. Snapshot jam hanya diambil untuk hari ini. Tidak ada perubahan tenggat atau data laporan historis.
+
+### 4.7E — C · UI dan BFF
+Tab riwayat sesuai akun, formulir manual dan koreksi berversi, perbandingan waktu, bukti privat serta invalidasi cache terhubung. Validasi browser menyusul.
+
+### 4.7E — D · Pemulihan QA
+SQLite 4/141 asersi, MySQL 5/184 termasuk balapan check-out, 29 tes frontend dan lint lulus. Build Next menyelesaikan TypeScript dan menghasilkan rute koreksi. Langkah berikutnya adalah uji browser pada MySQL QA 19361, dokumentasi kontrak dan diff check. Migrasi development E belum diterapkan.
+
+### 4.7E — D · Validasi selesai
+TypeScript dan ESLint terarah lulus. Build produksi dipakai pada Chrome dengan NextAuth, BFF, Laravel dan MySQL privat. Super Admin berhasil mencatat manual, mengoreksi dan menghapus check-out, menutup dialog dengan Escape serta membuka riwayat. OIDC sintetis untuk Employee (dua entri sendiri) dan Operator (403). Bukti visual di docs/design/screenshots/phase-4.7e/ (1440 dan 390 px). Kontrak API, skema, roadmap dan aturan alasan opsional diperbarui. Langkah tersisa di luar QA adalah persetujuan migrasi development 2026_12_24_000001_create_attendance_corrections.
+
+### 4.7D.1–4.7E · Migrasi development selesai
+Laragon 127.0.0.1:3306, absensi-alego, MySQL 8.0.30. D.1 dan D.2 sudah tercatat batch 3 dan 4. Hanya 2026_12_24_000001_create_attendance_corrections diterapkan batch 5, tanpa pending. Cadangan privat %LOCALAPPDATA%\Alego\Backups\D-E-1797734187292\backup.sql (47.791 byte, SHA-256 terverifikasi) dipulihkan ke MySQL terisolasi 19481. Seluruh 34 tabel dan 67 baris cocok, termasuk kesetaraan deklarasi utf8mb4. Instans verifikasi dihentikan.
+Enam kolom absensi, indeks unik, FK dan trigger UPDATE/DELETE diperiksa. Perbandingan seluruh nilai lama setelah migrasi dan smoke test sesuai, termasuk akun, sesi dan token. Hybrid tetap aktif. GET tanpa autentikasi untuk weekly, leaves dan attendance-corrections melalui kernel Laravel menghasilkan 401. Resolver dan kedua repository berhasil dibaca dengan sesi SQL read-only. Tidak ada uji tulis atau login browser.
+
+### 4.7F — A · Perhitungan backend
+Agregasi seluruh populasi terfilter, kalender versi WIB, izin efektif, kehadiran sukarela dan kewajiban laporan terpisah dari status. SQLite memverifikasi 90% dan 88,89% pada halaman kedua serta penyebut nol. Integrasi detail dan periode izin akan divalidasi bersama modul.
+
+### 4.7F — B · Dashboard pengelola
+Kartu memakai populasi aktif dari monitoring. Grafik membedakan hari nonkerja, rasio memakai penyebut wajib dari API, tabel menampilkan izin dan asal absensi. Riwayat koreksi memakai kueri akun yang sama.
+
+### 4.7F — C · Dashboard karyawan dan modul
+Periode izin, kalender, asal absensi, riwayat pribadi dan kewajiban terhubung. Monitoring dan detail laporan memisahkan status kirim dari kewajiban. Memakai invalidasi akun yang ada dan menandai cache izin usang saat hari berganti.
+
+### 4.7F — D · Validasi
+MySQL QA 8 tes/389 asersi, SQLite terarah termasuk riwayat dan detail opsional, frontend 30 tes, TypeScript, lint terarah dan build produksi lulus. Browser NextAuth/BFF/Laravel MySQL dengan akun sintetis dan OIDC simulasi memverifikasi Admin dan Super Admin 81/90 (90%) serta 72/81 (88,89%), monitoring dan Employee. Bukti docs/design/screenshots/phase-4.7f/ pada 1440 dan 390 px. Kalender fixture mengaktifkan hari uji. Tidak ada migrasi development. Perubahan hari diuji dengan waktu simulasi. Historis keanggotaan tim tidak tersedia.
+
+### 4.8A · A — Baseline dan autentikasi
+SQLite memori 77 tes/1377 asersi, 1 error bootstrap, 9 khusus MySQL. MySQL 8.0.30 privat port 19361, skema baru 77/1931, error bootstrap sama dan 4 kegagalan. Matriks hybrid, sesi dan kepemilikan lulus. Fixture bootstrap sebelumnya membaca konfigurasi lokal, worker akun/laporan memakai mode berbeda dari induk. Isolasi fixture diperbaiki. Berikutnya ukur jumlah query dan validasi ulang kedua mesin.
+
+### 4.8A · B — Bisnis
+SQLite final 68 lulus, 9 khusus MySQL, 1410 asersi. Pengujian 100 karyawan pada filter divisi dan halaman kedua memverifikasi 81/90 dan 72/81. Perbandingan 5 dan 50 baris menghasilkan 13/13 query absensi, 7/7 laporan. Berikutnya periksa hasil MySQL kedua, FK dan indeks unik.
+
+### 4.8A · C — Integritas dan konkurensi
+MySQL kedua 76 lulus, 1984 asersi dan satu tes bootstrap SQLite dilewati. Sembilan tes multiproses lulus. 23 FK tanpa orphan, indeks unik inti sesuai. Jumlah query MySQL sama dengan SQLite untuk 5 dan 50 baris. Selanjutnya verifikasi akhir privasi dan retensi.
+
+### 4.8A · D — Privasi dan monitoring
+Bukti privat dan watermark, geocoding simulasi, rollback, akses audit, isolasi kegagalan monitoring, heartbeat dan retensi lulus. Composer audit exit 0, daftar advisory kosong. Berikutnya pertahankan pemeriksaan daftar global dengan pembanding sebelum fixture, hapus cetak diagnostik query dan verifikasi tes terdampak.
+
+### 4.8A · E — Validasi akhir
+Semua 77 kasus berjalan pada sedikitnya satu mesin. Dua tes terakhir lulus ulang SQLite 2/128 dan MySQL 2/141. Lihat docs/qa/COMPREHENSIVE_BACKEND_QA.md untuk baseline, hasil penuh dan batasan. Perubahan hanya tes dan dokumentasi. 4.8B belum dimulai.
+
+### 4.8B · A — Baseline
+33 tes frontend lulus, tsc --noEmit, ESLint penuh dan next build exit 0. Uji nested-dialog memerlukan detail laporan dengan catatan milik admin. Berikutnya login empat peran pada instans QA privat dan uji browser.
+
+### 4.8B · B — Akses
+Credentials Super Admin dan OIDC sintetis Operator/Admin/Employee lulus. Google Super Admin ditolak. Logout Operator → Admin dalam tab yang sama, drawer 390, refresh, back/forward, URL terlarang, audit dan API terlarang diuji. Akun nonaktif ditolak, profil tidak lengkap dan arsip 403, token QA kedaluwarsa dan dicabut 401. Berikutnya cek status pembatalan izin tanpa mengulang mutasi, verifikasi pencatatan manual dan perbaiki avatar detail yang hanya berisi inisial meski file sudah diunggah.
+
+### 4.8B · C — Alur bisnis
+Chrome et MySQL isolés. Pembuatan dan perubahan divisi, karyawan baru, arsip/pemulihan, izin dengan lampiran privat, pembatalan, kamera simulasi, koreksi, laporan dan catatan diuji. Dashboard 100/90/81/72 sesuai. Avatar tersimpan tetapi detail hanya menampilkan inisial (P2). Lanjutkan verifikasi gambar setelah build.
+
+### 4.8B · D — Responsif
+Dashboard dan matriks stabil tanpa luapan halaman di 1440/1024/768/390/320. Escape dan fokus dialog bertumpuk lulus. Bukti di docs/design/screenshots/phase-4.8b/.
+
+### 4.8B · E — Ketahanan
+Respons simpan laporan hilang setelah server berhasil. Klik ganda menghasilkan satu POST. Uji 503 riwayat koreksi → Coba lagi memulihkan 5 baris. Trafik bertambah satu selama 32,7 detik aktif, nol selama 32,5 detik tersembunyi. Pemulihan otomatis setelah offline belum konklusif. Berikutnya finalisasi register dan cek diff.
+
+### 4.8B · F/G — Perbaikan dan laporan
+P2 avatar detail diperbaiki dan gambar terverifikasi di browser. 34 tes, TypeScript, lint terarah dan build lulus. Lihat docs/qa/COMPREHENSIVE_FRONTEND_QA.md. Langkah berikut di 4.8B adalah mereproduksi pemulihan offline dengan pencatatan respons dan fokus, lalu menuntaskan daftar cakupan yang tersisa. 4.8C belum dimulai.
+
+### 4.8C — Penutupan Phase 4
+Implementasi dan QA otomatis dalam cakupan 4.8A/B selesai. Tidak ada penghambat rilis terkonfirmasi yang masih terbuka. Tinjauan kode menunjukkan QueryClient menerima peristiwa online bawaan, melanjutkan kueri tertunda dan dapat memuat ulang kueri aktif yang sudah kedaluwarsa. Monitoring memakai staleTime dan interval 30 detik, retry nonaktif dan polling latar nonaktif. Belum ada bukti cacat yang membenarkan perubahan kode. Verifikasi pemulihan offline dan QA manual lain mengikuti [checklist rilis](qa/RELEASE_CHECKLIST.md). Produksi belum terverifikasi. Pengembangan CRM siap dimulai setelah persetujuan.

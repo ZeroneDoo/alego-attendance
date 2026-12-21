@@ -1,49 +1,30 @@
-import { Users, CheckCircle, Target, Activity, Network } from "lucide-react";
-import type { StatCardData } from "@/lib/types";
+import type { LucideIcon } from "lucide-react";
+import { Result, type Source } from "./Dashboard";
 
-const iconMap = {
-  users: Users,
-  division: Network,
-  "check-in": CheckCircle,
-  target: Target,
-  activity: Activity,
+const tones = {
+  emerald: "bg-pale-green text-primary-dark",
+  blue: "bg-blue-50 text-blue-700",
+  violet: "bg-violet-50 text-violet-700",
+  rose: "bg-rose-50 text-rose-700",
+  neutral: "bg-slate-100 text-slate-700",
+  amber: "bg-amber-50 text-amber-800",
 };
 
-export default function StatCard({ data }: { data: StatCardData }) {
-  const Icon = iconMap[data.icon];
-
-  const valueSize = typeof data.value === "number" ? "text-4xl" : "text-lg md:text-2xl";
-
-  if (data.highlight) {
-    return (
-      <div className="relative overflow-hidden h-full rounded-2xl bg-gradient-to-br from-[#064b35] via-[#087a50] to-[#16885e] p-5 text-white shadow-sm">
-        <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
-        <div className="absolute -bottom-12 -right-4 h-28 w-28 rounded-full bg-white/5" />
-        <div className="relative flex items-start justify-between">
-          <p className="text-sm font-medium text-white/80">{data.title}</p>
-        </div>
-        <p className={`relative mt-6 wrap-anywhere font-bold ${valueSize}`}>{data.value}</p>
-        <div className="relative mt-5 flex items-center gap-2 text-xs text-white/80">
-          <span className="flex min-h-5 wrap-anywhere items-center gap-1 rounded-full bg-white/15 px-2 font-medium">
-            {data.subtitle}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="h-full rounded-2xl border border-[#e8ece9] bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between">
-        <p className="text-sm font-medium text-[#66716b]">{data.title}</p>
-      </div>
-      <div className="mt-6 flex gap-2 items-end justify-between">
-        <p className={`wrap-anywhere font-bold text-[#151a17] ${valueSize}`}>{data.value}</p>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#dcefe6]">
-          <Icon className="h-5 w-5 text-[#087a50]" strokeWidth={2} />
-        </div>
-      </div>
-      <p className="mt-3 text-xs text-[#89938d]">{data.subtitle}</p>
-    </div>
-  );
+export default function StatCard({ title, value, hint, icon: Icon, tone, query, compact }: {
+  title: string; value?: number | string; hint?: string; icon: LucideIcon; tone: keyof typeof tones; query?: Source; compact?: boolean;
+}) {
+  const metric = <>
+    <p className="mb-1 text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-kpi">{value ?? "—"}</p>
+    {hint && <p className="text-xs leading-5 text-muted">{hint}</p>}
+  </>;
+  return <section className={compact ? "panel flex h-full items-center justify-between p-3 min-[480px]:block sm:p-4" : "panel h-full p-3 sm:px-panel sm:py-4"}>
+    <h2 className={"flex min-h-10 items-start justify-between gap-1 text-label font-medium leading-5 text-slate-600 sm:min-h-9 " +
+      (compact ? "max-[480px]:min-h-0 max-[480px]:flex-row-reverse max-[480px]:items-center max-[480px]:gap-2" : "")}>
+      {title}
+      <span className={"grid size-6 shrink-0 place-items-center rounded-control sm:size-9 " + tones[tone]}>
+        <Icon size={17} aria-hidden />
+      </span>
+    </h2>
+    {query ? <Result query={query} compact>{metric}</Result> : metric}
+  </section>;
 }

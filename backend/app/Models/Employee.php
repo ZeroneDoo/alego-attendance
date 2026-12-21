@@ -10,22 +10,29 @@ use Illuminate\Support\Facades\Storage;
 
 class Employee extends Model
 {
-    protected $guarded = ["id"];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {
         return [
-            'join_date' => 'date',
+            'join_date' => 'date:Y-m-d',
         ];
     }
 
     protected function avatarUrl(): Attribute
     {
         return Attribute::get(
-            fn() => $this->avatar
+            fn () => $this->avatar
                 ? Storage::disk('public')->url($this->avatar)
                 : null
         );
+    }
+
+    public function scopeComplete($query)
+    {
+        return $query->whereNull('archived_at')->whereNotNull('division_id')
+            ->whereNotNull('join_date')->whereRaw("TRIM(position) <> ''")
+            ->whereRaw("TRIM(employee_code) <> ''");
     }
 
     public function user(): BelongsTo

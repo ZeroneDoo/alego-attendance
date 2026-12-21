@@ -17,12 +17,10 @@ class DailyReportRepository implements DailyReportRepositoryInterface
         if ($owner !== null) {
             $q->where('employee_id', $owner);
         } else {
-            $q->whereHas('employee.user', function ($q) use ($filters) {
-                $q->where('role', 'employee');
-                if (($filters['account_status'] ?? 'active') === 'active') {
-                    $q->where('is_active', true);
-                }
-            })->with(['employee:id,user_id,employee_code,division_id', 'employee.user:id,name,is_active', 'employee.division:id,name']);
+            if (($filters['account_status'] ?? 'active') === 'active') {
+                $q->whereHas('employee', fn ($p) => $p->complete()->whereHas('user', fn ($u) => $u->where('role','employee')->where('is_active',true)));
+            }
+            $q->with(['employee:id,user_id,employee_code,division_id', 'employee.user:id,name,is_active', 'employee.division:id,name']);
             if (isset($filters['employee_id'])) {
                 $q->where('employee_id', $filters['employee_id']);
             }
@@ -48,14 +46,18 @@ class DailyReportRepository implements DailyReportRepositoryInterface
         return $report;
     }
 
-    public function population(array $filters, string $date, string $checkedStatus): \Illuminate\Database\Query\Builder
+    public function population(array $filters, string $date, string $checkedStatus, string $obligation): \Illuminate\Database\Query\Builder
     {
         $q = DB::table('employees as e')->join('users as u', 'u.id', '=', 'e.user_id')->leftJoin('divisions as d', 'd.id', '=', 'e.division_id')
             ->leftJoin('attendances as a', fn ($join) => $join->on('a.employee_id', '=', 'e.id')->where('a.attendance_date', $date))
+            ->leftJoin('employee_leave_days as ld', fn ($join) => $join->on('ld.employee_id','=','e.id')->where('ld.active_date',$date))
             ->leftJoin('daily_reports as r', fn ($join) => $join->on('r.employee_id', '=', 'e.id')->where('r.report_date', $date))
             ->where('u.role', 'employee')
-            ->select('e.id as employee_id', 'e.employee_code', 'u.name', 'u.is_active', 'e.division_id', 'd.name as division_name', 'a.check_in_at', 'a.check_out_at', 'r.id as report_id', 'r.title', 'r.submitted_at')
-            ->selectRaw("CASE WHEN r.id IS NOT NULL THEN 'submitted' WHEN a.check_in_at IS NULL THEN 'not_checked_in' ELSE ? END AS status", [$checkedStatus]);
+            ->whereIn('e.id', \App\Models\Employee::complete()->select('id'))
+            ->select('e.id as employee_id', 'e.employee_code', 'u.name', 'u.is_active', 'e.division_id', 'd.name as division_name', 'a.check_in_at', 'a.check_out_at', 'a.manual', 'a.corrected', 'r.id as report_id', 'r.title', 'r.submitted_at')
+            ->selectRaw("CASE WHEN ld.leave_id IS NOT NULL THEN 'exempt'
+                WHEN ? = 'required' AND a.check_in_at IS NULL THEN 'not_checked_in' ELSE ? END AS obligation", [$obligation, $obligation])
+            ->selectRaw("CASE WHEN r.id IS NOT NULL THEN 'submitted' WHEN ld.leave_id IS NOT NULL THEN 'exempt' WHEN a.check_in_at IS NULL THEN 'not_checked_in' ELSE ? END AS status", [$checkedStatus]);
         if (($filters['account_status'] ?? 'active') === 'active') {
             $q->where('u.is_active', true);
         }

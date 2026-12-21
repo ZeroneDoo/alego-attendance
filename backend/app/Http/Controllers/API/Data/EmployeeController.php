@@ -2,19 +2,18 @@
 
 namespace App\Http\Controllers\API\Data;
 
+use App\Classes\ApiResponseClass;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Employee\{
-    StoreEmployeeRequest,
-    UpdateEmployeeRequest
-};
-use App\UseCases\Employee\{
-    GetAllEmployeesUseCase,
-    StoreEmployeeUseCase,
-    GetEmployeeDetailUseCase,
-    UpdateEmployeeUseCase,
-    DeleteEmployeeUseCase
-};
+use App\Http\Requests\Employee\StoreEmployeeRequest;
+use App\Http\Requests\Employee\UpdateEmployeeRequest;
+use App\Services\ActivityLogService;
+use App\UseCases\Account\ManageAccounts;
+use App\UseCases\Employee\GetAllEmployeesUseCase;
+use App\UseCases\Employee\GetEmployeeDetailUseCase;
+use App\UseCases\Employee\StoreEmployeeUseCase;
+use App\UseCases\Employee\UpdateEmployeeUseCase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class EmployeeController extends Controller
 {
@@ -23,7 +22,6 @@ class EmployeeController extends Controller
         protected StoreEmployeeUseCase $storeEmployee,
         protected GetEmployeeDetailUseCase $getEmployeeDetail,
         protected UpdateEmployeeUseCase $updateEmployee,
-        protected DeleteEmployeeUseCase $deleteEmployee,
     ) {}
 
     /**
@@ -58,11 +56,19 @@ class EmployeeController extends Controller
         return $this->updateEmployee->execute($request, $id);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function lifecycle(Request $request, int $id, string $action, ActivityLogService $log, ManageAccounts $accounts)
     {
-        return $this->deleteEmployee->execute($id);
+        return DB::transaction(function () use ($request, $id, $action, $log, $accounts) {
+            $profile = $accounts->lockProfile($request->user(), (string) $id);
+            $archive = $action === 'archive';
+            if ((bool) $profile->archived_at !== $archive) {
+                $before = $profile->only(['archived_at', 'archived_by']);
+                $profile->update(['archived_at' => $archive ? now() : null, 'archived_by' => $archive ? $request->user()->id : null]);
+                $accounts->profileStatusChanged($profile->user);
+                $log->recordUpdated('employee.'.$action, $profile, $before, $profile->only(array_keys($before)));
+            }
+
+            return ApiResponseClass::sendResponse($profile->withoutRelations(), 'Status profil tersimpan.');
+        });
     }
 }

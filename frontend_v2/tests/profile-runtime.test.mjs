@@ -7,6 +7,10 @@ import next from "next";
 
 // Run after npm run build. Only the upstream is simulated, on a private test port.
 test("authenticated BFF routes preserve status, multipart data and private images", async (t) => {
+  process.env.AUTH_MODE="credentials";
+  process.env.AUTH_EXCHANGE_SECRET=randomUUID();
+  const sid=randomUUID();
+  const expires=Math.floor(Date.now()/1000)+86400;
   const token = randomUUID();
   let status = 200;
   const bytes = Buffer.from([255, 216, 255, 0, 6, 255, 217]);
@@ -16,7 +20,10 @@ test("authenticated BFF routes preserve status, multipart data and private image
     res.setHeader("Content-Type", "application/json");
     if (req.url === "/api/auth/login" && req.method === "POST") {
       const user = { id: 1, role: "employee", name: "Test", is_active: true };
-      return res.end(JSON.stringify({ success: true, data: { user, token } }));
+      return res.end(JSON.stringify({ success: true, data: { user, sid, expires } }));
+    }
+    if (req.url === "/api/internal/auth/session" && req.headers["x-alego-exchange"]===process.env.AUTH_EXCHANGE_SECRET){
+      return res.end(JSON.stringify({success:true,data:{token,expires}}));
     }
     if (req.headers.authorization !== "Bearer " + token) {
       return res.writeHead(403).end();
@@ -107,6 +114,18 @@ test("authenticated BFF routes preserve status, multipart data and private image
     csrfToken, email: "test@example.invalid", password: randomUUID(), json: "true",
   }));
   assert.equal((await profile()).status, 200);
+  const publicSession=await (await request("/api/auth/session")).json();
+  assert.equal(Date.parse(publicSession.expires),expires*1000);
+  for (const secret of [sid,token,process.env.AUTH_EXCHANGE_SECRET])assert.ok(!JSON.stringify(publicSession).includes(secret));
+  const clock = t.mock.method(Date, "now", () => (expires - 30) * 1000);
+  try {
+    const rotated = await (await request("/api/auth/session")).json();
+    assert.equal(Date.parse(rotated.expires), expires * 1000);
+    clock.mock.mockImplementation(() => expires * 1000);
+    assert.equal((await profile()).status, 401);
+  } finally {
+    clock.mock.restore();
+  }
   const mine = "/my/daily-reports";
   const staff = "/daily-reports";
   for (const path of [mine + "/today", mine + "?page=2&date=2031-01-09", mine + "/7", mine + "/7/notes?page=2",
@@ -137,6 +156,12 @@ test("authenticated BFF routes preserve status, multipart data and private image
   assert.equal(rejected.status, 422);
   assert.deepEqual(received, invalid);
   assert.deepEqual((await rejected.json()).errors.end_time, ["Invalid time"]);
+  assert.equal((await request("/api/bff/accounts/1",JSON.stringify({role:"admin"}),base,"PATCH")).status,404);
+  assert.equal((await request("/api/bff/employees",JSON.stringify({user_id:7}),base,"POST")).status,422);
+  assert.equal((await request("/api/bff/accounts/2/role",JSON.stringify({role:"admin"}),"https://other.invalid","POST")).status,404);
+  assert.equal((await request("/api/bff/accounts",JSON.stringify({role:"employee"}),base,"POST")).status,404);
+  assert.equal((await request("/api/bff/employees/eligible-accounts")).status,404);
+  assert.equal((await request("/api/bff/employees",JSON.stringify({password:"blocked"}),base,"POST")).status,422);
   for (const path of ["/employees", "/divisions"]) {
     assert.equal((await request("/api/bff" + path)).status, 200);
     assert.equal(received, "/api" + path);

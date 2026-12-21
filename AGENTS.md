@@ -38,11 +38,13 @@ Before implementing a feature, read the relevant documentation:
 
 For every task involving frontend development, read DESIGN_SYSTEM.md before planning or implementing UI changes.
 
-## Anti-Slop and Implementation Quality
+## Design Standards
 
-Use available Anti-Slop Skills when performing relevant design, implementation, and code review tasks.
+- Follow `docs/DESIGN_SYSTEM.md` and prioritize existing UI-R1 through UI-R4 references.
+- Reuse shared UI components and motion primitives. Preserve Alego branding and visual consistency.
+- Avoid unsolicited redesigns.
 
-Anti-Slop Skills complement the existing project architecture and design system. They must not override confirmed product requirements or introduce unauthorized architectural changes.
+## Implementation Quality
 
 ### General Principles
 
@@ -70,7 +72,7 @@ Before completing an implementation:
 6. Remove unnecessary code introduced by the current task.
 7. Verify that the implementation satisfies actual requirements.
 
-Do not perform unrelated cleanup or refactoring under the justification of Anti-Slop.
+Avoid unrelated cleanup or refactoring.
 
 ## Development Workflow
 
@@ -80,7 +82,13 @@ Do not perform unrelated cleanup or refactoring under the justification of Anti-
 4. Prepare an implementation plan.
 5. Implement changes using existing architectural conventions.
 6. Validate and test the implementation.
-7. Update affected documentation and development progress.
+7. Record concise checkpoints in `docs/PROGRESS.md`. Update API or database documentation only when the corresponding contract changes. Leave unchanged documentation alone.
+
+### Checkpoint Management
+
+- Save meaningful checkpoints in `docs/PROGRESS.md` with completed work, remaining tasks and blockers.
+- Before resuming interrupted work, compare the latest checkpoint with actual Git status, relevant diffs and untracked files. Preserve existing changes.
+- Resume at the first incomplete step. Record only new progress or corrections.
 
 ## General Rules
 
@@ -93,7 +101,7 @@ Do not perform unrelated cleanup or refactoring under the justification of Anti-
 - Never expose credentials, secrets, or authentication tokens.
 - Do not perform destructive database operations without approval.
 - Do not assume that a feature is complete based only on its file structure.
-- Do not silently resolve conflicts between
+- Surface unresolved conflicts between requirements, documentation and implementation.
 
 ## Development Tooling — RTK Token Optimization
 
@@ -154,4 +162,36 @@ At the end of each development phase:
 
 RTK is a development tool only. It must not become an application runtime dependency.
 
-RTK complements, but does not replace, project architecture rules, Anti-Slop skill instructions, testing requirements, or business requirements.
+Project architecture, testing and business requirements remain in force when using RTK.
+
+## Execution & Token Efficiency
+
+- Respond in Bahasa Indonesia.
+- Use English source code identifiers.
+- Keep application UI in Bahasa Indonesia.
+- Use RTK for supported commands.
+- Use Ponytail Full when available in Codex (`$ponytail:ponytail full`). Verify availability in the current session before claiming it is active.
+- Do not invoke Anti-Slop at any stage, including frontend planning and review. Retain the project's manual quality checks.
+- Read only relevant files and documentation sections. Avoid redundant audits and repeated inspections.
+- Prioritize implementation and correctness. Skip unrelated exploration, refactoring and completed work.
+- Filter terminal output to actionable diagnostics. Never print entire source files or large logs.
+- Keep progress updates concise. Limit final reports to 120 words unless explicitly instructed otherwise. Include a short manual testing checklist and identify untested behavior.
+
+### Default validation scope
+
+- Run only applicable TypeScript checks, ESLint on changed files, PHP syntax checks, targeted unit and integration tests, and `git diff --check`. Include authorization and data integrity tests whenever affected.
+- Unless explicitly requested, do not launch browsers or browser automation (including Playwright, Puppeteer and headless Chrome), capture or analyze screenshots, automate visual regression, test exhaustive viewport matrices, run full regression suites or production builds, or start unnecessary background services.
+- Preserve security and correctness. Report coverage gaps explicitly and never treat skipped checks as passing.
+
+## Implementation Constraints
+
+- Reuse existing code and shared components.
+- Prefer the smallest maintainable implementation.
+- Avoid unnecessary abstractions and dependencies.
+- Preserve existing Laravel and Next.js architecture.
+- Preserve Repository, Service, Use Case, BFF
+  and TanStack Query conventions.
+- Do not remove architectural layers solely to reduce code.
+- Preserve security, validation, authorization, transactions, concurrency protection and data integrity.
+- Prefer targeted tests for affected modules. Never reduce required coverage to save tokens.
+- No automatic commits.

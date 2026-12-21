@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera } from "lucide-react";
+import { Camera, MapPin } from "lucide-react";
 import { ApiError } from "@/lib/types/api-error";
 import { useCheckIn, useCheckOut, useTodayAttendance } from "../hooks/useAttendances";
 import { actionFor, cameraError, locationData, locationError, stopCamera } from "../attendance";
@@ -131,12 +131,14 @@ export default function AttendanceCapture({ action, date, close, done }: {
     }
   }
 
-  return <AttendanceDialog title={label} close={close} busy={busy}>
+  return <AttendanceDialog title={label} description="Periksa foto dan lokasi sebelum konfirmasi." close={close} busy={busy}>
     {!secure ? <p role="alert">Gunakan HTTPS atau localhost untuk mengakses kamera dan lokasi.</p> :
       <div className="space-y-3 text-sm">
+        <h3 className="flex items-center gap-2 font-semibold text-primary-dark"><Camera size={17} />Foto absensi</h3>
         {file ? <><Preview file={file}/><button className={secondary} disabled={busy}
           onClick={() => setFile(undefined)}>Ambil ulang</button></> : <LiveCamera capture={setFile}/>}
-        <div role="status" className="rounded-xl bg-slate-50 p-3 text-slate-700">
+        <div role="status" className="rounded-control border border-border bg-background p-3 text-slate-700">
+          <h3 className="mb-1 flex items-center gap-2 font-semibold text-primary-dark"><MapPin size={16} />Lokasi</h3>
           {!navigator.geolocation ? "Browser ini tidak mendukung lokasi." : position ?
             <>Lokasi: {position.latitude.toFixed(6)}, {position.longitude.toFixed(6)}
               {position.accuracy !== undefined && <div>Akurasi ±{Math.round(position.accuracy)} m</div>}</> :
@@ -147,7 +149,7 @@ export default function AttendanceCapture({ action, date, close, done }: {
         {mutation.error && <Failure error={mutation.error}/>}
         {today.isError ? <Failure error={today.error} retry={() => void today.refetch()}/> :
           !valid && !busy && <p role="alert">Data absensi berubah. Tutup dan periksa absensi hari ini.</p>}
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
           <button className={secondary} disabled={busy} onClick={close}>Batal</button>
           <button className={primary} onClick={submit} disabled={busy || blocked || !file || !position || !valid}>
             <span role="status">{busy ? "Memproses absensi…" : "Konfirmasi " + label}</span></button>

@@ -15,7 +15,7 @@ class AttendanceRepository implements AttendanceRepositoryInterface
 
     private function population(array $filters): Builder
     {
-        return Employee::query()
+        return Employee::query()->complete()
             ->whereHas('user', function (Builder $users) use ($filters) {
                 $users->where('role', 'employee');
                 if (($filters['account_status'] ?? 'active') === 'active') {
@@ -32,7 +32,13 @@ class AttendanceRepository implements AttendanceRepositoryInterface
         if ($employeeId !== null) {
             $records->where('employee_id', $employeeId);
         } else {
-            $records->whereIn('employee_id', $this->population($filters)->select('id'));
+            if (($filters['account_status'] ?? 'active') === 'all' && empty($filters['monitoring'])) {
+                $records->whereHas('employee', fn ($q) => $q
+                    ->when($filters['employee_id'] ?? null, fn ($q, $id) => $q->whereKey($id))
+                    ->when($filters['division_id'] ?? null, fn ($q, $id) => $q->where('division_id', $id)));
+            } else {
+                $records->whereIn('employee_id', $this->population($filters)->select('id'));
+            }
         }
         if (isset($filters['start_date'])) {
             $records->whereBetween('attendance_date', [$filters['start_date'], $filters['end_date']]);
@@ -60,17 +66,28 @@ class AttendanceRepository implements AttendanceRepositoryInterface
             ->select('id', 'user_id', 'division_id', 'employee_code')
             ->with(self::PROFILE)
             ->with(['attendances' => fn ($q) => $q
-                ->select('id', 'employee_id', 'attendance_date', 'check_in_at', 'check_out_at', 'status', 'check_in_photo', 'check_out_photo')
+                ->select('id', 'employee_id', 'attendance_date', 'check_in_at', 'check_out_at', 'status', 'manual', 'corrected', 'check_in_photo', 'check_out_photo')
                 ->whereBetween('attendance_date', $range)->orderBy('attendance_date')])
             ->orderBy('id')->paginate($filters['per_page']);
 
-        $counts = $this->records($filters)
+        $counts = $this->records(['monitoring' => true] + $filters)
             ->whereNotNull('check_in_at')
             ->selectRaw('attendance_date, COUNT(*) as checked_in, COUNT(check_out_at) as checked_out')
             ->groupBy('attendance_date')->get()
             ->keyBy(fn ($row) => $row->attendance_date->toDateString());
 
-        return [$employees, $counts];
+        $days = \Illuminate\Support\Facades\DB::table('employee_leave_days as d')
+            ->join('employee_leaves as l','l.id','=','d.leave_id')->whereBetween('d.active_date',$range);
+        $leaveCounts = (clone $days)->whereIn('d.employee_id',$this->population($filters)->select('id'))
+            ->groupBy('d.active_date','l.category')->selectRaw('d.active_date, l.category, count(*) as total')
+            ->get()->groupBy('active_date');
+        $leaves = $days->whereIn('d.employee_id',$employees->getCollection()->pluck('id'))
+            ->get(['d.employee_id','d.active_date','l.category'])->groupBy('employee_id');
+        foreach ($employees as $employee) {
+            $employee->setAttribute('leaves',(object) $leaves->get($employee->id,collect())->pluck('category','active_date')->all());
+        }
+
+        return [$employees, $counts, $leaveCounts];
     }
 
     public function getById(string $id)
@@ -106,6 +123,7 @@ class AttendanceRepository implements AttendanceRepositoryInterface
                 'employee_id' => $employeeId,
                 'attendance_date' => $data['attendance_date'],
                 'check_in_at' => $data['check_in_at'],
+                'captured_in_at' => $data['check_in_at'],
                 'check_in_photo' => $data['check_in_photo'],
                 'check_in_address' => $data['check_in_address'],
                 'check_in_latitude' => $data['check_in_latitude'],
@@ -133,12 +151,15 @@ class AttendanceRepository implements AttendanceRepositoryInterface
         if ($attendance->check_out_at) {
             throw ValidationException::withMessages(['attendance' => 'Kamu sudah melakukan check-out hari ini.']);
         }
-        if ($attendance->check_in_at->gt($data['check_out_at'])) {
-            throw ValidationException::withMessages(['attendance' => 'Waktu check-out mendahului check-in.']);
+        if ($attendance->check_in_at->gt($data['check_out_at']) || (($attendance->manual || $attendance->corrected) && $attendance->check_in_at->eq($data['check_out_at']))) {
+            throw ValidationException::withMessages(['attendance' => 'Waktu check-out harus setelah check-in.']);
         }
 
         $attendance->fill([
             'check_out_at' => $data['check_out_at'],
+            'captured_out_at' => $data['check_out_at'],
+            'manual_checkout' => false,
+            'version' => $attendance->version + 1,
             'check_out_photo' => $data['check_out_photo'],
             'check_out_address' => $data['check_out_address'],
             'check_out_latitude' => $data['check_out_latitude'],

@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from "lucide-react";
 import { useContext, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -54,24 +55,24 @@ export default function Notes({ id, staff }: { id: number; staff: boolean }) {
   }
 
   return <section className="space-y-3 border-t border-border pt-4 text-sm">
-    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600">Catatan admin</h3>
+    <h3 className="text-xs font-semibold uppercase tracking-wide text-primary-dark">Catatan admin</h3>
     {query.isError && <Failure error={query.error} retry={() => void query.refetch()} />}
     {notes ? <>
       {!notes.total && <p className="text-slate-600">Belum ada catatan.</p>}
-      {notes.data.map(item => <article key={item.id} className="space-y-1 wrap-anywhere rounded-xl border border-slate-100 bg-slate-50 p-3">
-        <h4 className="font-medium">{item.author?.name || "Penulis tidak tersedia"}
+      {notes.data.map(item => <article key={item.id} className="group relative space-y-1 wrap-anywhere rounded-control border border-border bg-background p-3">
+        <h4 className="font-semibold group-has-[button]:pr-20">{item.author?.name || "Penulis tidak tersedia"}
           {item.author && " · " + (item.author.role === "super_admin" ? "Super Admin" :
             item.author.role === "admin" ? "Admin" : item.author.role)}</h4>
-        <p className="text-xs text-slate-600">{timestamp(item.created_at)}
-          {item.updated_at && item.updated_at !== item.created_at && " · Diedit"}</p>
+        <p className="text-xs text-muted group-has-[button]:pr-20">{timestamp(item.created_at)}
+          {item.updated_at && item.updated_at !== item.created_at && " · Diedit " + timestamp(item.updated_at)}</p>
         <p className="whitespace-pre-wrap leading-6">{item.note}</p>
-        {allowed && ownsNote(user, item) && <div className="flex gap-4">
-          <button className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-primary disabled:opacity-50"
+        {allowed && ownsNote(user, item) && <div className="absolute top-2 right-2 flex gap-1">
+          <button aria-label="Edit catatan" className="icon-control size-8 text-primary-dark disabled:opacity-50"
             disabled={blocked || !!editing || !!draft} onClick={() => {
               change.reset(); setEditing(item.id); setDraft(item.note); input.current?.focus();
-            }}>Edit catatan</button>
-          <button className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-rose-700 disabled:opacity-50"
-            disabled={blocked || !!editing} onClick={() => setDeleting(item.id)}>Hapus catatan</button>
+            }}><Pencil size={15} /></button>
+          <button aria-label="Hapus catatan" className="icon-control size-8 text-rose-700 disabled:opacity-50"
+            disabled={blocked || !!editing} onClick={() => setDeleting(item.id)}><Trash2 size={15} /></button>
         </div>}
       </article>)}
       {!editing && !change.isPending && <Pagination page={notes.current_page} last={notes.last_page} setPage={setPage} />}
@@ -86,7 +87,7 @@ export default function Notes({ id, staff }: { id: number; staff: boolean }) {
       <label htmlFor="feedback" className="font-medium">{editing ? "Ubah catatan" : "Catatan baru"}</label>
       <textarea ref={input} id="feedback" required maxLength={5000} rows={3} value={draft}
         disabled={change.isPending} onChange={e => setDraft(e.target.value)}
-        className="block w-full rounded-xl border border-slate-200 bg-slate-50 p-3 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20" />
+        className="field block w-full p-3" />
       {uncertain ? <div role="alert" className="text-amber-800">
         Hasil permintaan belum pasti. Periksa catatan tersimpan sebelum mengirim ulang.
         <button type="button" className="ml-2 cursor-pointer underline" disabled={!notes || query.isError || query.isFetching || query.isPaused}

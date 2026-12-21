@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Failure } from "@/components/ui/Failure";
 import { TableSkeleton } from "@/components/ui/Skeleton";
@@ -22,12 +22,12 @@ export default function ReportHistory({ open }: { open: (id: number) => void }) 
   const [date, setDate] = useState("");
   const query = useHistory({ page, per_page: 10, date: date || undefined });
   const history = query.data;
-  return <section className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6">
+  return <section className="panel min-w-0 p-4 sm:p-panel">
     <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h2 className="font-semibold">Riwayat laporan</h2>
+      <h2 className="text-section font-semibold">Riwayat laporan</h2>
       <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
         Tanggal
-        <input type="date" className="min-w-0 max-w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 shadow-xs focus:ring-2 focus:ring-emerald-500/20"
+        <input type="date" className="field min-w-0 max-w-full px-3 py-2"
           value={date} onChange={event => { setDate(event.target.value); setPage(1); }} />
       </label>
     </header>
@@ -38,11 +38,11 @@ export default function ReportHistory({ open }: { open: (id: number) => void }) 
       </p>}
       <ul className="divide-y divide-slate-100 border-t border-slate-100">
         {history.data.map(report => <li key={report.id}>
-          <button className="flex w-full cursor-pointer flex-col gap-1 rounded-lg px-2 py-3 text-left text-sm hover:bg-slate-50 sm:flex-row sm:items-center sm:gap-4"
+          <button className="relative flex w-full cursor-pointer flex-col gap-1 rounded-control py-3 pr-10 pl-2 text-left text-sm hover:bg-background"
             onClick={() => open(report.id)}>
-            <span className="shrink-0 text-slate-600">{dateLabel(report.report_date)} · {clock(report.submitted_at)} WIB</span>
+            <span className="text-xs text-muted">{dateLabel(report.report_date)} · {clock(report.submitted_at)} WIB</span>
             <span className="min-w-0 flex-1 font-medium wrap-anywhere">{report.title}</span>
-            <span className="shrink-0 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Lihat detail</span>
+            <span className="absolute top-1/2 right-2 -translate-y-1/2 text-primary-dark"><Eye size={17} /><span className="sr-only">Lihat detail</span></span>
           </button>
         </li>)}
       </ul>

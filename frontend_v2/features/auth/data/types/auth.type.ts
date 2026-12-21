@@ -28,6 +28,9 @@ export interface AuthResponse<T> {
 export type LoginApiResponse = AuthResponse<LoginResponse>;
 
 export type MeApiResponse = AuthResponse<AuthUser & {
+    profile_ready: boolean;
+    must_change_password?: boolean;
+    can_change_password?: boolean;
     employee?: {
         employee_code: string | null;
         position: string | null;

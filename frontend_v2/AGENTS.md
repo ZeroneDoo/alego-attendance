@@ -32,6 +32,8 @@ Report any proposed changes that may affect the global design system before impl
 
 ## Frontend Design System Audit
 
+This section applies only to explicitly requested design audits. Follow the root validation scope for browser and screenshot work.
+
 Read docs/DESIGN_SYSTEM.md.
 
 Perform a read-only audit of the existing frontend visual design.
@@ -77,9 +79,9 @@ Do not introduce a new visual design.
 
 Wait for developer approval before applying any changes.
 
-## Frontend Anti-Slop Guidelines
+## Frontend Design Guidelines
 
-Use available Anti-Slop and frontend design skills for UI planning, implementation, and visual review.
+Do not invoke Anti-Slop at any stage. Follow the root AGENTS.md design standards for UI planning, implementation, and visual review.
 
 The existing Alego frontend and docs/DESIGN_SYSTEM.md remain the primary visual references.
 
@@ -130,7 +132,7 @@ Do not fabricate data to make an interface appear complete.
 
 ### Frontend Quality Gate
 
-Before completing any frontend task, review the implementation using available Anti-Slop Skills.
+Before completing a frontend task, review the affected source against the following criteria. Identify any behavior that still requires manual verification.
 
 Verify that:
 
@@ -141,7 +143,7 @@ Verify that:
 - All displayed information serves an actual user requirement.
 - No unrelated visual changes have been introduced.
 
-If an Anti-Slop Skill recommends a design that conflicts with the existing Alego design system, preserve the existing design and report the conflict.
+If a design recommendation conflicts with the existing Alego design system, preserve the existing design and report the conflict.
 
 # Alego Frontend Development Instructions
 
@@ -300,13 +302,6 @@ Frontend role checks improve user experience but do not replace backend authoriz
 
 Inspect `package.json` before running project commands.
 
-Run relevant available checks:
-
-- TypeScript type checking.
-- Linting.
-- Production build.
-- Existing automated tests.
-
-Verify loading states, error states, API integration, and role-specific behavior.
+Follow the root validation scope. Run applicable TypeScript checks, ESLint on changed files and targeted tests for affected loading states, error handling, API integration and role-specific behavior. Reserve browser work, screenshots, full suites and production builds for explicit requests.
 
 Report any checks that cannot be executed and their reasons.

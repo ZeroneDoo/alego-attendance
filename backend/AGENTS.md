@@ -121,12 +121,6 @@ Do not refactor an entire module merely because its current structure differs fr
 
 ## Validation
 
-Use relevant existing tests and inspect available project scripts.
-
-Run applicable checks, including:
-
-- `php artisan test`
-- `php artisan route:list`
-- Existing PHP formatting or static analysis tools.
+Follow the root validation scope. Check changed PHP files with `php -l` and select affected unit and integration tests by file or filter. Include authorization and data integrity cases when affected. Reserve the full suite for explicit requests.
 
 Report any checks that cannot be executed and their reasons.

@@ -1,5 +1,72 @@
 # Alego — DATABASE
 
+## 4.7C.1 · Agregat teknis
+
+Migrasi 2026_12_21_000001_create_monitoring_tables.php belum dijalankan pada development. Tidak ada perubahan tabel bisnis.
+
+- monitor_requests memakai kunci primer menit Unix, pola route dan metode. Satu upsert menambah penghitung status, jumlah milidetik dan satu bucket histogram.
+- monitor_visits memakai kunci jam Unix, HMAC pengguna dan peran. Indeks last_seen mendukung periode aktif lima menit.
+- monitor_failures memakai kunci menit Unix dan HMAC sumber. Domain HMAC berbeda untuk pengunjung dan sumber, memakai APP_KEY. Rotasi kunci memutus kesinambungan hitungan unik.
+- monitor_state menyimpan satu baris waktu inisialisasi dan heartbeat terakhir. Lock transaksi menyerialkan evaluasi insiden antarproses.
+- monitor_alerts menyimpan kategori, tingkat, ringkasan tetap, waktu buka, terakhir terdeteksi, waktu pulih dan jumlah pengamatan. Indeks kategori dan last_seen mendukung deduplikasi.
+
+Pembersihan setiap lima menit pada tabel agregat dan insiden saja, maksimal 10 batch × 500 baris per tabel per eksekusi. Batas 30 hari dari awal bucket atau last_seen insiden. Bucket parsial paling tua bisa hilang hingga satu jam lebih awal. Keterlambatan scheduler atau antrean pembersihan dapat menunda penghapusan. Tidak menyentuh activity_logs, bukti, token atau riwayat bisnis.
+
+## 4.7B.2.3 · Pengelolaan karyawan terpadu
+
+Tidak ada migrasi baru. User dan Employee dibuat dalam satu transaksi dengan kunci account_locks, sandi NULL, email unik setelah normalisasi dan kode otomatis. Konflik dengan akun tanpa profil memerlukan pemeriksaan manual, tanpa penggabungan otomatis. Arsip dan deaktivasi tetap terpisah. Profil historis dan relasinya dipertahankan.
+
+Pada instalasi kosong setelah migrasi, berikan ALEGO_BOOTSTRAP_EMAIL, ALEGO_BOOTSTRAP_PASSWORD dan ALEGO_BOOTSTRAP_OPERATOR_EMAIL lewat lingkungan proses server privat saat menjalankan php artisan db:seed. Gunakan email berbeda dan sandi permanen unik minimal 8 karakter, maksimal 72 byte. Jangan simpan di cache konfigurasi atau log. Lepaskan variabel setelah bootstrap. Hanya dua akun dibuat dalam transaksi dengan kunci dan audit. Demo memerlukan ALEGO_BOOTSTRAP_DEMO=true di local/testing. Jika pengguna sudah ada, seeder tidak mengubah atau menambah akun. Tanpa email bootstrap seeder berhenti, konfigurasi yang bertentangan ditolak. Jangan gunakan seeder untuk pemulihan.
+
+> Catatan versi terdahulu yang bertentangan dengan kebijakan di atas sudah tidak berlaku.
+
+## Hybrid 4722
+
+Migrasi maju 2026_12_20_000001_hybrid_credentials.php setelah 4.7B menambah users.must_change_password dan hybrid_managed (boolean default false), password_expires_at dan password_changed_at (timestamp nullable). Tidak ada backfill atau modifikasi hash, ID, profil, status, relasi, atau tautan lama. Belum diterapkan di development maupun produksi. Sanctum menggunakan name untuk hybrid:credentials atau hybrid:google, session_hash dan expires_at lama tetap digunakan. account_locks baris 1 mengurutkan perubahan otoritas, recovery, penggantian kata sandi dan persiapan transisi.
+
+DatabaseSeeder lama memakai create tanpa audit dan memuat kata sandi literal. Pengulangan dapat gagal karena keunikan atau menyisakan pembuatan sebagian, tanpa jalur update otomatis. Kini seeder bertransaksi, terkunci dan berhenti bila sudah ada pengguna atau divisi. Hanya pada instalasi kosong, sediakan ALEGO_BOOTSTRAP_EMAIL dan ALEGO_BOOTSTRAP_PASSWORD secara privat di proses server, lalu lepaskan. Tanpa fallback. ALEGO_BOOTSTRAP_DEMO default false, hanya lokal/test dapat memilih contoh divisi, profil dan akun non-Super Admin tanpa password. Factory menghasilkan hash acak. Jangan gunakan seeding untuk pemulihan. Lihat [cutover](ARCHITECTURE.md#hybrid-4722).
+
+## Phase 4.7B · Implementasi sebelum cutover
+
+Setelah migrasi 4.7A, migrasi maju **2026_12_19_000001_google_authentication.php** memeriksa benturan LOWER(TRIM(email)) sebelum DDL. Jika ditemukan, hentikan proses dan tinjau kepemilikan manual. Tidak ada penautan, perubahan email atau pengisian data historis otomatis.
+
+| Objek | Perubahan |
+|---|---|
+| users | password menjadi nullable dengan hash lama tetap ada. google_subject unik nullable, ASCII dengan collation ascii_bin pada MySQL. google_linked_at dan last_login_at nullable. email_verified_at dipakai ulang. |
+| personal_access_tokens | session_hash unik nullable untuk pencarian referensi acak dan encrypted_token nullable untuk salinan bearer terenkripsi dengan APP_KEY. Token hash Sanctum dan expires_at tetap digunakan. Pencabutan menghapus baris serta material sesi. |
+| account_locks | revision bertambah pada mutasi akun yang mengubah keadaan. |
+| google_login_attempts | nonce_hash PK, revision, issued_at, consumed_at. Valid 10 menit dan sekali pakai. Bersihkan percobaan lebih dari satu hari serta token kedaluwarsa lewat scheduler per jam. |
+
+Sebelum migrasi yang disetujui, cadangkan data beserta akses pemulihan APP_KEY, uji restore terisolasi, tinjau DDL nullable, dukungan collation, benturan email dan ruang kunci tabel. Bandingkan jumlah akun, role, profil, relasi, jumlah hash non-null dan keunikan sub sesudah migrasi tanpa mencetak rahasia. Jangan menganggap DDL MySQL atomik jika terputus. Jangan melakukan down yang membuang identitas. Rollback aplikasi mempertahankan skema dan mengikuti [gerbang fase B](EXTENSION_PLAN.md). Belum ada migrasi di database pengembangan atau produksi.
+
+Bagian ini menggantikan uraian autentikasi lama yang bertentangan.
+
+---
+
+## Phase 4.7A · Implementasi akun dan profil
+
+Migrasi aditif **2026_12_18_000001_account_lifecycle.php** menambah employees.archived_at nullable berindeks dan archived_by nullable FK users dengan restrictOnDelete. account_locks berisi satu baris id=1 untuk serialisasi mutasi termasuk pemulihan. Role sudah string. Employee tetap memiliki user_id unik, FK dan kode lama. Tidak ada perubahan password wajib, pengisian data lama atau perubahan cascade lama. Jangan hapus user secara fisik. Penghapusan divisi yang mengosongkan FK dapat membuat profil belum siap.
+
+### Penerapan dan pemulihan
+
+1. Setelah persetujuan target, inventaris migrasi tertunda, constraint, email duplikat, Super Admin aktif dan profil lintas peran. Cadangkan dan uji restore. Hitung profil kurang lengkap secara baca-saja sebelum menambah kolom arsip.
+
+~~~sql
+SELECT u.role, COUNT(*) AS jumlah
+FROM users u LEFT JOIN employees e ON e.user_id = u.id
+WHERE u.role = 'employee' AND (e.id IS NULL OR e.division_id IS NULL
+ OR e.join_date IS NULL OR COALESCE(TRIM(e.position),'') = ''
+ OR COALESCE(TRIM(e.employee_code),'') = '')
+GROUP BY u.role;
+~~~
+
+2. Hentikan sementara penulisan terkait, tinjau SQL migrasi dan jalankan migrasi Laravel terarah hanya pada target yang disetujui. Verifikasi baris kunci, kolom dan jumlah ID/relasi sebelum merilis backend dan frontend_v2 bersama. Periksa akun lama tanpa kode secara manual. Jangan mengarang kode pengganti atau menautkan ulang profil.
+3. Jika gagal, batasi penulisan dan gunakan rilis kompatibel yang mempertahankan RBAC, audit dan arsip. Migrasi maju saja, tanpa down destruktif. Hindari rollback ke API lama yang dapat menghapus user. Perbaiki maju atau lakukan pemulihan cadangan yang sudah disetujui setelah rekonsiliasi transaksi baru. Skema 4.7B dan seterusnya masih rencana.
+
+Bagian ini menggantikan keterangan sebelumnya yang bertentangan. Lihat [rencana ekstensi](EXTENSION_PLAN.md) untuk fase lanjutan.
+
+---
+
 Version 1.0.0 | 14 Desember 2026 | Draft for Review
 
 ## Baseline dan keputusan
@@ -245,3 +312,16 @@ Back up and inspect schema, data and FKs before approval. Use the Phase 4.3 pref
 
 [PRD](PRD.md) · [API](API.md)
 
+## 4.7D.1 — Versi kalender
+
+Migrasi 2026_12_22_000001_create_work_calendar.php menambah working_week_versions (effective_from DATE sebagai kunci, days JSON) dan company_holidays (id, date unik, name, description nullable). Versi pertama Senin–Jumat mulai tanggal migrasi Asia/Jakarta. Riwayat ditentukan dari versi terakhir hingga tanggal yang ditanya dan libur tanggal tersebut. Versi hari ini dapat diperbarui dengan audit, versi lampau dan hari libur lampau terkunci. daily_schedule_snapshots tetap khusus jam. Tanpa versi, resolver mengembalikan null untuk klasifikasi mingguan dan efektif. Tidak ada backfill. Terapkan migrasi sebelum menjalankan pembaca laporan baru setelah persetujuan lingkungan terkait.
+
+## 4.7D.2 — Reservasi dan riwayat izin
+
+Jalankan 2026_12_22_000001_create_work_calendar.php sebelum 2026_12_23_000001_create_employee_leaves.php hanya setelah persetujuan lingkungan. Tidak ada backfill. employee_leaves menyimpan pembuat asli, periode, kategori, durasi, versi, alasan, jalur privat dan pembatalan. employee_leave_days merekam semua tanggal per versi dan identitas karyawan dengan FK gabungan. Pasangan employee_id dan active_date unik. Tanggal pengecualian, revisi lama dan pembatalan tidak memegang reservasi. Tanggal efektif, nama hari libur dan snapshot lama tetap ada. employee_leave_history memuat aktor, waktu UTC, alasan perubahan dan snapshot internal, termasuk referensi lampiran lama. Akses database serta backup harus dibatasi.
+
+Transaksi mutasi izin, kalender dan check-in mengambil lock jadwal global sebelum pemeriksaan konflik. Pergantian versi melepaskan reservasi lama dan menyimpan versi baru secara atomik. Check-in memeriksa ulang setelah lock. Audit bisnis menyimpan event, subjek dan nomor versi tanpa alasan, kategori medis atau berkas. Lampiran disimpan pada disk local privat dengan nama acak. Berkas baru dibersihkan saat transaksi gagal. Verifikasi PDF memeriksa struktur dasar dan offset referensi. Gambar didekode dengan batas pengaman 25 megapiksel. Tidak ada pemindai malware.
+
+## 4.7E · Riwayat koreksi
+
+2026_12_24_000001_create_attendance_corrections menambah version, manual, manual_checkout, corrected serta captured_in_at dan captured_out_at pada attendances. attendance_corrections menyimpan identitas saat transaksi, jam sebelum/sesudah, alasan opsional, waktu WIB dan referensi bukti privat. Pasangan attendance_id/version unik. Trigger menolak UPDATE dan DELETE sehingga akun migrasi MySQL perlu hak TRIGGER. Pertahankan berkas lama saat check-out baru dibuat.

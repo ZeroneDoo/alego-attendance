@@ -1,5 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
+import { usePatterns } from "@/components/ui/motion";
+import { primary } from "@/components/ui/Button";
+
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import {
     useState,
@@ -30,6 +34,7 @@ import DivisionDeleteModal from "./components/DivisionDeleteModal";
 import { toast } from "sonner";
 
 export default function DivisionPage() {
+    const { fadeUp, press, collapse } = usePatterns();
     // ==========================================
     // UI STATE
     // ==========================================
@@ -246,11 +251,11 @@ export default function DivisionPage() {
     // ==========================================
 
     return (
-        <div className="min-h-screen bg-slate-50/50 p-2 md:p-6">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="min-w-0">
+            <div className="panel overflow-hidden flex flex-col">
 
                 {/* HEADER */}
-                <div className="p-3 md:p-6 border-b border-slate-200 bg-white">
+                <motion.div {...fadeUp} className="p-3 md:p-panel border-b border-border bg-card">
 
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3 md:mb-6">
 
@@ -264,35 +269,35 @@ export default function DivisionPage() {
                             </nav>
 
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 md:p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-                                    <Network className="w-5 h-5 md:w-6 md:h-6" />
+                                <div className="p-2 bg-pale-green text-primary-dark rounded-control">
+                                    <Network className="size-5" />
                                 </div>
 
                                 <div>
-                                    <h1 className="text-lg md:text-2xl font-bold text-slate-900 tracking-tight">
+                                    <h1 className="page-title">
                                         Divisions
                                     </h1>
 
-                                    <p className="text-[11px] md:text-sm text-slate-500 mt-0.5">
+                                    <p className="text-xs md:text-sm text-muted mt-0.5">
                                         Manage your company divisions and their structure.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <button
+                        <motion.button {...press}
                             onClick={handleOpenCreate}
-                            className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-colors shadow-sm self-start md:self-auto cursor-pointer w-full md:w-auto"
+                            className={primary + " w-full md:w-auto"}
                         >
                             <Plus className="w-4 h-4" />
                             <span>Tambah Divisi</span>
-                        </button>
+                        </motion.button>
 
                     </div>
 
                     {/* SEARCH & FILTER */}
                     <div className="sticky top-0 z-20 bg-white pt-1 pb-1">
-                        <div className="flex flex-col gap-2.5 bg-slate-50/95 p-2.5 md:p-3.5 rounded-xl border border-slate-200/80 backdrop-blur-xs">
+                        <div className="flex flex-col gap-2.5 bg-background p-3 rounded-card border border-border">
 
                             <DivisionSearch
                                 searchQuery={searchQuery}
@@ -304,12 +309,14 @@ export default function DivisionPage() {
                             />
 
                             {isFilterOpen && (
-                                <DivisionFilter
-                                    statusFilter={statusFilter}
-                                    onStatusChange={setStatusFilter}
-                                    filteredCount={data ? items.length : undefined}
-                                    totalCount={data ? totalCount : undefined}
-                                />
+                                <motion.div {...collapse} className="overflow-hidden">
+                                    <DivisionFilter
+                                        statusFilter={statusFilter}
+                                        onStatusChange={setStatusFilter}
+                                        filteredCount={data ? items.length : undefined}
+                                        totalCount={data ? totalCount : undefined}
+                                    />
+                                </motion.div>
                             )}
 
                             {!isFilterOpen && isLoading && <Skeleton className="h-4 w-36" />}
@@ -331,7 +338,7 @@ export default function DivisionPage() {
 
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* ERROR QUERY */}
                 {isError && (
@@ -356,7 +363,7 @@ export default function DivisionPage() {
 
                         {/* EMPTY STATE */}
                         {items.length === 0 && (
-                            <div className="py-12 text-center text-sm text-slate-400">
+                            <div className="py-12 text-center text-sm text-muted">
                                 Tidak ada data divisi yang ditemukan.
                             </div>
                         )}
@@ -367,7 +374,7 @@ export default function DivisionPage() {
                 {!isPending && !isError && (
                     <div
                         ref={setLastElement}
-                        className="py-5 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 border-t border-slate-100 bg-white"
+                        className="py-5 flex flex-col items-center justify-center text-muted text-xs gap-2 border-t border-border bg-white"
                     >
                         {isFetchingNextPage && (
                             <div className="flex items-center gap-2 text-emerald-600 font-medium">

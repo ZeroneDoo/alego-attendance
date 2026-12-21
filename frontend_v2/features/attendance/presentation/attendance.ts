@@ -26,7 +26,7 @@ export function watchDayChange(date: string, refresh: () => void) {
 }
 
 export function actionFor(today?: TodayAttendance) {
-  if (!today?.date) return null;
+  if (!today?.date || today.leave) return null;
   const record = today.attendance;
   if (record === null) return "check-in";
   if (record?.status === "checked_in" && record.check_in_at && !record.check_out_at &&

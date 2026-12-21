@@ -10,7 +10,7 @@ export const authService = {
          const result = await signIn("credentials", {
             email: data.email,
             password: data.password,
-            redirect: true,
+            redirect: false,
             callbackUrl: "/dashboard"
         });
 
@@ -28,6 +28,7 @@ export const authService = {
             throw new Error("Login gagal. Silakan coba kembali.");
         }
 
+        window.location.replace("/dashboard");
         return result;
     },
 

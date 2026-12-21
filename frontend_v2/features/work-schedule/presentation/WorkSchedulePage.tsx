@@ -1,5 +1,11 @@
 "use client";
 
+import { WeekPanel, HolidayPanel } from "./CalendarPanels";
+import { Clock, Save } from "lucide-react";
+import { motion } from "motion/react";
+import { usePatterns } from "@/components/ui/motion";
+import { primary, secondary } from "@/components/ui/Button";
+import { Heading } from "@/features/dashboard/presentation/components/Dashboard";
 import { useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -12,17 +18,20 @@ const fields = [["start_time", "Jam mulai"], ["end_time", "Jam selesai"]] as con
 const grid = "grid gap-4 sm:grid-cols-2";
 
 export default function WorkSchedulePage() {
+  const { press } = usePatterns();
   const user = useContext(CurrentUser);
   const allowed = user?.is_active && user.role === "super_admin";
+  const [tab, setTab] = useState("Jam Kerja");
   const queryKey = ["work-schedule", user?.id];
   const cache = useQueryClient();
-  const query = useQuery({ queryKey, queryFn: scheduleRepository.get, enabled: allowed, retry: false });
+  const query = useQuery({ queryKey, queryFn: scheduleRepository.get, enabled: allowed && tab === 'Jam Kerja', retry: false });
   const [draft, setDraft] = useState<Hours>();
   const save = useMutation({
     mutationFn: scheduleRepository.update, retry: false,
     onSuccess: async schedule => {
       await cache.cancelQueries({ queryKey });
       cache.setQueryData(queryKey, schedule);
+      await cache.invalidateQueries({ queryKey: ["daily-reports", user?.id] });
       setDraft(undefined);
       toast.success("Jadwal kerja disimpan.");
     },
@@ -34,11 +43,19 @@ export default function WorkSchedulePage() {
   const changed = hours && fields.some(([key]) => hours[key] !== current?.[key]);
 
   return <div className="space-y-5">
-    <h1 className="text-2xl font-bold">Pengaturan</h1>
-    <section className="max-w-2xl space-y-5 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6">
+    <Heading title="Pengaturan" detail="Kelola jadwal kerja seluruh karyawan." />
+    <div role="group" aria-label="Bagian pengaturan" className="flex w-fit max-w-full gap-1 rounded-xl border border-border bg-card p-1 shadow-sm">
+      {["Jam Kerja", "Hari Kerja", "Hari Libur"].map(name =>
+        <motion.button key={name} {...press} aria-pressed={name === tab} disabled={save.isPending}
+          className={"cursor-pointer rounded-control px-2 py-2 text-xs font-medium sm:px-4 sm:text-sm " +
+            (name === tab ? "bg-pale-green text-primary-dark" : "text-muted hover:bg-background")}
+          onClick={() => setTab(name)}>{name}</motion.button>)}
+    </div>
+    {tab === "Hari Kerja" ? <WeekPanel user={user.id} /> : tab === "Hari Libur" ? <HolidayPanel user={user.id} /> :
+    <section className="panel max-w-2xl space-y-5 p-4 sm:p-panel">
       <header>
-        <h2 className="font-semibold">Jadwal kerja</h2>
-        <p className="mt-1 text-sm text-slate-600">Berlaku untuk seluruh karyawan. Jam kerja tidak membatasi absensi.</p>
+        <h2 className="flex items-center gap-2 text-section font-semibold"><span className="rounded-control bg-pale-green p-2 text-primary-dark"><Clock size={18} /></span>Jadwal kerja</h2>
+        <p className="mt-1 text-sm text-slate-600">Jam kerja tidak membatasi absensi.</p>
       </header>
       {query.isError ? <div role="alert" className="text-sm">
         <p>{query.error.message}</p>
@@ -54,26 +71,27 @@ export default function WorkSchedulePage() {
         event.preventDefault();
         if (changed && !error && !save.isPending) save.mutate(hours);
       }}>
-        <p>Zona waktu · {current.timezone} (WIB)</p>
-        <div className={grid}>{fields.map(([key, label]) => <label key={key} className="min-w-0 font-medium">
+        <p className="rounded-control bg-background p-3 text-label">Zona waktu · {current.timezone} (WIB)</p>
+        <div className={grid}>{fields.map(([key, label]) => <label key={key} className="min-w-0 text-label font-medium">
           {label}
           <input type="time" required disabled={save.isPending} value={hours[key]}
-            className="mt-2 h-11 w-full min-w-0 rounded-xl border border-slate-200 px-3 focus:ring-2 focus:ring-emerald-600"
+            className="field mt-2 w-full min-w-0 px-3"
             onChange={event => {
               save.reset();
               setDraft({ ...hours, [key]: event.target.value });
             }} />
         </label>)}</div>
         {(error || save.isError) && <p role="alert" className="whitespace-pre-line text-red-700">{error || save.error?.message}</p>}
-        <div className="flex flex-wrap justify-end gap-3">
-          <button type="button" disabled={!changed || save.isPending} className="cursor-pointer disabled:cursor-default px-2 disabled:opacity-50"
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+          <button type="button" disabled={!changed || save.isPending} className={secondary}
             onClick={() => { setDraft(undefined); save.reset(); }}>Batal</button>
-          <button disabled={!changed || !!error || save.isPending}
-            className="cursor-pointer disabled:cursor-default rounded-xl bg-primary px-4 py-2.5 font-medium text-white disabled:opacity-50">
+          <motion.button {...press} disabled={!changed || !!error || save.isPending}
+            className={primary}>
+            <Save size={16} />
             {save.isPending ? "Menyimpan…" : "Simpan perubahan"}
-          </button>
+          </motion.button>
         </div>
       </form> : <p role="alert">Jadwal belum tersedia. Periksa koneksi Anda.</p>}
-    </section>
+    </section>}
   </div>;
 }

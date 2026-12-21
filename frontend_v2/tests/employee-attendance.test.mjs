@@ -12,6 +12,9 @@ test("only an explicit empty server record enables check-in", () => {
   assert.equal(actionFor(), null);
   assert.equal(actionFor({ date }), null);
   assert.equal(actionFor({ date, attendance: null }), "check-in");
+  for (const leave of ["permission","leave","sick"]) {
+    assert.equal(actionFor({ date, attendance: null, leave }), null);
+  }
   assert.equal(actionFor({ date, attendance: checked }), "check-out");
   assert.equal(actionFor({ date: "2024-03-01", attendance: checked }), null);
   assert.equal(actionFor({ date, attendance: { ...checked, status: "completed" } }), null);

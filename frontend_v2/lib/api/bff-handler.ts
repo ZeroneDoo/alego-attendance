@@ -1,4 +1,5 @@
 
+import { unstable_rethrow } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 import { getLaravelToken } from "@/lib/api/bff";
 import { apiFetch, readApiJson } from "@/lib/api/http";
@@ -18,6 +19,9 @@ interface BffOptions {
     multipartFields?: readonly string[];
     jsonFields?: readonly string[];
     photo?: boolean;
+    leaveAttachment?: boolean;
+    profileFields?: readonly string[];
+    strictFields?: boolean;
 }
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -40,6 +44,11 @@ export async function handleBffRequest(
             );
         }
 
+        if (options.profileFields) {
+            options = request.headers.get("content-type")?.includes("multipart/form-data")
+                ? { ...options, multipartFields: options.profileFields }
+                : { ...options, jsonFields: options.profileFields };
+        }
         // 2. Ambil query parameters
         const params = Object.fromEntries(
             Array.from(request.nextUrl.searchParams).filter(([key]) =>
@@ -49,7 +58,7 @@ export async function handleBffRequest(
         // 3. Siapkan request body
         let body: BodyInit | undefined;
 
-        if (options.multipartFields || options.jsonFields) {
+        if (options.method !== "GET") {
             const origin = request.headers.get("origin");
             const site = new URL(process.env.NEXTAUTH_URL || request.nextUrl.origin);
             if (request.headers.get("sec-fetch-site") === "cross-site" || (origin && origin !== site.origin)) {
@@ -65,6 +74,7 @@ export async function handleBffRequest(
                 if (!input || typeof input !== "object" || Array.isArray(input)) {
                     throw new ApiError("JSON tidak valid.", 400);
                 }
+                if (options.strictFields && Object.keys(input).some(k=>!options.jsonFields?.includes(k))) throw new ApiError("Bidang tidak diizinkan.",422);
                 body = JSON.stringify(Object.fromEntries(Object.entries(input)
                     .filter(([key]) => options.jsonFields?.includes(key))));
             } else if (options.multipartFields) {
@@ -74,7 +84,12 @@ export async function handleBffRequest(
                 const form = await request.formData().catch(() => null);
                 if (!form) throw new ApiError("Formulir tidak valid.", 400);
                 for (const key of Array.from(form.keys())) {
+                    if (options.strictFields && !options.multipartFields.includes(key)) throw new ApiError("Bidang tidak diizinkan.",422);
                     if (!options.multipartFields.includes(key)) form.delete(key);
+                }
+                if (options.profileFields && options.method !== "POST") {
+                    form.set("_method", options.method);
+                    options = {...options,method:"POST"};
                 }
                 body = form;
             } else if (contentType.includes("multipart/form-data")) {
@@ -98,6 +113,15 @@ export async function handleBffRequest(
             }
         );
 
+        if (options.leaveAttachment && response.ok) {
+            const type = response.headers.get("content-type")?.split(";")[0];
+            const ext = type === "application/pdf" ? "pdf" : type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : null;
+            if (!ext || !response.body) throw new ApiError("Lampiran tidak valid.", 502);
+            return new NextResponse(response.body, { headers: {
+                ...privateHeaders, "Content-Type": type!, "X-Content-Type-Options": "nosniff",
+                "Content-Disposition": "attachment; filename=lampiran." + ext,
+            } });
+        }
         if (options.photo && response.ok) {
             const type = response.headers.get("content-type")?.split(";")[0].trim();
             if (!type || !["image/jpeg", "image/png", "image/webp"].includes(type) || !response.body) {
@@ -114,6 +138,7 @@ export async function handleBffRequest(
         return NextResponse.json(result, { status: response.status, headers: privateHeaders });
 
     } catch (error) {
+        unstable_rethrow(error);
         // 5. Laravel API error
         if (error instanceof ApiError) {
             return NextResponse.json(

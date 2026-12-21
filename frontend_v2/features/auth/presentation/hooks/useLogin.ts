@@ -1,9 +1,13 @@
-import { useMutation } from "@tanstack/react-query";
+import {useState} from "react";
 import type { LoginRequest } from "../../data/types/auth.type";
 import { authRepository } from "../../data/repositories/auth.repository";
 
 export function useLogin() {
-    return useMutation({
-        mutationFn: (data: LoginRequest) => authRepository.login(data),
-    })
+    const [isPending,setPending]=useState(false);
+    async function mutateAsync(input: LoginRequest) {
+        setPending(true);
+        try { return await authRepository.login(input); }
+        finally { setPending(false); }
+    }
+    return {isPending,mutateAsync};
 }

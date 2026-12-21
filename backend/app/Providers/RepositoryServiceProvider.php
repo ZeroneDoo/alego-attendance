@@ -2,6 +2,11 @@
 
 namespace App\Providers;
 
+use App\Interfaces\AccountRepositoryInterface;
+use App\Interfaces\AuditRepositoryInterface;
+use App\Interfaces\MonitoringRepositoryInterface;
+use App\Repositories\MonitoringRepository;
+use App\Repositories\AuditRepository;
 use App\Interfaces\ActivityRepositoryInterface;
 use App\Interfaces\AttendanceRepositoryInterface;
 use App\Interfaces\AuthRepositoryInterface;
@@ -10,7 +15,14 @@ use App\Interfaces\DivisionRepositoryInterface;
 use App\Interfaces\EmployeeRepositoryInterface;
 use App\Interfaces\MarketingPostAnalysisRepositoryInterface;
 use App\Interfaces\TargetRepositoryInterface;
+use App\Interfaces\CorrectionRepositoryInterface;
+use App\Repositories\CorrectionRepository;
+use App\Interfaces\LeaveRepositoryInterface;
+use App\Repositories\LeaveRepository;
+use App\Interfaces\CalendarRepositoryInterface;
+use App\Repositories\CalendarRepository;
 use App\Interfaces\WorkScheduleRepositoryInterface;
+use App\Repositories\AccountRepository;
 use App\Repositories\ActivityRepository;
 use App\Repositories\AttendanceRepository;
 use App\Repositories\AuthRepository;
@@ -29,6 +41,12 @@ class RepositoryServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(MonitoringRepositoryInterface::class, MonitoringRepository::class);
+        $this->app->bind(AuditRepositoryInterface::class, AuditRepository::class);
+        $this->app->bind(AccountRepositoryInterface::class, AccountRepository::class);
+        $this->app->bind(CorrectionRepositoryInterface::class, CorrectionRepository::class);
+        $this->app->bind(LeaveRepositoryInterface::class, LeaveRepository::class);
+        $this->app->bind(CalendarRepositoryInterface::class, CalendarRepository::class);
         $this->app->bind(WorkScheduleRepositoryInterface::class, WorkScheduleRepository::class);
         $this->app->bind(DivisionRepositoryInterface::class, DivisionRepository::class);
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);

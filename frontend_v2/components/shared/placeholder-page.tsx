@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Construction } from "lucide-react";
 import AccountContent from "@/components/layout/account-content";
 
 export default function PlaceholderPage({
@@ -10,20 +10,11 @@ export default function PlaceholderPage({
 }) {
   return (
     <AccountContent>
-      <h1 className="text-2xl font-bold text-[#151a17]">{title}</h1>
-      <p className="mt-1 text-sm text-[#89938d]">{description}</p>
-
-      <div className="mt-8 flex min-h-105 flex-col items-center justify-center rounded-2xl border border-dashed border-[#e0e6e1] bg-white/60 p-10 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#dcefe6]">
-          <Sparkles className="h-6 w-6 text-[#087a50]" />
-        </div>
-        <h3 className="mt-4 text-base font-semibold text-[#151a17]">
-          {title} module coming soon
-        </h3>
-        <p className="mt-1 max-w-sm text-sm text-[#89938d]">
-          We&apos;re building this feature. Check back soon for the full {title.toLowerCase()}{" "}
-          management experience.
-        </p>
+      <h1 className="page-title">{title}</h1>
+      <p className="mt-1 text-sm text-muted">{description}</p>
+      <div className="panel mt-4 flex items-center gap-3 p-panel">
+        <span className="rounded-control bg-pale-green p-2 text-primary-dark"><Construction size={20} /></span>
+        <p className="font-medium">Fitur ini masih dalam pengembangan.</p>
       </div>
     </AccountContent>
   );

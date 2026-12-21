@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={"motion-safe:animate-pulse rounded-lg bg-current/10 " + className} />;
+  return <div aria-hidden="true" className={"motion-safe:animate-pulse rounded-control bg-current/10 " + className} />;
 }
 
 export function LoadingRegion({ label, children, className = "" }: {

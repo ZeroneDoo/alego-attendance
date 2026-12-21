@@ -1,20 +1,20 @@
 "use client";
 
-import { Eye, Edit2, Trash2, Mail, Building2, Briefcase } from "lucide-react";
+import { Eye, Edit2, Archive, Mail, Building2, Briefcase } from "lucide-react";
 import type { Employee } from "../../data/types/employee.type";
 
 interface EmployeeTableProps {
     items: Employee[];
     onDetail: (item: Employee) => void;
     onEdit: (item: Employee) => void;
-    onDelete: (item: Employee) => void;
+    onArchive: (item: Employee) => void;
 }
 
 export default function EmployeeTable({
     items,
     onDetail,
     onEdit,
-    onDelete,
+    onArchive,
 }: EmployeeTableProps) {
     // Fungsi pembantu untuk menentukan warna badge berdasarkan role
     const getRoleBadgeStyle = (role: string) => {
@@ -32,7 +32,7 @@ export default function EmployeeTable({
         <div className="overflow-x-auto">
             {/* Desktop Table */}
             <table className="w-full text-left text-sm hidden md:table">
-                <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 font-medium text-xs uppercase tracking-wider">
+                <thead className="bg-background border-b border-border text-slate-600 font-medium text-xs uppercase tracking-wide">
                     <tr>
                         <th className="px-6 py-3.5 w-16">No</th>
                         <th className="px-6 py-3.5">Karyawan & Akun</th>
@@ -63,7 +63,7 @@ export default function EmployeeTable({
                             </td>
                             <td className="px-6 py-4">
                                 <span
-                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.user.is_active
+                                    className={`badge ${item.user.is_active
                                             ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                                             : "bg-slate-100 text-slate-600 border border-slate-200"
                                         }`}
@@ -76,23 +76,23 @@ export default function EmployeeTable({
                                     <button
                                         onClick={() => onDetail(item)}
                                         title="Detail"
-                                        className="p-1.5 text-slate-400 hover:text-emerald-600 rounded-md hover:bg-emerald-50 transition-colors cursor-pointer"
+                                        className="p-2 text-muted hover:text-emerald-600 rounded-control hover:bg-emerald-50 transition-colors cursor-pointer"
                                     >
                                         <Eye className="w-4 h-4" />
                                     </button>
                                     <button
-                                        onClick={() => onEdit(item)}
+                                        disabled={!!item.archived_at} onClick={() => onEdit(item)}
                                         title="Edit"
-                                        className="p-1.5 text-slate-400 hover:text-blue-600 rounded-md hover:bg-blue-50 transition-colors cursor-pointer"
+                                        className="p-2 text-muted hover:text-blue-600 rounded-control hover:bg-blue-50 transition-colors cursor-pointer"
                                     >
                                         <Edit2 className="w-4 h-4" />
                                     </button>
                                     <button
-                                        onClick={() => onDelete(item)}
-                                        title="Hapus"
-                                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
+                                        onClick={() => onArchive(item)}
+                                        title={item.archived_at?"Pulihkan":"Arsipkan"}
+                                        className="p-2 text-muted hover:text-red-600 rounded-control hover:bg-red-50 transition-colors cursor-pointer"
                                     >
-                                        <Trash2 className="w-4 h-4" />
+                                        <Archive className="w-4 h-4" />
                                     </button>
                                 </div>
                             </td>
@@ -106,7 +106,7 @@ export default function EmployeeTable({
                 {items.map((item, index) => (
                     <div
                         key={index}
-                        className="bg-slate-50/60 p-3 rounded-xl border border-slate-200/80 flex flex-col gap-2.5 shadow-2xs"
+                        className="bg-background p-3 rounded-card border border-border flex flex-col gap-2.5 shadow-2xs"
                     >
                         {/* Header Card: Avatar, Nama, Kode & Status */}
                         <div className="flex items-start justify-between">
@@ -124,7 +124,7 @@ export default function EmployeeTable({
                                 </div>
                             </div>
                             <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium ${item.user.is_active
+                                className={`badge ${item.user.is_active
                                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                                         : "bg-slate-100 text-slate-600 border border-slate-200"
                                     }`}
@@ -159,21 +159,21 @@ export default function EmployeeTable({
                         <div className="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-200/60">
                             <button
                                 onClick={() => onDetail(item)}
-                                className="flex items-center gap-1 text-[11px] px-2.5 py-1 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
+                                className="flex items-center gap-1 text-xs px-2.5 py-1.5 text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
                             >
                                 <Eye className="w-3.5 h-3.5" /> Detail
                             </button>
                             <button
-                                onClick={() => onEdit(item)}
-                                className="flex items-center gap-1 text-[11px] px-2.5 py-1 text-blue-600 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors"
+                                disabled={!!item.archived_at} onClick={() => onEdit(item)}
+                                className="flex items-center gap-1 text-xs px-2.5 py-1.5 text-blue-600 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors"
                             >
                                 <Edit2 className="w-3.5 h-3.5" /> Edit
                             </button>
                             <button
-                                onClick={() => onDelete(item)}
-                                className="flex items-center gap-1 text-[11px] px-2.5 py-1 text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 cursor-pointer transition-colors"
+                                onClick={() => onArchive(item)}
+                                className="flex items-center gap-1 text-xs px-2.5 py-1.5 text-red-600 bg-red-50 border border-red-100 rounded-lg hover:bg-red-100 cursor-pointer transition-colors"
                             >
-                                <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                <Archive className="w-3.5 h-3.5" /> {item.archived_at?"Pulihkan":"Arsipkan"}
                             </button>
                         </div>
                     </div>

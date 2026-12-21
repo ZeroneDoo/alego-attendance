@@ -1,3 +1,4 @@
+import type { Category } from "@/features/leave/data/types/leave";
 import type { PaginatedResponse } from "@/lib/types";
 import type { EmployeeUser } from "@/features/employee/data/types/employee.type";
 import type { Division } from "@/features/division/data/types/division.type";
@@ -40,6 +41,8 @@ export interface AttendanceEmployee {
 }
 
 export interface AttendanceCell {
+  manual?: boolean;
+  corrected?: boolean;
   id: number;
   employee_id: number;
   attendance_date: string;
@@ -52,6 +55,10 @@ export interface AttendanceCell {
 }
 
 export interface AttendanceRecord extends AttendanceCell {
+  version: number;
+  manual_checkout: boolean;
+  captured_in_at: string | null;
+  captured_out_at: string | null;
   check_in_latitude: string | null;
   check_in_longitude: string | null;
   check_in_address?: string | null;
@@ -74,15 +81,23 @@ export type AttendancePage<T> = PaginatedResponse<T> & {
   links: { url: string | null; label: string; active: boolean }[];
 };
 
-export type TodayAttendance = { date: string; attendance: AttendanceRecord | null };
+export type TodayAttendance = { calendar: {effective_working_day:boolean|null; holiday_name:string|null}; active_leave?: {start_date:string; end_date:string}|null; leave?: Category | null; date: string; attendance: AttendanceRecord | null };
 export type AttendanceCalendar = { month: string; today: string; attendances: AttendanceRecord[] };
-export type MonitoringEmployee = AttendanceEmployee & { attendances: AttendanceCell[] };
+export type MonitoringEmployee = AttendanceEmployee & { leaves?: Record<string, Category>; attendances: AttendanceCell[] };
 
 export interface DailyMonitoringSummary {
   date: string;
   checked_in: number;
   checked_out: number;
+  population: number;
+  required: number | null;
+  percentage: number | null;
+  voluntary: number;
+  leave_counts: Record<Category, number>;
+  effective_working_day: boolean | null;
   no_check_in: number;
+  on_leave?: number;
+  holiday?: string | null;
   awaiting_check_out: number;
 }
 

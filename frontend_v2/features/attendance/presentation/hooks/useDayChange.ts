@@ -11,6 +11,7 @@ export function useDayChange(serverDate?: string) {
     if (!serverDate || !userId) return;
     return watchDayChange(serverDate, () => {
       void invalidateAttendance(client, userId);
+      void client.invalidateQueries({ queryKey: ["leaves", userId] });
     });
   }, [serverDate, client, userId]);
 }

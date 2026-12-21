@@ -1,5 +1,35 @@
 # Alego — PRD
 
+## 4.7B.3B · Perubahan aktif
+
+Hanya Super Admin melihat pilihan peran. Admin dapat dibuat dengan nama dan email Google, tanpa divisi, jabatan atau tanggal masuk. Employee tetap wajib melengkapi ketiganya. Audit Trail tersedia hanya-baca bagi Operator dengan ringkasan aman dan identitas pelaku saat ini. Sandi permanen baru minimal 8 karakter dan maksimal 72 byte.
+
+## 4.7B.2.3 · Pengelolaan karyawan terpadu
+
+Super Admin mengelola Admin dan Employee lewat Employee Management. Admin hanya mengelola Employee. Operator hanya memantau teknis. Employee tidak mengelola akun. Hanya seeder instalasi yang membuat Super Admin (Credentials) dan Operator (Google). Admin dan Employee memakai Google. Target hybrid belum diaktifkan.
+
+Ketentuan ini menggantikan alur akun dahulu, Manajemen Akun terpisah, pendaftaran dan perubahan peran istimewa, serta pemberian kata sandi sementara saat registrasi. Kata sandi sementara hanya untuk pemulihan darurat Super Admin. Aturan lain tetap berlaku.
+
+> Catatan versi terdahulu yang bertentangan dengan kebijakan di atas sudah tidak berlaku.
+
+## Phase 4.7B.2.2 · Hybrid
+
+[38 keputusan](EXTENSION_PLAN.md) menggantikan target Google-only dan pemulihan Google Super Admin. Di hybrid Super Admin hanya memakai email terdaftar dan kata sandi. Operator, Admin dan Employee hanya Google terverifikasi dan terdaftar. Tidak ada pendaftaran otomatis. Sesi maksimal 24 jam, dapat digunakan pada beberapa perangkat dengan logout per sesi. Izin dan kelengkapan profil tetap ditentukan Laravel.
+
+Super Admin baru, hasil promosi dan hasil recovery harus mengganti kata sandi sementara 24 jam sebelum mengakses bisnis. Kata sandi permanen lama tetap berlaku tanpa perubahan otomatis. Promosi atau demosi menghapus tautan Google dan mencabut semua sesi. Demosi memerlukan email Google yang telah diperiksa pengelola. Recovery hybrid hanya melalui server resmi. Development tetap dual sampai persetujuan terpisah.
+
+Bagian ini menggantikan uraian autentikasi lama yang bertentangan.
+
+---
+
+## Phase 4.7A · Implementasi akun dan profil
+
+[Aturan dan matriks akses](EXTENSION_PLAN.md) berlaku untuk target MVP. Phase 4.7A menerapkan empat peran, registrasi akun terpisah, pembatasan Employee belum siap dan pemulihan Super Admin. Operator mengelola identitas serta aktivasi Admin dan Employee. Super Admin mengelola semua role dan menjadi satu-satunya pengubah peran. Profil diarsipkan dan dipulihkan tanpa menghapus histori. Admin tidak membuat akun. Monitoring teknis, kalender, izin dan koreksi belum diimplementasikan.
+
+Bagian ini menggantikan keterangan sebelumnya yang bertentangan. Lihat [rencana ekstensi](EXTENSION_PLAN.md) untuk fase lanjutan.
+
+---
+
 Version 1.0.0 | 14 Desember 2026 | Draft for Review
 
 ## 1. Product overview
@@ -100,4 +130,4 @@ GPS/selfie bukan jaminan identitas/lokasi; audit untuk aktivitas tanpa approval;
 ## Backlog produk setelah Phase 4.2
 
 - Ringkasan absensi perlu warna semantik dan ikon untuk membedakan sudah check-in, sudah check-out dan belum check-in. Pertahankan label teks. Sudah check-out merupakan bagian dari sudah check-in. Belum check-in tidak otomatis berarti pelanggaran.
-- Karyawan perlu dapat mengajukan izin atau cuti. Admin perlu menerima informasi pengajuan dan memantau permintaan. Integrasi mendatang mencakup ringkasan absensi dan kalender karyawan. Alur persetujuan, hak akses, kategori, lampiran, mekanisme pemberitahuan dan pengecualian Daily Report menunggu keputusan produk. Belum ada perubahan status absensi.
+- Admin dan Super Admin mencatat izin, sakit dan cuti yang sudah dikonfirmasi sesuai Phase 4.7.0.

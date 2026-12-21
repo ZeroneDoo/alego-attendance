@@ -69,7 +69,10 @@ class WorkScheduleTest extends TestCase
     public function test_active_roles_read_defaults_and_only_super_admin_can_write(): void
     {
         foreach (self::ROLES as $role) {
-            $this->login($role);
+            $user = $this->login($role);
+            if ($role === 'employee') {
+                $user->employee()->create(['position'=>'QA','join_date'=>'2026-01-01','employee_code'=>'EMP'.$user->id,'division_id'=>Division::create(['name'=>uniqid()])->id]);
+            }
             $this->getJson(self::API)->assertOk()->assertExactJson(['success' => true, 'message' => 'Jadwal kerja.',
                 'data' => self::DEFAULTS + ['id' => 1, 'timezone' => 'Asia/Jakarta']]);
             if ($role !== 'super_admin') {
@@ -165,15 +168,66 @@ class WorkScheduleTest extends TestCase
         $this->assertDatabaseMissing('activity_logs', ['event' => 'work_schedule.updated']);
     }
 
+    public function test_calendar_versions_holiday_precedence_and_permissions(): void
+    {
+        Carbon::setTestNow('2031-12-31 08:00:00');
+        $weekly = '/api/work-calendar/weekly';
+        $holidays = '/api/work-calendar/holidays';
+        foreach (['operator', 'admin', 'employee'] as $role) {
+            $this->login($role);
+            $this->getJson($weekly)->assertForbidden();
+            $this->putJson($weekly, ['days' => [1]])->assertForbidden();
+            $this->postJson($holidays)->assertForbidden();
+        }
+        $this->login();
+        $resolver = app(\App\Services\WorkCalendar::class);
+        $this->getJson($weekly)->assertOk()->assertJsonPath('data.days', range(1, 5));
+        $this->assertFalse($resolver->resolve('2032-01-04')['effective_working_day']);
+        foreach ([[], [8], [1,1]] as $days) {
+            $this->putJson($weekly, compact('days'))->assertUnprocessable();
+        }
+        $this->putJson($weekly, ['days' => [7,3,4]])->assertOk()->assertJsonPath('data.days', [3,4,7]);
+        $this->assertTrue($resolver->resolve('2032-01-04')['effective_working_day']);
+        $body = ['date' => '2032-01-01', 'name' => 'Libur QA'];
+        $id = $this->postJson($holidays, $body)->assertCreated()->json('data.id');
+        $this->postJson($holidays, $body)->assertUnprocessable();
+        $this->getJson($holidays.'?year=2031')->assertJsonCount(0, 'data.items');
+        $this->patchJson("$holidays/$id", $body + ['description'=>'QA'])->assertOk();
+        $this->getJson($holidays.'?year=2032')->assertJsonPath('data.items.0.description', 'QA');
+        $day = $resolver->resolve('2032-01-01');
+        $this->assertTrue($day['scheduled_working_day']);
+        $this->assertFalse($day['effective_working_day']);
+        $this->assertSame('Libur QA', $day['holiday_name']);
+        $other = $this->postJson($holidays, ['date'=>'2032-01-05','name'=>'QA'])->json('data.id');
+        $this->patchJson("$holidays/$other", $body)->assertUnprocessable();
+        $this->deleteJson("$holidays/$other")->assertOk();
+        Carbon::setTestNow('2032-01-02 00:01:00');
+        $this->putJson($weekly, ['days'=>[1]])->assertOk();
+        $this->deleteJson("$holidays/$id")->assertUnprocessable();
+        $this->patchJson("$holidays/$id", ['date'=>'2032-01-08','name'=>'QA'])->assertUnprocessable();
+        $this->assertSame($day, $resolver->resolve('2032-01-01'));
+        $this->assertTrue($resolver->resolve('2031-12-31')['effective_working_day']);
+        $this->assertDatabaseHas('activity_logs', ['event'=>'work_schedule.holiday_deleted']);
+        $this->login('operator');
+        $this->getJson('/api/audit-trail?module=Pengaturan')->assertOk()
+            ->assertJsonFragment(['event'=>'work_schedule.holiday_deleted'])
+            ->assertJsonMissing(['name'=>'Libur QA'])->assertJsonMissingPath('data.items.0.properties');
+        $this->login();
+        ActivityLog::created(fn () => throw new \RuntimeException('QA'));
+        $this->putJson($weekly, ['days'=>[2]])->assertServerError();
+        $this->getJson($weekly)->assertJsonPath('data.days', [1]);
+    }
+
     public function test_attendance_remains_available_outside_updated_hours(): void
     {
         Storage::fake('local');
         Storage::fake('public');
-        Carbon::setTestNow('2026-12-16 01:00:00');
+        Carbon::setTestNow('2031-12-16 01:00:00');
         $this->login();
+        $this->postJson('/api/work-calendar/holidays', ['date'=>'2031-12-16','name'=>'QA'])->assertCreated();
         $this->putJson(self::API, self::HOURS)->assertOk();
         $code = bin2hex(random_bytes(6));
-        $this->login('employee')->employee()->create(['division_id' => Division::create(['name' => $code])->id, 'employee_code' => $code]);
+        $this->login('employee')->employee()->create(['position'=>'QA','join_date'=>'2026-01-01', 'division_id' => Division::create(['name' => $code])->id, 'employee_code' => $code]);
         foreach (['check-in' => 201, 'check-out' => 200] as $action => $status) {
             $this->post('/api/attendances/'.$action, ['latitude' => '0', 'longitude' => '0',
                 'photo' => UploadedFile::fake()->image('selfie.png', 320, 240)], ['Accept' => 'application/json'])->assertStatus($status);

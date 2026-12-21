@@ -7,10 +7,10 @@ import { employeeSearch, type Filters } from "@/features/attendance/presentation
 import { useEmployees } from "@/features/employee/presentation/hooks/useEmployees";
 import { useDebounce } from "@/features/shared/presentation/hooks/useDebounce";
 
-const field = "min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-emerald-600";
+const field = "field min-w-0 px-3 py-2";
 
-export default function EmployeePicker({ filters, close, choose }: {
-  filters: Filters; close: () => void; choose: (name: string, id?: number) => void;
+export default function EmployeePicker({ filters, close, choose, single }: {
+  single?: boolean; filters: Filters; close: () => void; choose: (name: string, id?: number) => void;
 }) {
   const [input, setInput] = useState("");
   const term = useDebounce(input.trim());
@@ -19,7 +19,7 @@ export default function EmployeePicker({ filters, close, choose }: {
   return <Modal title="Pilih karyawan" close={close}>
     <input type="search" aria-label="Cari karyawan" placeholder="Cari nama atau kode karyawan"
       className={field + " w-full"} value={input} onChange={e => setInput(e.target.value)}/>
-    <button className={secondary} onClick={() => choose("")}>Semua karyawan</button>
+    {!single && <button className={secondary} onClick={() => choose("")}>Semua karyawan</button>}
     {term !== input.trim() || query.isLoading ? <LoadingRows label="Mencari karyawan…" /> :
       query.isError ? <Failure error={query.error} retry={() => void query.refetch()}/> :
         <div className="divide-y divide-slate-100">
