@@ -16,7 +16,7 @@ POST /api/telemetry/view melalui /api/bff/telemetry/view khusus pengguna teraute
 
 ## 4.7B.3B · Kontrak aktif
 
-GET /api/audit-trail melalui GET /api/bff/audit-trail hanya untuk Operator. Parameter opsional date (YYYY-MM-DD WIB), module, search (nama pelaku, kode, modul atau ringkasan, hingga 100 karakter) dan page mulai 1. Respons data berisi items (id, time WIB, actor, role, module, event, summary), modules, total dan last_page. Urutan terbaru, 15 baris per halaman. Detail memakai baris yang sama. Nama dan peran berasal dari akun saat ini, bisa kosong. Event di luar daftar izin, payload mentah, target, IP dan user agent tidak dikirim. Tidak ada operasi tulis.
+GET /api/audit-trail melalui GET /api/bff/audit-trail hanya untuk Operator. Parameter opsional date (YYYY-MM-DD WIB), module, action (kode event dalam actions), search (nama pelaku, kode, modul atau ringkasan, hingga 100 karakter) dan page mulai 1. Respons data berisi items (id, time WIB, actor, role, module, event, summary, subject_id berupa string numerik atau null, changes berupa daftar label/before/after), modules, actions (peta kode event ke deskripsi Indonesia), total dan last_page. Urutan terbaru, 15 baris per halaman. Detail memakai baris yang sama. Nama dan peran berasal dari akun saat ini, bisa kosong. Perubahan terbatas pada peran, status aktif, jam dan hari kerja, serta status tugas. Ringkasan CRM dapat memuat jumlah anggota atau lampiran yang berubah. Event di luar daftar izin, payload mentah, isi subjek, IP dan user agent tidak dikirim. Tidak ada operasi tulis.
 
 POST /api/auth/password mewajibkan sandi saat ini, konfirmasi dan sandi baru berbeda, minimal 8 karakter dan maksimal 72 byte tanpa NUL. Semua sesi akun dicabut saat berhasil.
 

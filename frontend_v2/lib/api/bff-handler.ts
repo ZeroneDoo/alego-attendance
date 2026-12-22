@@ -20,6 +20,7 @@ interface BffOptions {
     jsonFields?: readonly string[];
     photo?: boolean;
     leaveAttachment?: boolean;
+    activityAttachment?: boolean;
     profileFields?: readonly string[];
     strictFields?: boolean;
 }
@@ -66,7 +67,7 @@ export async function handleBffRequest(
             }
         }
 
-        if (!["GET", "DELETE"].includes(options.method)) {
+        if (options.method !== "GET" && (options.method !== "DELETE" || options.jsonFields)) {
             const contentType = request.headers.get("content-type") || "";
             if (options.jsonFields) {
                 if (!/^application\/json(?:\s*;|$)/i.test(contentType)) throw new ApiError("Gunakan JSON.", 415);
@@ -113,13 +114,16 @@ export async function handleBffRequest(
             }
         );
 
-        if (options.leaveAttachment && response.ok) {
+        if ((options.leaveAttachment || options.activityAttachment) && response.ok) {
             const type = response.headers.get("content-type")?.split(";")[0];
-            const ext = type === "application/pdf" ? "pdf" : type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : null;
+            const ext = type === "application/pdf" ? "pdf" : type === "image/jpeg" ? "jpg" : type === "image/png" ? "png"
+                : options.activityAttachment && type === "image/webp" ? "webp" : null;
             if (!ext || !response.body) throw new ApiError("Lampiran tidak valid.", 502);
             return new NextResponse(response.body, { headers: {
                 ...privateHeaders, "Content-Type": type!, "X-Content-Type-Options": "nosniff",
-                "Content-Disposition": "attachment; filename=lampiran." + ext,
+                "Content-Disposition": (options.activityAttachment && request.nextUrl.searchParams.get("preview")==="1"
+                    ? "inline" : "attachment") + "; filename=lampiran." + ext,
+                ...(options.activityAttachment ? {"Content-Security-Policy":"sandbox; default-src 'none'"} : {}),
             } });
         }
         if (options.photo && response.ok) {

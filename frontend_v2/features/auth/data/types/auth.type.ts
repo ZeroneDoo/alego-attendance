@@ -32,6 +32,7 @@ export type MeApiResponse = AuthResponse<AuthUser & {
     must_change_password?: boolean;
     can_change_password?: boolean;
     employee?: {
+        id?: number;
         employee_code: string | null;
         position: string | null;
         division: { name: string } | null;

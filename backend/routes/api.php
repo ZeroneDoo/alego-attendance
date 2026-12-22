@@ -5,9 +5,11 @@ use App\Http\Controllers\API\Auth\AuthController;
 use App\Http\Controllers\API\DailyReport\DailyReportController;
 use App\Http\Controllers\API\DailyReport\ReportNoteController;
 use App\Http\Controllers\API\Data\DivisionController;
+use App\Http\Controllers\API\Data\CustomerController;
 use App\Http\Controllers\API\Data\EmployeeController;
 use App\Http\Controllers\API\Target\ActivityController;
 use App\Http\Controllers\API\Target\TargetController;
+use App\Http\Controllers\API\Target\TaskController;
 use App\Http\Controllers\API\Attendance\CorrectionController;
 use App\Http\Controllers\API\LeaveController;
 use App\Http\Controllers\API\WorkSchedule\CalendarController;
@@ -16,6 +18,57 @@ use App\Http\Middleware\ExchangeGuard;
 use App\Http\Controllers\API\Auth\GoogleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth:sanctum', 'role:admin,super_admin,employee'])
+    ->prefix('targets/{target}')->controller(TaskController::class)
+    ->where(['target' => '[1-9][0-9]*', 'task' => '[1-9][0-9]*'])->group(function () {
+        Route::get('labels', 'labels');
+        Route::post('labels', 'mutate');
+        Route::patch('labels/{label}', 'mutate')->where('label', '[1-9][0-9]*');
+        Route::delete('labels/{label}', 'mutate')->where('label', '[1-9][0-9]*');
+        Route::get('tasks', 'read');
+        Route::get('tasks/{task}', 'read');
+        Route::get('trash', 'read')->name('tasks.trash.index');
+        Route::get('trash/{task}', 'read')->name('tasks.trash.show');
+        Route::post('tasks', 'mutate');
+        Route::patch('tasks/{task}', 'mutate');
+        Route::delete('tasks/{task}', 'mutate');
+        Route::post('tasks/{task}/{operation}', 'mutate')
+            ->whereIn('operation', ['assign', 'move', 'hierarchy', 'duplicate', 'restore']);
+    });
+
+Route::middleware(['auth:sanctum','role:admin,super_admin,employee'])
+    ->controller(TargetController::class)->where(['id'=>'[1-9][0-9]*'])->group(function () {
+        Route::get('targets','index');
+        Route::get('targets/{id}','show');
+        Route::get('targets/{id}/cover','cover');
+        Route::post('targets','store');
+        Route::put('targets/{id}','update');
+        Route::post('targets/{id}/{action}','lifecycle')->whereIn('action',['archive','restore']);
+        Route::get('target-members','candidates');
+        Route::get('target-categories','categories');
+        Route::middleware('role:admin,super_admin')->group(function () {
+            Route::post('target-categories','saveCategory');
+            Route::put('target-categories/{id}','saveCategory');
+            Route::post('target-categories/{id}/{action}','categoryLifecycle')->whereIn('action',['archive','restore']);
+        });
+    });
+
+Route::middleware(['auth:sanctum','role:admin,super_admin,employee'])
+    ->controller(CustomerController::class)->where(['id'=>'[1-9][0-9]*'])->group(function () {
+        Route::get('customers','index');
+        Route::get('customers/{id}','show');
+        Route::get('customers/{id}/logo','logo');
+        Route::post('customers','save');
+        Route::put('customers/{id}','save');
+        Route::post('customers/{id}/{action}','lifecycle')->whereIn('action',['archive','restore']);
+        Route::get('customer-categories','categories');
+        Route::middleware('role:admin,super_admin')->group(function () {
+            Route::post('customer-categories','saveCategory');
+            Route::put('customer-categories/{id}','saveCategory');
+            Route::post('customer-categories/{id}/{action}','lifecycle')->whereIn('action',['archive','restore']);
+        });
+    });
 
 Route::middleware('auth:sanctum')->where(['id' => '[0-9]+', 'noteId' => '[0-9]+'])->group(function () {
     Route::middleware('role:employee')->prefix('my/daily-reports')->group(function () {
@@ -111,19 +164,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::pattern('employee','[0-9]+');
         Route::post('employees/{id}/{action}',[EmployeeController::class,'lifecycle'])->whereNumber('id')->whereIn('action',['archive','restore']);
         Route::apiResource('employees', EmployeeController::class)->except('destroy');
-        Route::apiResource('targets', TargetController::class);
-        Route::get('activities', [ActivityController::class, 'index']);
-        Route::get('activities/{id}', [ActivityController::class, 'show']);
     });
 
-    Route::middleware('role:employee')->group(function () {
-        // Route::get('my-targets', [TargetController::class, 'myTargets']);
-        Route::get('activities', [ActivityController::class, 'index']);
-        Route::post('activities', [ActivityController::class, 'store']);
-        Route::put('activities/{id}', [ActivityController::class, 'update']);
-        Route::patch('activities/{id}', [ActivityController::class, 'update']);
-        Route::delete('activities/{id}', [ActivityController::class, 'destroy']);
-    });
+    Route::middleware('role:admin,super_admin,employee')->controller(ActivityController::class)
+        ->where(['target'=>'[1-9][0-9]*','task'=>'[1-9][0-9]*','customer'=>'[1-9][0-9]*',
+            'id'=>'[1-9][0-9]*','attachment'=>'[1-9][0-9]*'])->group(function () {
+            foreach (['activities', 'customers/{customer}/activities', 'targets/{target}/activities',
+                'targets/{target}/tasks/{task}/activities'] as $path) {
+                Route::get($path, 'index');
+                Route::post($path, 'store');
+            }
+            Route::get('activities/{id}', 'show');
+            Route::match(['put','patch','delete'], 'activities/{id}', 'mutate');
+            Route::get('activities/{id}/attachments/{attachment}', 'attachment');
+        });
 
     // Attendance Employee Routes
     Route::middleware('role:employee')->group(function () {

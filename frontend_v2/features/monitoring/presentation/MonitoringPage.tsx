@@ -1,7 +1,8 @@
 "use client";
 
 import { useContext, useEffect, useState } from "react";
-import { Activity, ChartNoAxesCombined, Clock3, Eye, Gauge, Monitor, RefreshCw, TriangleAlert, UserCheck, Users } from "lucide-react";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
+import { LayoutDashboard, HeartPulse, Activity, ChartNoAxesCombined, Clock3, Eye, Gauge, Monitor, RefreshCw, TriangleAlert, UserCheck, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
@@ -12,12 +13,12 @@ import { AlertFilters, Alerts, Card, HealthBadge, Routes, Services } from "./Pan
 import { Trend, latency, number, time } from "./Trend";
 import { useMonitoring, type View } from "./useMonitoring";
 
-const titles = {
-  dashboard: ["Dashboard", "Ringkasan trafik, performa API, dan kondisi layanan."],
-  traffic: ["Analitik Trafik", "Kunjungan pengguna terautentikasi dan sesi aplikasi."],
-  performance: ["Performa API", "Volume permintaan dan waktu respons endpoint."],
-  health: ["Kesehatan Sistem", "Status layanan berdasarkan pemeriksaan terakhir."],
-  anomalies: ["Error & Anomali", "Respons bermasalah dan riwayat insiden sistem."],
+const pages = {
+  dashboard: {title: "Dasbor", icon: LayoutDashboard},
+  traffic: {title: "Analitik Trafik", icon: Activity},
+  performance: {title: "Performa API", icon: Gauge},
+  health: {title: "Kesehatan Sistem", icon: HeartPulse},
+  anomalies: {title: "Kesalahan & Anomali", icon: TriangleAlert},
 };
 
 const day = (ms: number) => new Date(ms + 7 * 3600000).toISOString().slice(0,10);
@@ -84,11 +85,9 @@ function Workspace({ view, id }: { view: View; id: number }) {
   </Card>;
   return <div className="min-w-0 space-y-4">
     <motion.header {...fadeUp} className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div className="flex flex-wrap items-center gap-3"><h1 className="page-title">{titles[view][0]}</h1>
-          {(dashboard||view==="health") && <HealthBadge data={q.health.isError?undefined:q.health.data}/>}
-        </div>
-        <p className="mt-1 text-sm text-muted">{titles[view][1]}</p>
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <Breadcrumb {...pages[view]} group={dashboard ? undefined : "Monitoring"} />
+        {(dashboard||view==="health") && <HealthBadge data={q.health.isError?undefined:q.health.data}/>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs text-muted max-sm:w-full" role="status">{q.updated?"Diperbarui "+time(q.updated):q.fetching?"Memuat…":"Belum diperbarui"}</span>

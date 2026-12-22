@@ -28,6 +28,39 @@ final class ListAudit
         'division.created' => ['Divisi', 'Divisi dibuat'],
         'division.updated' => ['Divisi', 'Divisi diperbarui'],
         'division.deleted' => ['Divisi', 'Divisi dihapus'],
+        'customer.created' => ['Pelanggan', 'Pelanggan dibuat'],
+        'customer.updated' => ['Pelanggan', 'Pelanggan diperbarui'],
+        'customer.archived' => ['Pelanggan', 'Pelanggan diarsipkan'],
+        'customer.restored' => ['Pelanggan', 'Pelanggan dipulihkan'],
+        'customer_category.created' => ['Pelanggan', 'Kategori pelanggan dibuat'],
+        'customer_category.updated' => ['Pelanggan', 'Kategori pelanggan diperbarui'],
+        'customer_category.archived' => ['Pelanggan', 'Kategori pelanggan diarsipkan'],
+        'customer_category.restored' => ['Pelanggan', 'Kategori pelanggan dipulihkan'],
+        'target.created' => ['Target', 'Target dibuat'],
+        'target.updated' => ['Target', 'Target diperbarui'],
+        'target.archived' => ['Target', 'Target diarsipkan'],
+        'target.restored' => ['Target', 'Target dipulihkan'],
+        'target_category.created' => ['Target', 'Kategori target dibuat'],
+        'target_category.updated' => ['Target', 'Kategori target diperbarui'],
+        'target_category.archived' => ['Target', 'Kategori target diarsipkan'],
+        'target_category.restored' => ['Target', 'Kategori target dipulihkan'],
+        'label.created' => ['Tugas', 'Label dibuat'],
+        'label.updated' => ['Tugas', 'Label diperbarui'],
+        'label.deleted' => ['Tugas', 'Label dihapus'],
+        'activity.created' => ['Aktivitas', 'Aktivitas dibuat'],
+        'activity.updated' => ['Aktivitas', 'Aktivitas diperbarui'],
+        'activity.deleted' => ['Aktivitas', 'Aktivitas dihapus'],
+        'leave.created' => ['Izin', 'Izin dibuat'],
+        'leave.updated' => ['Izin', 'Izin diperbarui'],
+        'leave.cancelled' => ['Izin', 'Izin dibatalkan'],
+        'task.create' => ['Tugas', 'Tugas dibuat'],
+        'task.update' => ['Tugas', 'Tugas diperbarui'],
+        'task.assign' => ['Tugas', 'Penugasan diubah'],
+        'task.duplicate' => ['Tugas', 'Tugas diduplikasi'],
+        'task.hierarchy' => ['Tugas', 'Hierarki tugas diubah'],
+        'task.move' => ['Tugas', 'Status atau posisi tugas diubah'],
+        'task.delete' => ['Tugas', 'Tugas dipindahkan ke Sampah'],
+        'task.restore' => ['Tugas', 'Tugas dipulihkan'],
         'attendance.corrected' => ['Absensi', 'Waktu absensi disesuaikan'],
         'attendance.check_in' => ['Absensi', 'Check-in dicatat'],
         'attendance.check_out' => ['Absensi', 'Check-out dicatat'],
@@ -48,6 +81,60 @@ final class ListAudit
         return array_values(array_unique(array_column(self::EVENTS, 0)));
     }
 
+    public static function actions(): array
+    {
+        return array_map(fn ($event) => $event[1], self::EVENTS);
+    }
+
+    private function changes(string $event, array $properties): array
+    {
+        $result = [];
+        $values = $properties['changes'] ?? [];
+        if ($event === 'work_schedule.weekly_updated') {
+            $days = [1=>'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            $pair = [];
+            foreach (['before', 'days'] as $key) {
+                $week = $properties[$key] ?? null;
+                if (! is_array($week) || ! $week || count($week) > 7) {
+                    return [];
+                }
+                $names = [];
+                foreach ($week as $day) {
+                    if (! is_int($day) || ! isset($days[$day])) {
+                        return [];
+                    }
+                    $names[] = $days[$day];
+                }
+                $pair[] = implode(', ', $names);
+            }
+
+            return $pair[0] === $pair[1] ? [] : [['label'=>'Hari kerja', 'before'=>$pair[0], 'after'=>$pair[1]]];
+        }
+        $fields = match ($event) {
+            'account.update', 'account.identity', 'account.recover' => ['role' => 'Peran', 'is_active' => 'Aktif'],
+            'work_schedule.updated' => ['start_time' => 'Jam masuk', 'end_time' => 'Jam pulang'],
+            'task.move' => ['status' => 'Status'],
+            default => [],
+        };
+        foreach ($fields as $key => $label) {
+            $pair = [];
+            foreach (['old', 'new'] as $side) {
+                $value = $values[$side][$key] ?? $properties[$side][$key] ?? null;
+                $pair[] = match ($key) {
+                    'role' => in_array($value, ['operator', 'employee', 'admin', 'super_admin'], true) ? str_replace('_', ' ', $value) : null,
+                    'is_active' => is_bool($value) ? ($value ? 'Ya' : 'Tidak') : null,
+                    'status' => is_string($value) ? (['todo'=>'Belum dimulai', 'in_progress'=>'Berjalan', 'completed'=>'Selesai'][$value] ?? null) : null,
+                    default => is_string($value) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $value) ? $value : null,
+                };
+            }
+            if (! in_array(null, $pair, true) && $pair[0] !== $pair[1]) {
+                $result[] = ['label' => $label, 'before' => $pair[0], 'after' => $pair[1]];
+            }
+        }
+
+        return $result;
+    }
+
     public function execute(AuditRepositoryInterface $repo, array $filters): array
     {
         $events = array_filter(self::EVENTS, fn ($item) => empty($filters['module']) || $item[0] === $filters['module']);
@@ -58,11 +145,42 @@ final class ListAudit
                 continue;
             }
             [$module,$summary] = $events[$row->event];
+            $properties = json_decode($row->properties ?? '{}', true);
+            $properties = is_array($properties) ? $properties : [];
+            if ($module === 'Tugas' && ($properties['subtask'] ?? false) === true) {
+                $summary = 'Subtugas · '.$summary;
+            }
+            if (in_array($row->event, ['task.create', 'task.update'], true)) {
+                if (($properties['assignees_changed'] ?? false) === true) {
+                    $summary .= ' · penugasan diubah';
+                }
+                if (($properties['labels_changed'] ?? false) === true) {
+                    $summary .= ' · label diubah';
+                }
+            }
+            if (in_array($row->event, ['target.created', 'target.updated'], true)) {
+                foreach (['added' => 'anggota ditambahkan', 'removed' => 'anggota dilepas'] as $key => $text) {
+                    if (is_array($properties[$key] ?? null) && $properties[$key]) {
+                        $summary .= ' · '.count($properties[$key]).' '.$text;
+                    }
+                }
+            }
+            if ($module === 'Aktivitas') {
+                foreach (['uploads' => 'lampiran ditambahkan', 'removals' => 'lampiran dilepas'] as $key => $text) {
+                    if (is_int($properties[$key] ?? null) && $properties[$key] > 0 && $properties[$key] <= 5) {
+                        $summary .= ' · '.$properties[$key].' '.$text;
+                    }
+                }
+            }
+            $subject = str_starts_with($row->event, 'work_schedule.holiday_')
+                ? ($properties['holiday_id'] ?? null) : $row->subject_id;
             $items[] = ['id' => $row->id, 'event' => $row->event, 'module' => $module, 'summary' => $summary,
+                'subject_id' => is_scalar($subject) && preg_match('/^[1-9][0-9]{0,19}$/D', (string) $subject) ? (string) $subject : null,
+                'changes' => $this->changes($row->event, $properties),
                 'actor' => $row->name, 'role' => $row->role,
                 'time' => CarbonImmutable::createFromTimestamp($row->occurred, 'Asia/Jakarta')->format('d/m/Y H:i:s')];
         }
 
-        return ['items' => $items, 'modules' => self::modules(), 'total' => $page->total(), 'last_page' => $page->lastPage()];
+        return ['items' => $items, 'modules' => self::modules(), 'actions' => self::actions(), 'total' => $page->total(), 'last_page' => $page->lastPage()];
     }
 }

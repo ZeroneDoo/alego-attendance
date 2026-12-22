@@ -2,7 +2,8 @@
 
 import { usePageView } from "@/features/monitoring/usePageView";
 import PasswordPage from "@/features/auth/presentation/components/PasswordPage";
-import { useEffect, useRef } from "react";
+import AccountContent from "@/components/layout/account-content";
+import { Suspense, useEffect, useRef } from "react";
 import { useLogout } from "@/features/auth/presentation/hooks/useLogout";
 import { Button } from "@/components/ui/Button";
 import { pageAccess } from "@/lib/navigation";
@@ -16,6 +17,14 @@ import UnauthorizedPage from "@/features/dashboard/presentation/UnauthorizedPage
 import { ApiError } from "@/lib/types/api-error";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<AccountContent>{null}</AccountContent>}>
+      <AdminRoute>{children}</AdminRoute>
+    </Suspense>
+  );
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const me = useMe();
   const viewer = me.data;

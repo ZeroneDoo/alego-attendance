@@ -265,6 +265,8 @@ Frontend role checks improve user experience but do not replace backend authoriz
 
 ## Next.js Conventions
 
+For React and Next.js development, consult `../docs/skills/nextjs-react-lint-fixes.md` when available and verify fixes against the installed Next.js documentation.
+
 - Follow Next.js 16 documentation available in the installed package.
 - Use the existing App Router architecture.
 - Preserve the existing `proxy.ts` conventions.

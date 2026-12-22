@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCw, LogIn, Clock } from "lucide-react";
+import { RefreshCw, LogIn, Clock, FileText } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
-import { Heading } from "@/features/dashboard/presentation/components/Dashboard";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { secondary } from "@/components/ui/Button";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
@@ -39,7 +39,7 @@ export default function DailyReportPage() {
   }
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Heading title="Laporan Harian" detail="Catat pekerjaan hari ini dan lihat masukan dari admin." />
+      <Breadcrumb icon={FileText} group="Pelaporan" title="Laporan Harian" />
       <motion.button {...press} className={secondary} disabled={query.isFetching} onClick={() => void query.refetch()}>
         <RefreshCw size={16} aria-hidden /> Perbarui status
       </motion.button>

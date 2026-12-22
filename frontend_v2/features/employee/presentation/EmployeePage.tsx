@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { primary } from "@/components/ui/Button";
 
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
@@ -14,7 +15,6 @@ import {
 import {
     Plus,
     Loader2,
-    ChevronRight,
     Users,
 } from "lucide-react";
 
@@ -277,33 +277,9 @@ export default function EmployeePage() {
                 {/* HEADER */}
                 <motion.div {...fadeUp} className="p-3 md:p-panel border-b border-border bg-card">
 
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3 md:mb-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
 
-                        <div>
-                            <nav className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-                                <span>Data Master</span>
-                                <ChevronRight className="w-3 h-3" />
-                                <span className="font-medium text-slate-800">
-                                    Daftar Employee
-                                </span>
-                            </nav>
-
-                            <div className="flex items-center gap-2">
-                                <div className="p-2 bg-pale-green text-primary-dark rounded-control">
-                                    <Users className="size-5" />
-                                </div>
-
-                                <div>
-                                    <h1 className="page-title">
-                                        Employees
-                                    </h1>
-
-                                    <p className="text-xs md:text-sm text-muted mt-0.5">
-                                        Manage your company employees and their structure.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+                        <Breadcrumb icon={Users} group="Data Master" title="Karyawan" />
 
                         <motion.button {...press}
                             onClick={handleOpenCreate}

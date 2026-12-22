@@ -49,9 +49,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(CalendarRepositoryInterface::class, CalendarRepository::class);
         $this->app->bind(WorkScheduleRepositoryInterface::class, WorkScheduleRepository::class);
         $this->app->bind(DivisionRepositoryInterface::class, DivisionRepository::class);
+        $this->app->bind(\App\Interfaces\CustomerRepositoryInterface::class, \App\Repositories\CustomerRepository::class);
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(TargetRepositoryInterface::class, TargetRepository::class);
+        $this->app->bind(\App\Interfaces\TaskRepositoryInterface::class, \App\Repositories\TaskRepository::class);
         $this->app->bind(ActivityRepositoryInterface::class, ActivityRepository::class);
         $this->app->bind(AttendanceRepositoryInterface::class, AttendanceRepository::class);
         $this->app->bind(DailyReportRepositoryInterface::class, DailyReportRepository::class);

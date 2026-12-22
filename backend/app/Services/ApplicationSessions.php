@@ -49,7 +49,7 @@ final class ApplicationSessions
     public function logout(User $user): void
     {
         DB::transaction(function () use ($user) {
-            if ($user->currentAccessToken()->delete()) {
+            if ($user->tokens()->whereKey($user->currentAccessToken()->getKey())->delete() === 1) {
                 $this->audit->record('auth.logout',$user);
             }
         });

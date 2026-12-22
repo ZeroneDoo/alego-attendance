@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { LucideIcon } from "lucide-react";
 import { Result, type Source } from "./Dashboard";
 
@@ -10,11 +11,13 @@ const tones = {
   amber: "bg-amber-50 text-amber-800",
 };
 
-export default function StatCard({ title, value, hint, icon: Icon, tone, query, compact }: {
-  title: string; value?: number | string; hint?: string; icon: LucideIcon; tone: keyof typeof tones; query?: Source; compact?: boolean;
+export default function StatCard({ title, value, hint, icon: Icon, tone, query, compact, loading }: {
+  title: string; value?: number | string; hint?: string; icon: LucideIcon; tone: keyof typeof tones; query?: Source; compact?: boolean; loading?: boolean;
 }) {
   const metric = <>
-    <p className="mb-1 text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-kpi">{value ?? "—"}</p>
+    <div className="relative mb-1 text-2xl leading-tight font-semibold tracking-tight tabular-nums sm:text-kpi">
+      {loading ? <><span aria-hidden="true">&nbsp;</span><Skeleton className="absolute inset-y-1 left-0 w-2/5"/></> : value ?? "—"}
+    </div>
     {hint && <p className="text-xs leading-5 text-muted">{hint}</p>}
   </>;
   return <section className={compact ? "panel flex h-full items-center justify-between p-3 min-[480px]:block sm:p-4" : "panel h-full p-3 sm:px-panel sm:py-4"}>

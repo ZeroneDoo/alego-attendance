@@ -64,7 +64,8 @@ export default function AttendanceSnapshot({ name, detail }: { name: string; det
   const calendarQuery = month ? monthly : today;
 
   return <div className="space-y-4">
-    <Heading title={"Selamat datang, " + name} detail={detail} date={date} />
+    <Heading date={date} />
+    <p className="wrap-anywhere text-sm text-muted"><strong className="text-foreground">{name}</strong> · {detail}</p>
     <Grid layout="metrics">
       <StatCard title="Check-in" icon={LogIn} query={today} tone="emerald" value={clock(entry?.check_in_at)} hint={attendance ? calendarLabel(attendance.calendar.effective_working_day,attendance.calendar.holiday_name) : "Hari ini · WIB"} />
       <StatCard title="Check-out" icon={LogOut} query={today} tone="blue" value={clock(entry?.check_out_at)} hint="Hari ini · WIB" />

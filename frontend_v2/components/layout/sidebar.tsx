@@ -31,14 +31,16 @@ const menuGroup: MenuItem[] = [
   },
   { name: "Audit Trail", href: "/audit-trail", icon: ScrollText },
   {
-    name: "Data Master",
+    name: "Master Data",
     icon: Building2,
     children: [
       { name: "Daftar Divisi", href: "/divisions", icon: Network },
       { name: "Daftar Karyawan", href: "/employees", icon: Users },
+      { name: "Pelanggan", href: "/customers", icon: Building2 },
+      { name: "Kategori Pelanggan", href: "/customer-categories", icon: Network },
+      { name: "Kategori Target", href: "/target-categories", icon: Target },
     ],
   },
-  { name: "Target & Tugas", href: "/targets", icon: Target },
   { name: "Absensi", href: "/attendance", icon: Calendar },
   { name: "Laporan Harian", href: "/daily-reports", icon: FileText },
 ];
@@ -146,12 +148,17 @@ export default function Sidebar({
 }) {
   const groups = [
     { label: "Menu", items: menuGroup },
+    { label: "CRM", items: [
+      { name: "Target", href: "/crm/targets", icon: Target },
+    ] as MenuItem[] },
     { label: "Reporting", items: reporting },
     { label: "General", items: general },
   ].map(group => ({
     ...group,
-    items: group.items.filter(item => "children" in item
-      ? item.children.every(child => pageAccess(child.href, role) === "available")
+    items: group.items.map(item => "children" in item
+      ? { ...item, children: item.children.filter(child => pageAccess(child.href, role) === "available") }
+      : item).filter(item => "children" in item
+      ? item.children.length > 0
       : pageAccess(item.href, role) !== "denied"),
   })).filter(group => group.items.length);
   const hasPending = groups.some(group => group.items.some(item =>

@@ -98,7 +98,9 @@ class ManageLeave
                     }
                 }
                 $this->leaves->save($leave,$days,$actor,$action,$reason);
-                $this->log->record('leave.'.$action,$leave,['version'=>$leave->version]);
+                if ($action !== 'updated' || array_diff_key($leave->getChanges(), ['version' => true])) {
+                    $this->log->record('leave.'.$action,$leave,['version'=>$leave->version]);
+                }
 
                 return $leave->id;
             });

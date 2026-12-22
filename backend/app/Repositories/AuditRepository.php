@@ -24,9 +24,12 @@ final class AuditRepository implements AuditRepositoryInterface
                         ->on('u.id', '=', 'l.subject_id');
                 });
             })
-            ->select('l.id', 'l.event', 'u.name', 'u.role')
+            ->select('l.id', 'l.event', 'l.subject_id', 'l.properties', 'u.name', 'u.role')
             ->selectRaw("$epoch AS occurred")
             ->whereIn('l.event', array_keys($events));
+        if (! empty($filters['action'])) {
+            $query->where('l.event', $filters['action']);
+        }
         if (! empty($filters['date'])) {
             $day = CarbonImmutable::parse($filters['date'], 'Asia/Jakarta');
             $query->whereRaw("$epoch >= ? AND $epoch < ?", [$day->timestamp, $day->addDay()->timestamp]);

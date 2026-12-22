@@ -2,24 +2,25 @@
 
 namespace App\UseCases\Target;
 
-use App\Classes\ApiResponseClass;
 use App\Interfaces\TargetRepositoryInterface;
-use App\Services\ActivityLogService;
+use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class GetTargetDetailUseCase
 {
-    public function __construct(
-        protected TargetRepositoryInterface $targetRepository,
-        protected ActivityLogService $activityLogService
-    ) {}
+    public function __construct(private TargetRepositoryInterface $repo) {}
 
-    public function execute(string $id)
+    public function execute(User $actor, int $id)
     {
-        $data = $this->targetRepository->getById($id);
+        return $this->repo->getById($actor, $id);
+    }
 
-        return ApiResponseClass::sendResponse(
-            $data,
-            'Data Target berhasil diambil'
-        );
+    public function cover(User $actor, int $id)
+    {
+        $path = $this->execute($actor, $id)->cover_path;
+        $disk = Storage::disk('local');
+        abort_unless($path && $disk->exists($path), 404);
+
+        return $disk->response($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

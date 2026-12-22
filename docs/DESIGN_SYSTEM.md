@@ -978,3 +978,11 @@ Detail absensi dan laporan memakai pola Master Data dengan ikon emerald, judul b
 ## 4.7D.2 — Tab absensi
 
 Gunakan tab berbasis peran di halaman Absensi. Modal izin memakai dialog bersama, EmployeePicker dan pratinjau WIB dari server. Izin memakai FileClock amber, Sakit HeartPulse rose dan Cuti CalendarDays violet. Matriks menampilkan label serta ikon Masuk hijau, Keluar biru, Belum check-in slate dan Hari libur abu-abu. Detail pribadi menyajikan tanggal efektif dan riwayat. Lampiran hanya diunduh melalui BFF saat diminta.
+
+### Breadcrumb halaman terautentikasi
+
+Gunakan Breadcrumb dari components/layout/Breadcrumb.tsx di baris aksi halaman. Gunakan ikon Lucide 17 px, teks 14 px, pemisah ChevronRight, induk redup dan h1 semibold dengan aria-current="page". Biarkan segmen membungkus dan aksi rata kanan. Hindari panel tambahan, judul ganda dan deskripsi pengantar. Gunakan nama entitas dari data halaman dan tautkan hanya induk yang tersedia untuk peran aktif. Pertahankan tanggal, tenggat, status dan judul bagian.
+
+### Catatan laporan harian
+
+Pisahkan isi laporan dari bagian Catatan admin dengan ikon MessageSquareText. Formulir admin memakai bg-slate-100, border-slate-200, rounded-control dan p-4. Hubungkan label semibold berikon MessageSquarePlus dengan textarea putih min-h-28, tepi slate dan fokus emerald. Gunakan ikon Send untuk menambah catatan, aksi edit dan batal yang konsisten, serta status proses yang jelas. Karyawan hanya membaca catatan.

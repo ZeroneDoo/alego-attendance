@@ -4,7 +4,6 @@ import { calendarLabel } from "@/features/dashboard/presentation/attendanceDashb
 import { LeaveBadge } from "@/features/leave/presentation/LeaveBadge";
 
 import { LoadingRows, LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
-import { Heading } from "@/features/dashboard/presentation/components/Dashboard";
 import StatCard from "@/features/dashboard/presentation/components/StatCard";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
@@ -146,8 +145,8 @@ export default function EmployeeAttendancePage() {
   const [detail, setDetail] = useState<number>();
   const [notice, setNotice] = useState("");
   return <div className="flex min-w-0 flex-col gap-4">
-    <Heading title="Absensi Saya" detail="Catat jam kerja dan tinjau riwayat kehadiran bulanan." date={data?.date} />
     <section className={card + " flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"}>
+      {data?.date && <p className="w-full text-sm font-medium text-primary-dark">{dateLabel(data.date)} · WIB</p>}
       {today.isError ? <Failure error={today.error} retry={() => void today.refetch()}/> :
         today.isLoading ? <LoadingRows label="Memuat absensi hari ini…" count={3} /> :
         today.isPending ? <p role="status">Data belum tersedia.</p> :

@@ -10,7 +10,7 @@ import AttendanceChart from "./AttendanceChart";
 import { Grid, Heading, Panel, Result } from "./Dashboard";
 import { Gauge, Reports } from "./Reports";
 
-export default function ManagementSummary({ description }: { description: string }) {
+export default function ManagementSummary() {
   const attendance = useAttendanceMonitoring({ per_page: 5 });
   const reports = useReportMonitoring({ per_page: 1 });
   const list = useReportList({ per_page: 5 });
@@ -20,7 +20,7 @@ export default function ManagementSummary({ description }: { description: string
   useDayChange(data?.today);
 
   return <div className="space-y-4">
-    <Heading title="Dashboard" detail={description} date={date} />
+    <Heading date={date} />
     <Grid layout="metrics">
       <StatCard title="Karyawan aktif" icon={Users} tone="violet" query={attendance}
         value={data?.employees.total} hint={day ? calendarLabel(day.effective_working_day,day.holiday) : "Hari ini"} />

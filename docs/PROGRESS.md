@@ -531,3 +531,105 @@ P2 avatar detail diperbaiki dan gambar terverifikasi di browser. 34 tes, TypeScr
 
 ### 4.8C — Penutupan Phase 4
 Implementasi dan QA otomatis dalam cakupan 4.8A/B selesai. Tidak ada penghambat rilis terkonfirmasi yang masih terbuka. Tinjauan kode menunjukkan QueryClient menerima peristiwa online bawaan, melanjutkan kueri tertunda dan dapat memuat ulang kueri aktif yang sudah kedaluwarsa. Monitoring memakai staleTime dan interval 30 detik, retry nonaktif dan polling latar nonaktif. Belum ada bukti cacat yang membenarkan perubahan kode. Verifikasi pemulihan offline dan QA manual lain mengikuti [checklist rilis](qa/RELEASE_CHECKLIST.md). Produksi belum terverifikasi. Pengembangan CRM siap dimulai setelah persetujuan.
+
+### 5.0 — Blueprint CRM
+Tujuh [dokumen CRM](crm/PRD.md) selesai. Rencana memakai kembali targets, target_assignments dan activities dengan proteksi riwayat dan penyelesaian berbasis Activity. Belum ada implementasi atau migrasi. Sebelum 5.1, putuskan hak Customer, kontak wajib, deduplikasi dan sumber riwayat interaksi.
+
+### 5.1 A — Database dan backend
+Migrasi dua tabel, seeder mandiri, API pelanggan/kategori, arsip, validasi duplikat, audit dan logo privat tersedia. SQLite terisolasi lulus 4 tes/69 asersi. Migrasi dan seeder development belum dijalankan.
+
+### 5.1 B — BFF dan frontend
+Handler eksplisit, akses menu per peran, daftar, detail, formulir dan konfirmasi arsip tersedia. Cache TanStack Query dipisahkan per akun dan peran. TypeScript dan lint terarah lulus setelah impor tak terpakai dibersihkan.
+
+### 5.1 C — Validasi terarah
+PHP lint 12 berkas lulus. PHPUnit SQLite :memory: dengan pdo_sqlite diaktifkan untuk proses uji lulus 5 tes/88 asersi. Cakupan termasuk pemilik dan empat role, arsip, kategori, duplikasi, filter, audit, penolakan gambar palsu dan rollback berkas. TypeScript dan ESLint terarah lulus. Kontrak aktual di crm/API.md dan crm/DATABASE.md. Belum diuji di MySQL, browser atau build produksi. Setelah persetujuan, verifikasi backup dan migrasi 2026_12_23_000001_create_customer_tables di development. CustomerCategorySeeder opsional belum dijalankan di development. Uji manual navigasi, logo, konfirmasi duplikat dan arsip lintas peran.
+
+### 5.1 — Migrasi development · 21 Desember 2026
+Laragon lokal absensi-alego, MySQL 8.0.30. Backup privat %LOCALAPPDATA%\Alego\Backups\phase51-20261221-0325\backup.sql (54.200 byte) diverifikasi melalui SHA-256, DDL dan jumlah baris per tabel, tanpa uji pemulihan. Hanya 2026_12_23_000001_create_customer_tables diterapkan. CustomerCategorySeeder dua kali menghasilkan 9 kategori identik, 0 pelanggan. Indeks dan 4 FK RESTRICT terverifikasi. Seluruh 68 baris lama di 35 tabel cocok, 37 tabel akhir dan tanpa migrasi tertunda. MySQL sementara dihentikan kembali. QA UI manual tertunda.
+
+### 5.2 A — Data dan backend
+Migrasi pengembangan tertunda. Rancangan memakai ulang targets dan target_assignments, menambahkan target_categories, kode unik, relasi pelanggan, sampul privat, arsip dan revisi. Mutasi konsolidasi di ManageTargets tanpa rute DELETE. Berikutnya verifikasi migrasi dan keanggotaan di SQLite terisolasi.
+
+### 5.2 B — Keanggotaan dan otorisasi
+Keanggotaan otomatis Employee, akses lintas divisi, proteksi pembuat, penonaktifan dan pengaktifan ulang relasi, kontrol revisi dan arsip tersedia. Tiga uji awal SQLite lulus 72 asersi. Lanjutkan verifikasi data lama dan UI/BFF.
+
+### 5.2 C — BFF dan frontend
+Rute eksplisit, navigasi, kategori, kisi/daftar per pengguna, detail dan anggota tersedia. Pemilih pencarian bersama memakai kandidat Target terbatas. Tipe category_id dilengkapi sesuai respons. Berikutnya catat validasi akhir dan kontrak.
+
+### 5.2 D — Validasi terarah
+SQLite terisolasi lulus 4 tes/85 asersi termasuk migrasi data lama, akses Activity melalui keanggotaan, empat peran, proteksi pembuat, revisi usang dan rollback sampul. PHP lint 23 berkas, 8 tes frontend, TypeScript dan ESLint terarah lulus. Kontrak di docs/crm. Belum diuji di MySQL, browser atau build produksi. Migrasi 2026_12_25_000001_extend_targets_for_crm.php belum diterapkan di development. Verifikasi backup dan assignment lama setelah persetujuan. QA manual berikutnya mencakup kisi/daftar, pemilih anggota, akses sampul, arsip dan pemulihan. Phase 5.3 belum dimulai.
+
+### 5.2 — Migrasi development · 21 Desember 2026
+Laragon lokal absensi-alego MySQL 8.0.30. Backup privat %LOCALAPPDATA%\Alego\Backups\phase52-20261221-113029\backup.sql (59.469 byte, SHA-256 3d46160baf2b17784f6dffb4af618146f47decbb4aea8d274a12329f2613fa73). Pemulihan terisolasi 19552 cocok pada 37 tabel dan 78 baris. Target, assignment dan Activity lama kosong. Migrasi 2026_12_25_000001_extend_targets_for_crm lulus di salinan lalu diterapkan sendiri pada development batch 7. Akhir 38 tabel, tanpa pending. Semua baris lama termasuk autentikasi identik. FK, indeks unik dan kolom sesuai. Salinan mempertahankan indeks tunggal employee_id redundan, development memakai indeks gabungan berawalan employee_id untuk FK yang sama. Kedua layanan sementara dihentikan. QA UI manual tertunda.
+
+### 5.3A A — Skema dan model
+Migrasi 2026_12_26_000001_create_crm_tasks bergantung pada 5.2. Empat tabel baru dan activities.task_id opsional, FK restriktif, SoftDeletes. Belum diterapkan di development. Berikutnya siklus hidup dan izin.
+
+### 5.3A B — Siklus hidup dan izin
+Endpoint Laravel tercakup Target, otorisasi per operasi, label, penugasan, duplikasi dan konversi tersedia. Mutasi mengunci Target dan memeriksa revisi. Validasi berikutnya meliputi hak empat peran dan integritas relasi.
+
+### 5.3A C — Progres, urutan dan Sampah
+Perhitungan di Laravel, urutan per kelompok, penghapusan per batch dan pemulihan bersyarat tersedia. Bukti tidak dibuat oleh API tugas. Berikutnya jalankan pengujian SQLite dan MySQL terisolasi termasuk persaingan revisi.
+
+### 5.3A D — Validasi backend
+SQLite terisolasi lulus regresi Target 4 tes/85 asersi dan pengujian akhir Task 6 tes/156 asersi. MySQL 8.0.30 privat lulus 7 tes/216 asersi termasuk dua koneksi independen, penantian kunci dan penolakan revisi lama. Progres 42,5%, bukti lintas Target, 100% tanpa bukti, hierarki, urutan, Sampah, pemulihan, RBAC dan rollback audit diuji. PHP lint 19 berkas lulus. Instans MySQL QA dihentikan. Migrasi 2026_12_26_000001_create_crm_tasks tertunda di development. Bukti hanya fixture uji sampai 5.4. BFF dan antarmuka 5.3B belum dimulai.
+
+### 5.3B A — Integrasi data Task
+BFF eksplisit, kontrak, service, repository dan hook memakai revision Target serta cache per akun. DELETE dengan allowlist JSON meneruskan revision. Daftar datar dibaca sampai halaman terakhir dengan pemeriksaan revisi.
+5.3B B — Tab daftar pada detail Target, grup status, baris anak, penambahan cepat, status, prioritas, tenggat dan pemicu pemilih anggota/label. Progres memakai nilai Laravel.
+5.3B C — Drawer DialogFrame, checklist, konversi, duplikasi, penugasan, pembuatan dan pemilihan label, konfirmasi Sampah serta pemulihan. API belum menyediakan edit/hapus definisi label atau nama pelaku penghapusan.
+5.3B D — TypeScript, ESLint terarah, 6 tes Node (task-workspace dan target-navigation) serta git diff --check lulus. Pemeriksaan invalidasi bersifat statis. Belum diuji di browser. Migrasi 2026_12_26_000001_create_crm_tasks masih menunggu izin. Setelah migrasi, periksa lintas akun, drawer, konversi, konflik revisi dan pemulihan batch. Pencatatan Activity menunggu 5.4.
+
+### 5.3C — Label dan migrasi development · 21 Desember 2026
+- PATCH dan DELETE definisi label per Target dengan revisi, audit transaksional, BFF, pemilih dan konfirmasi. Pembuat label/Target yang masih anggota serta Admin dan Super Admin berwenang. Tugas aktif dan Sampah tetap utuh.
+- Laragon lokal absensi-alego 8.0.30. Backup privat %LOCALAPPDATA%\Alego\Backups\phase53c-20261221-1516\backup.sql, 58.787 byte, SHA-256 56248D05DB5CE225BE7F72F5343991D47A5702DE12C3D5E06FC5330F1C8D2318. Pemulihan dan migrasi pada instans terpisah 19554 lulus. Target batch 7 dilewati. Hanya 2026_12_26_000001_create_crm_tasks diterapkan (batch 8). Tanpa pending. Isi kolom lama cocok sebelum/sesudah, 33 entri kolom kunci sesuai. Kedua instans dihentikan.
+- SQLite memori 2 tes/62 asersi, Node 6 tes, sintaks 5 PHP, TypeScript dan ESLint terarah lulus. Browser tidak diuji. QA manual setelah menyalakan MySQL lewat Laragon meliputi edit warna, pembatasan anggota dan hapus label lintas tugas.
+
+### 5.4A A — Skema dan siklus Activity
+Migrasi 2026_12_27_000001_extend_crm_activities disiapkan, belum diterapkan ke development. Relasi penugasan lama dipertahankan, penulis asli terpisah dari editor, arsip lunak dan revisi Target dalam transaksi. Berikutnya akses lampiran dan timeline.
+5.4A B — Penyimpanan privat bersama dengan validasi WebP khusus Activity. Batas kumulatif lampiran, pembersihan rollback dan otorisasi melalui kueri visibilitas yang sama.
+5.4A C — Timeline terfilter, penanda tindak lanjut WIB, complete_task melalui ManageTasks dan rekonsiliasi bukti aktif. Berikutnya verifikasi SQLite/MySQL terisolasi.
+5.4A D — SQLite memori 8 tes CRM/200 asersi dan 2 tes lampiran izin/62 asersi. MySQL 8.0.30 privat 19553, 5 tes/141 asersi termasuk dua koneksi, kunci Target dan revisi usang. Instans dihentikan. Filter tanggal akhir inklusif diperbaiki, relasi lama lintas Target disaring. Sintaks 14 berkas PHP lulus. Migrasi 2026_12_27_000001_extend_crm_activities menunggu persetujuan development. BFF dan UI belum dikerjakan.
+
+### 5.4B A — Integrasi Activity
+BFF eksplisit per konteks, multipart dan streaming privat, tipe, service, repository serta hook per akun. Respons Laravel menambah creator terbatas dan read_only melalui eager loading tanpa perubahan skema.
+5.4B B — Timeline bersama, halaman global, filter, paginasi, form WIB dan konfirmasi hapus. Konflik revisi dan hasil ambigu mengunci pengiriman ulang hingga daftar diperiksa.
+5.4B C — Tab Target, detail pelanggan, drawer tugas/subtugas dan Sampah memakai timeline bersama. Lampiran privat, unggahan, pelepasan, URL lokal sementara dan complete_task terintegrasi.
+5.4B D — Validasi selesai. Hasil sebelum interupsi: TypeScript, ESLint implementasi, 13 tes Node dan sintaks tiga PHP lulus. Pemulihan memverifikasi berkas A–C, ESLint tes Activity dan kontrak API/UI. Migrasi 5.4A masih menunggu izin. QA manual sesudah migrasi: akses lintas akun, lampiran privat, penyelesaian atomik dan pembukaan kembali tugas.
+
+### 5.4C.1 — Stabilisasi runtime dan modal
+
+- A. Suspense menaungi pembacaan pathname admin dan sidebar. Detail Customer dan Target memiliki loading lokal saat menunggu params.
+- B. AccountContent dan pemeriksaan identitas mendahului kueri Activity. Kunci tetap per akun dan peran. Pemeriksaan baca saja menunjukkan migrasi extend_crm_activities sudah berjalan di batch 9.
+- C. Customer dan Target memakai badan gulir terpisah dari header dan footer. ESLint awal bersih. Referensi panduan lint ditambahkan ke frontend_v2/AGENTS.md, tetapi docs/skills/nextjs-react-lint-fixes.md tidak ditemukan. Dokumentasi Next.js lokal diperiksa.
+- D. TypeScript, ESLint terarah dan 15 tes Node lulus. QA manual tersisa untuk navigasi dinamis, sesi kedaluwarsa, pergantian akun, gulir, validasi dan fokus dialog bertingkat.
+
+### 5.4C.2 — Audit Trail Operator
+
+- A. Dua salinan token yang sudah dimuat menghasilkan dua auth.logout dalam reproduksi SQLite. Penghapusan kini dibatasi ke token akun dan hanya mencatat satu baris yang benar-benar terhapus. Satu login menghasilkan satu event. Tidak ada duplikasi login yang teramati. Riwayat dan sesi lain dipertahankan.
+- B. Daftar izin mencakup CRM dan izin. Ringkasan event induk memuat perubahan anggota, penugasan, label, subtugas dan jumlah lampiran. Pembaruan tanpa perubahan bisnis tidak menambah audit pada jalur yang diperbaiki. API meneruskan ID numerik dan perubahan terpilih tanpa payload mentah.
+- C. Filter aksi BFF dan UI, badge, detail kode dan perubahan. PHPUnit SQLite memori 17 tes/404 asersi, sintaks 14 berkas PHP, TypeScript dan ESLint terarah lulus. QA manual tersisa untuk tampilan, kombinasi filter, fokus dialog dan dua perangkat di MySQL. Tidak ada perubahan basis data development.
+
+### 5.4C.3 — Tampilan Absensi dan Target
+
+- A. Judul dan tab bergaris bawah untuk kedua peran, tanggal WIB karyawan di kartu hari ini, Catat Manual terpisah dari navigasi minggu dan Koreksi Absensi di kepala informasi.
+- B. Header Target, pencarian, filter lipat dengan jumlah aktif, chip dan reset. Pemilih anggota, paginasi dan preferensi tampilan per akun tetap dipakai.
+- C. Kartu dengan sampul ringkas dan ikon kategori. Tabel enam kolom dengan susunan responsif memakai kembali menu aksi, progres, anggota dan tenggat.
+- D. TypeScript, ESLint tujuh berkas dan 36 tes Node lulus. QA manual belum dilakukan untuk tab sempit, fokus dialog koreksi, filter dan tabel di perangkat seluler.
+
+### 5.4C.4 — Navigasi dan laporan harian
+
+- A. Tab Absensi memakai ID semantik untuk key dan pilihan. Tombol Motion menerima satu elemen pembungkus ikon, label dan garis aktif. Verifikasi konsol masih manual.
+- B. ReportSummary memakai section, grid, dan StatCard yang sama saat memuat dan setelah data tersedia. Skeleton mempertahankan ruang tanggal, batas pengiriman, ringkasan dan nilai KPI.
+- C. Breadcrumb bersama diterapkan pada menu aktif semua peran. Detail memakai data yang tersedia dan tautan daftar dengan izin yang sama. Indikator operasional dan profil dasbor tetap tersedia.
+- D. Catatan bersama memakai ikon, keadaan kosong ringkas dan formulir admin berlatar netral dengan label terhubung, fokus emerald dan status proses. Hak penulis dan akses baca karyawan tetap berlaku.
+- E. TypeScript, ESLint 20 berkas, 39 tes frontend dan git diff --check lulus. QA manual tersisa untuk konsol dan tab Absensi, jarak KPI, navigasi detail panjang, fokus dialog serta catatan lintas peran.
+
+### 5.5A — Ruang kerja tugas dan aktivitas
+
+- A. Riwayat global /activities tersedia dari daftar dan detail Target. Entri sidebar dilepas. Rute, BFF dan timeline kontekstual dipertahankan.
+- B. Detail Target membuka daftar tugas, progres dan anggota. Pencarian mencakup subtugas, filter prioritas dan penugasan serta urutan lokal. Tambah cepat mengikuti kontrak awal todo. Ringkasan, Aktivitas dan Sampah tetap tersedia.
+- C. Drawer tugas dan subtugas memakai dua area gulir pada layar lebar dan satu di ponsel. Timeline tunggal beserta formulir dan lampiran tetap di drawer. Tombol kembali mengarah ke induk bila tersedia.
+- D. Pemeriksaan akun mendahului kueri Target, pilihan dan tugas. Izin tulis memakai keanggotaan dan status arsip. Hasil pencarian terpisah dari hierarki untuk mutasi. Revisi, progres server dan cache per akun dipertahankan.
+- E. Toolbar, grup berwarna, ikon, avatar dan gerak memakai pola bersama. Pintasan Aktivitas ponsel memindahkan fokus ke timeline. Panduan UI CRM diperbarui.
+- F. TypeScript, ESLint 10 berkas, 18 tes Task/Activity/navigasi Target dan git diff --check lulus. QA manual tersisa untuk fokus dan gulir drawer, permintaan timeline, lampiran, konflik revisi, penyelesaian dan pembukaan kembali setelah bukti terakhir dihapus.

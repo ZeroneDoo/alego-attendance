@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from "react";
-import { CalendarDays } from "lucide-react";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
+import { CalendarDays, LayoutDashboard } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -22,13 +23,10 @@ export function Result({ query, children, compact }: { query: Source; children: 
   </>;
 }
 
-export function Heading({ title, detail, date }: { title: string; detail: string; date?: string }) {
+export function Heading({ date }: { date?: string }) {
   const { fadeUp } = usePatterns();
   return <motion.header {...fadeUp} className="flex flex-wrap items-center justify-between gap-2">
-    <div className="min-w-0 wrap-anywhere">
-      <h1 className="page-title">{title}</h1>
-      <p className="mt-1 text-sm text-slate-600">{detail}</p>
-    </div>
+    <Breadcrumb icon={LayoutDashboard} title="Dasbor" />
     {date && <div className="flex items-center gap-2 rounded-control border border-border bg-card px-3 py-2 text-label font-medium">
       <CalendarDays size={16} className="text-primary-dark" />{dateLabel(date)} · WIB
     </div>}

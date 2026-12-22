@@ -1,11 +1,11 @@
 "use client";
 
 import { WeekPanel, HolidayPanel } from "./CalendarPanels";
-import { Clock, Save } from "lucide-react";
+import { Clock, Save, Settings } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import { primary, secondary } from "@/components/ui/Button";
-import { Heading } from "@/features/dashboard/presentation/components/Dashboard";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -43,7 +43,7 @@ export default function WorkSchedulePage() {
   const changed = hours && fields.some(([key]) => hours[key] !== current?.[key]);
 
   return <div className="space-y-5">
-    <Heading title="Pengaturan" detail="Kelola jadwal kerja seluruh karyawan." />
+    <Breadcrumb icon={Settings} group="Sistem" title="Pengaturan" />
     <div role="group" aria-label="Bagian pengaturan" className="flex w-fit max-w-full gap-1 rounded-xl border border-border bg-card p-1 shadow-sm">
       {["Jam Kerja", "Hari Kerja", "Hari Libur"].map(name =>
         <motion.button key={name} {...press} aria-pressed={name === tab} disabled={save.isPending}

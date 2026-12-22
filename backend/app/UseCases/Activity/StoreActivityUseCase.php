@@ -31,7 +31,8 @@ class StoreActivityUseCase
             $request->target_assignment_id
         );
 
-        if ((string) $assignment->employee_id !== (string) $employee->id) {
+        if ($assignment->removed_at || $assignment->target->archived_at || $assignment->target->target_value === null ||
+            (string) $assignment->employee_id !== (string) $employee->id) {
             return ApiResponseClass::sendError(
                 'Kamu tidak memiliki akses ke target ini',
                 403

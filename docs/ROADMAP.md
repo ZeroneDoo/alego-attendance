@@ -31,7 +31,7 @@ Version 1.0.0 | 14 Desember 2026 | Draft for Review
 | 2 Data Master | Employee, Division, automatic code, avatar, audit | Foundation developed; not retested |
 | 3 Attendance | Camera/GPS, watermark, check-in/out, calendar, monitoring | Continue development |
 | 4 Schedule & Daily Report | UI-R1–R4 dan laporan tiga peran tersedia. Ekstensi mengikuti urutan di bawah | Perencanaan ekstensi |
-| 5 Target & Activity | Collective target, assignment, activity, contribution and progress | Planned |
+| 5 CRM | [Blueprint](crm/PRD.md) dan [urutan 5.1–5.8](crm/ROADMAP.md) | 5.2 diimplementasikan, migrasi development 5.2 tertunda |
 | 6 Dashboard | Three role dashboards, summary API | Planned |
 | 7 Reporting | Three report types, filters, summary, Excel/PDF, BFF binary | Planned |
 | 8 QA & Release | Integration/E2E/security/responsive/performance, migration, UAT, deploy | Planned |
@@ -61,7 +61,7 @@ Edge cases: camera/GPS denied or timeout, low accuracy warning (policy TBD), upl
 - [x] 4.6–4.7 Daily Report dashboards, admin monitoring, notes list and textarea, create and author-only edit/delete
 - [x] Shared Skeleton, safe plain-text rendering and targeted per-report notes cache invalidation
 - [ ] Collective target creation and assignment
-- [ ] Activity without approval; accurate progress beyond 100%
+- [ ] Activity tanpa persetujuan dan progres CRM 0–100% berdasarkan bobot setara Task utama.
 - [ ] Three role dashboards
 - [ ] Attendance, Daily Report and Target reporting
 - [ ] Excel and PDF export
@@ -73,7 +73,7 @@ Edge cases: camera/GPS denied or timeout, low accuracy warning (policy TBD), upl
 ## Post-MVP
 Event Planning: confirmed future fields name, location, date, requirements. Proposed description, PIC, assigned employees, budget, checklist, timeline, progress, attachments. Separate entities events, event_assignments, event_requirements, event_checklists, event_attachments; no MVP migration. Work Management may group target and event types.
 
-Customer Management: customer data/contact/history/notes/ownership. Individual Target: per-person goals and configurable target type. Other possibilities: reminders, advanced analytics, scheduled reporting, shifts, division schedules, PWA, event calendar, marketing analysis. All outside current MVP.
+Customer Management masuk lingkup 5.1. Tetap di luar MVP saat ini yakni Individual Target, pengingat, analitik lanjutan, laporan terjadwal, shift, jadwal per divisi, PWA, kalender acara dan analisis pemasaran.
 
 ## Release blockers
 See [PRD open decisions](PRD.md#9-risks-assumptions-dan-open-decisions). No actual code, migrations or tests executed for this documentation.

@@ -4,9 +4,11 @@ import { Skeleton, LoadingRegion, TableSkeleton } from "@/components/ui/Skeleton
 import Summary from "./components/AttendanceSummary";
 import { useState } from "react";
 import { LeaveBadge } from "@/features/leave/presentation/LeaveBadge";
-import { CalendarOff, LogIn, LogOut, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { CalendarPlus, CalendarOff, LogIn, LogOut, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import MonitoringFilters, { field } from "@/features/shared/presentation/MonitoringFilters";
-import { Heading } from "@/features/dashboard/presentation/components/Dashboard";
+import { primary } from "@/components/ui/Button";
+import { motion } from "motion/react";
+import { usePatterns } from "@/components/ui/motion";
 import type { AttendanceMonitoring } from "../data/types/attendance.type";
 import { useAttendanceMonitoring } from "./hooks/useAttendances";
 import { useDayChange } from "./hooks/useDayChange";
@@ -81,6 +83,7 @@ function SummaryLoading() {
 }
 
 function Monitoring({ today }: { today: string }) {
+  const { press } = usePatterns();
   const [selected, setSelected] = useState("");
   const date = selected || today;
   const [filters, setFilters] = useState(initialFilters);
@@ -113,12 +116,14 @@ function Monitoring({ today }: { today: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <button aria-label="Minggu sebelumnya" className={secondary} disabled={first < "1000-01-08"}
             onClick={() => select(shiftDate(date, -7))}><ChevronLeft size={16}/></button>
-          <button className={secondary} onClick={()=>setManual({date})}>Catat manual</button>
           <button className={secondary} onClick={() => select(today)}>Minggu ini</button>
           <button aria-label="Minggu berikutnya" className={secondary} disabled={first > "9999-12-18"}
             onClick={() => select(shiftDate(date, 7))}><ChevronRight size={16}/></button>
         </div>
         <span className="text-xs font-medium sm:text-sm">{dateLabel(first)} – {dateLabel(shiftDate(first, 6))}</span>
+        <motion.button {...press} className={primary+" max-sm:w-full"} onClick={()=>setManual({date})}>
+          <CalendarPlus size={16}/>Catat Manual
+        </motion.button>
       </div>
       {query.isError ? <Failure error={query.error} retry={() => void query.refetch()}/> :
         query.isLoading ? <TableSkeleton columns={8} label="Memuat absensi…" /> :
@@ -153,7 +158,6 @@ export default function AdminAttendancePage() {
   useDayChange(server.data?.data.today);
   const today = server.data?.data.today;
   return <div className="flex min-w-0 flex-col gap-4">
-    <Heading title="Absensi Karyawan" detail="Pilih tanggal untuk melihat ringkasan dan jam kerja dalam WIB." />
     {server.isError ? <Failure error={server.error} retry={() => void server.refetch()}/> :
       today ? <Monitoring today={today}/> : server.isLoading ? <>
         <LoadingRegion label="Memuat tanggal hari ini…" className={card + " flex flex-wrap justify-between gap-3 p-4"}>

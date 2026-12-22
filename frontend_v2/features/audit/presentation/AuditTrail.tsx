@@ -2,6 +2,7 @@
 
 import { useContext, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { Eye, ScrollText } from "lucide-react";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +10,21 @@ import { Modal } from "@/components/ui/Modal";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { listAudit, type AuditFilters, type AuditItem } from "../data/audit";
 
-const initial = { page: 1, search: "", date: "", module: "" };
+const initial = { page: 1, search: "", date: "", module: "", action: "" };
+
+function actionColor(event: string) {
+  const action = event.split(".").at(-1);
+  switch (action) {
+    case "failed": case "delete": case "deleted": case "cancelled": case "revoked":
+      return "bg-rose-50 text-rose-800";
+    case "archive": case "archived": case "logout":
+      return "bg-amber-50 text-amber-900";
+    case "login": case "create": case "created": case "restore": case "restored":
+      return "bg-pale-green text-primary-dark";
+    default:
+      return "bg-blue-50 text-blue-800";
+  }
+}
 
 export default function AuditTrail() {
   const user = useContext(CurrentUser);
@@ -22,17 +37,14 @@ export default function AuditTrail() {
     retry: false,
   });
 
-  return <div className="min-w-0 space-y-5">
-    <header>
-      <h1 className="page-title">Audit Trail</h1>
-      <p className="mt-1 text-sm text-muted">Riwayat aktivitas aplikasi dalam waktu Indonesia Barat.</p>
-    </header>
+  return <div className="min-w-0 space-y-4">
+    <Breadcrumb icon={ScrollText} group="Monitoring" title="Audit Trail" />
     <section className="panel min-w-0 overflow-hidden">
-      <form className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-[1fr_11rem_12rem_auto_auto]"
+      <form className="grid gap-3 border-b border-border p-4 sm:grid-cols-2 xl:grid-cols-[1fr_10rem_9rem_1fr_auto_auto]"
         onSubmit={event => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          setFilters({ page: 1, search: String(form.get("search")).trim(), date: String(form.get("date")), module: String(form.get("module")) });
+          setFilters({ page: 1, search: String(form.get("search")).trim(), date: String(form.get("date")), module: String(form.get("module")), action: String(form.get("action")) });
         }}
         onReset={() => setFilters(initial)}>
         <input name="search" className="field min-w-0 px-3" aria-label="Cari aktivitas atau pelaku" placeholder="Cari aktivitas atau pelaku" maxLength={100}/>
@@ -40,6 +52,11 @@ export default function AuditTrail() {
         <select className="field min-w-0 px-3" name="module" aria-label="Modul">
           <option value="">Semua modul</option>
           {(data?.modules ?? (filters.module ? [filters.module] : [])).map(name => <option key={name}>{name}</option>)}
+        </select>
+        <select className="field min-w-0 px-3" name="action" aria-label="Aksi">
+          <option value="">Semua aksi</option>
+          {Object.entries(data?.actions ?? (filters.action ? { [filters.action]: "Memuat aksi…" } : {}))
+            .map(([code, label]) => <option key={code} value={code}>{label}</option>)}
         </select>
         <Button type="submit">Terapkan</Button>
         <Button type="reset" variant="secondary">Reset</Button>
@@ -62,7 +79,9 @@ export default function AuditTrail() {
                     <div className="text-xs font-normal capitalize text-muted">{item.role?.replace("_"," ")}</div>
                   </td>
                   <td className="px-4 py-3">{item.module}</td>
-                  <td className="px-4 py-3">{item.summary}<div className="text-xs text-muted">{item.event}</div></td>
+                  <td className="px-4 py-3"><span className={"inline-block rounded-control px-2 py-1 text-xs font-medium " + actionColor(item.event)}>
+                    {item.summary}
+                  </span></td>
                   <td className="px-4 py-3"><button className="rounded-control p-2 text-primary-dark hover:bg-pale-green"
                     aria-label={"Detail " + item.summary} onClick={() => setSelected(item)}><Eye size={17}/></button></td>
                 </tr>)}
@@ -80,10 +99,16 @@ export default function AuditTrail() {
     </section>
     {selected && <Modal title="Detail aktivitas" description={selected.module} icon={ScrollText} close={() => setSelected(null)}>
       <dl className="divide-y divide-border text-sm">
-        {[["Waktu WIB",selected.time],["Pelaku",selected.actor],["Peran saat ini",selected.role?.replace("_"," ")],["Jenis aktivitas",selected.event],["Ringkasan",selected.summary]].map(([label,value]) =>
+        {[["Waktu WIB",selected.time],["Pelaku",selected.actor],["Peran saat ini",selected.role?.replace("_"," ")],["Kode event",selected.event],["ID subjek",selected.subject_id],["Ringkasan",selected.summary]].map(([label,value]) =>
           <div key={label} className="grid grid-cols-[7rem_1fr] gap-3 py-3">
             <dt className="text-muted">{label}</dt><dd className="min-w-0 break-words font-medium">{value ?? "Tidak tercatat"}</dd>
           </div>)}
+        {selected.changes.map(change => <div key={change.label} className="grid grid-cols-[7rem_1fr] gap-3 py-3">
+          <dt className="text-muted">{change.label}</dt>
+          <dd className="min-w-0 break-words"><span className="sr-only">Sebelum </span>{change.before}
+            <span aria-hidden> → </span><span className="sr-only">Sesudah </span><strong>{change.after}</strong>
+          </dd>
+        </div>)}
       </dl>
     </Modal>}
   </div>;

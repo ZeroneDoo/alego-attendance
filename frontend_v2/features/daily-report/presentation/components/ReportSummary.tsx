@@ -19,18 +19,16 @@ export default function ReportSummary({ data }: { data?: ReportMonitoring }) {
     (data?.summary.exempt ? "xl:grid-cols-7" : data?.obligation === "optional" ? "xl:grid-cols-5" : "xl:grid-cols-6");
   const cards = ["total" as const, ...summaryStatuses(data)];
   const { stagger, item } = usePatterns();
-  if (!data) return <LoadingRegion label="Memuat ringkasan laporan" className={grid}>
-    {cards.map(name => <div className="panel p-3" key={name}>
-      <Skeleton className="h-8 w-8" /><Skeleton className="mt-2 h-11 w-4/5" />
-    </div>)}
-  </LoadingRegion>;
-  const values = totals(data);
-  return <section aria-label="Ringkasan laporan" className="space-y-3">
-    <p className="text-sm text-slate-600">{dateLabel(data.date)} · {data.deadline_at
-      ? "Batas pengiriman " + clock(data.deadline_at) + " WIB" : "Batas waktu tidak diketahui"} · Wajib terkirim {data.metrics.required_submitted}/{data.metrics.required} ({percent(data.metrics.percentage)})</p>
-    <motion.div {...stagger} className={grid}>
+  const values = data ? totals(data) : [];
+  return <section aria-label="Ringkasan laporan" className="flex flex-col gap-3">
+    {data ? <p className="text-sm text-slate-600">{dateLabel(data.date)} · {data.deadline_at
+      ? "Batas pengiriman " + clock(data.deadline_at) + " WIB" : "Batas waktu tidak diketahui"} · Wajib terkirim {data.metrics.required_submitted}/{data.metrics.required} ({percent(data.metrics.percentage)})</p> :
+      <LoadingRegion label="Memuat ringkasan laporan" className="flex flex-wrap gap-x-2">
+        <Skeleton className="h-5 w-36"/><Skeleton className="h-5 w-48"/><Skeleton className="h-5 w-52"/>
+      </LoadingRegion>}
+    <motion.div {...stagger} className={grid} aria-busy={!data}>
       {cards.map((title, i) => <motion.div key={title} custom={i} variants={item}>
-        <StatCard title={title === "total" ? "Total karyawan" : labels[title][0]} value={values[i]}
+        <StatCard loading={!data} title={title === "total" ? "Total karyawan" : labels[title][0]} value={values[i]}
           icon={presentation[title][0]} tone={presentation[title][1]} />
       </motion.div>)}
     </motion.div>

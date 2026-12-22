@@ -165,6 +165,54 @@ class AccountTest extends TestCase
         $this->assertSame($count, DB::table('employees')->count());
     }
 
+    public function test_operator_audit_pagination_filters_and_private_properties(): void
+    {
+        $operator = $this->account('operator');
+        $this->withToken($operator->createToken('test')->plainTextToken);
+        $events = ['customer.created', 'customer_category.updated', 'target.created', 'target_category.archived',
+            'task.create', 'task.assign', 'task.duplicate', 'task.delete', 'task.restore', 'label.updated',
+            'activity.created', 'leave.created', 'leave.updated', 'leave.cancelled', 'account.update', 'task.move'];
+        foreach ($events as $event) {
+            \App\Models\ActivityLog::create(['user_id'=>$operator->id, 'subject_id'=>'13', 'event'=>$event,
+                'properties'=>['token'=>'PRIVATE', 'attachment'=>'PRIVATE', 'email'=>'PRIVATE', 'gps'=>'PRIVATE',
+                    'changes'=>['old'=>['role'=>'PRIVATE', 'status'=>'todo'], 'new'=>['role'=>'admin', 'status'=>'completed']]],
+                'created_at'=>'2025-01-01 00:00:00']);
+        }
+        $path = '/api/audit-trail';
+        $ids = [];
+        foreach ([1, 2] as $page) {
+            $items = $this->getJson($path.'?page='.$page)->assertOk()->assertDontSee('PRIVATE')
+                ->assertJsonPath('data.total', 16)->json('data.items');
+            $ids = array_merge($ids, array_column($items, 'id'));
+        }
+        $this->assertCount(16, array_unique($ids));
+        $this->getJson($path.'?action=task.move&module=Tugas')->assertOk()->assertJsonPath('data.total', 1)
+            ->assertJsonPath('data.items.0.subject_id', '13')->assertJsonPath('data.items.0.changes.0.after', 'Selesai');
+        $this->getJson($path.'?action=private.raw')->assertUnprocessable();
+    }
+
+    public function test_one_audit_row_per_session_even_with_stale_logout(): void
+    {
+        $user = $this->account('operator');
+        $user->update(['password' => $password = bin2hex(random_bytes(16))]);
+        $credentials = ['email' => $user->email, 'password' => $password];
+        $first = $this->loginToken($credentials);
+        $this->assertSame(1, DB::table('activity_logs')->where('event', 'auth.login')->count());
+        $second = $this->loginToken($credentials);
+        $stale = $user->tokens()->oldest('id')->firstOrFail();
+        auth()->forgetGuards();
+        $this->withToken($first)->postJson('/api/auth/logout')->assertOk();
+        app(\App\Services\ApplicationSessions::class)->logout($user->withAccessToken($stale));
+        $this->assertSame(1, DB::table('activity_logs')->where('event', 'auth.logout')->count());
+        auth()->forgetGuards();
+        $this->withToken($second)->getJson('/api/audit-trail?module=Autentikasi')->assertOk()
+            ->assertJsonCount(3, 'data.items')->assertJsonPath('data.total', 3);
+        $this->postJson('/api/auth/logout')->assertOk();
+        foreach (['auth.login', 'auth.logout'] as $event) {
+            $this->assertSame(2, DB::table('activity_logs')->where('event', $event)->count());
+        }
+    }
+
     public function test_login_and_profile_status(): void
     {
         foreach (User::ROLES as $role) {

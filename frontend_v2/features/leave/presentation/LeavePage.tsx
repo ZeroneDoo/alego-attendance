@@ -5,7 +5,6 @@ import { Button, primary } from "@/components/ui/Button";
 import { Failure } from "@/components/ui/Failure";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";
-import { Heading } from "@/features/dashboard/presentation/components/Dashboard";
 import StatCard from "@/features/dashboard/presentation/components/StatCard";
 import DivisionFilter from "@/features/shared/presentation/DivisionFilter";
 import { dateLabel } from "@/features/attendance/presentation/attendance";
@@ -30,7 +29,7 @@ export default function LeavePage({ actor }: { actor: Access }) {
   const page = query.data?.records;
   return <motion.div {...fadeUp} className="min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <Heading title={manage ? "Izin & Cuti" : "Riwayat Izin & Cuti"} detail={manage ? "Catatan terkonfirmasi berdasarkan hari kerja efektif." : "Lihat tanggal efektif dan status izin Anda."} />
+      <p className="text-sm text-muted">{manage ? "Catatan terkonfirmasi berdasarkan hari kerja efektif." : "Lihat tanggal efektif dan status izin Anda."}</p>
       {manage && <motion.button {...press} className={primary} onClick={() => open({ kind:"create" })}><Plus size={16}/>Tambah izin</motion.button>}
     </div>
     {manage && <div className="grid gap-3 sm:grid-cols-3">{types.map(type => {
