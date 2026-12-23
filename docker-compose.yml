@@ -12,24 +12,43 @@ x-laravel: &laravel
   <<: *service
   image: alego-attendance-php:${IMAGE_TAG:-5.5.0}
   networks: [api, database, outbound]
-  environment:
+
+  environment: &laravel-env
+    # Application
+    APP_NAME: Alego
     APP_ENV: production
     APP_DEBUG: "false"
     APP_KEY: ${APP_KEY:?Set APP_KEY}
     APP_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL}
+
+    # Logging
     LOG_CHANNEL: stderr
     LOG_LEVEL: warning
+
+    # Database
     DB_CONNECTION: mysql
     DB_HOST: db
+    DB_PORT: "3306"
     DB_DATABASE: ${MYSQL_DATABASE:-alego}
     DB_USERNAME: ${MYSQL_USER:-alego}
     DB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+
+    # Authentication
+    AUTH_MODE: ${AUTH_MODE:?Set AUTH_MODE}
+    AUTH_EXCHANGE_SECRET: ${AUTH_EXCHANGE_SECRET:?Set AUTH_EXCHANGE_SECRET}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}
+
+    # Cache and session
     CACHE_STORE: database
     SESSION_DRIVER: database
     QUEUE_CONNECTION: sync
+    FILESYSTEM_DISK: local
+
+    # Attendance
     ATTENDANCE_FONT_PATH: ${ATTENDANCE_FONT_PATH:-/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf}
     ATTENDANCE_NOMINATIM_URL: ${ATTENDANCE_NOMINATIM_URL:-}
     ATTENDANCE_NOMINATIM_USER_AGENT: ${ATTENDANCE_NOMINATIM_USER_AGENT:-Alego-Attendance/1.0}
+
   volumes:
     - uploads:/var/www/html/storage/app
     - ./docker/php/production.ini:/usr/local/etc/php/conf.d/zz-production.ini:ro
@@ -63,6 +82,26 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+      
+  bootstrap:
+    <<: *laravel
+    profiles: ["setup"]
+    restart: "no"
+    pull_policy: never
+
+    environment:
+      <<: *laravel-env
+
+      ALEGO_BOOTSTRAP_EMAIL: ${ALEGO_BOOTSTRAP_EMAIL:-}
+      ALEGO_BOOTSTRAP_PASSWORD: ${ALEGO_BOOTSTRAP_PASSWORD:-}
+      ALEGO_BOOTSTRAP_OPERATOR_EMAIL: ${ALEGO_BOOTSTRAP_OPERATOR_EMAIL:-}
+      ALEGO_BOOTSTRAP_DEMO: "false"
+
+    command: ["php", "artisan", "db:seed", "--force"]
+
+    depends_on:
+      db:
+        condition: service_healthy
 
   scheduler:
     <<: *laravel
@@ -91,23 +130,44 @@ services:
       timeout: 5s
       retries: 5
 
-  frontend:
-    <<: *service
-    image: alego-attendance-frontend:${IMAGE_TAG:-5.5.0}
-    build: ./frontend_v2
-    networks: [web]
-    ports: ["127.0.0.1:3100:3000"]
-    environment:
-      NEXTAUTH_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL}
-      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}
-      LARAVEL_API_URL: http://backend
-    depends_on:
-      backend: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/session').then(r=>process.exit(r.ok?0:1))"]
-      interval: 20s
-      timeout: 5s
-      retries: 5
+    frontend:
+      <<: *service
+      image: alego-attendance-frontend:${IMAGE_TAG:-5.5.0}
+      build: ./frontend_v2
+
+      networks: [web]
+
+      ports:
+        - "127.0.0.1:3100:3000"
+
+      environment:
+        NODE_ENV: production
+
+        # Authentication
+        AUTH_MODE: ${AUTH_MODE:?Set AUTH_MODE}
+        AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+        AUTH_EXCHANGE_SECRET: ${AUTH_EXCHANGE_SECRET:?Set AUTH_EXCHANGE_SECRET}
+
+        # NextAuth
+        NEXTAUTH_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL}
+        NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}
+
+        # Google OAuth
+        GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}
+        GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET}
+
+        # Internal Laravel API
+        LARAVEL_API_URL: http://backend
+
+      depends_on:
+        backend:
+          condition: service_healthy
+
+      healthcheck:
+        test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/session').then(r=>process.exit(r.ok?0:1))"]
+        interval: 20s
+        timeout: 5s
+        retries: 5
 
 networks:
   web: {}
