@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { recentActivities } from "@/data/mock-data";
-import type { ActivityStatus } from "@/types";
+import type { ActivityStatus } from "@/lib/types";
 
 const statusStyles: Record<ActivityStatus, string> = {
   Completed: "bg-[#e5f7ee] text-[#087a50]",

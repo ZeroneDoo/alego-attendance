@@ -1,14 +1,13 @@
 "use client";
 
+import { primary, secondary } from "@/components/ui/Button";
+import { DialogFrame } from "@/components/ui/Modal";
+import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import React, { useState } from "react";
 import {
-  X,
+  X, Mail, UserRound,
   Users,
   Save,
-  User,
-  Mail,
-  Lock,
-  ShieldCheck,
   Building2,
   Briefcase,
   Phone,
@@ -23,6 +22,7 @@ interface EmployeeFormModalProps {
   onSubmit: (data: CreateEmployeeRequest) => Promise<void>;
   initialData?: Employee | null;
   divisions: Division[];
+  loadDivisions?:()=>void;
   mode: "create" | "edit";
   isSubmitting?: boolean;
   submitError?: string | null;
@@ -33,16 +33,12 @@ export default function EmployeeFormModal({
   onClose,
   onSubmit,
   initialData,
-  divisions,
+  divisions, loadDivisions,
   mode,
   isSubmitting = false,
   submitError = null,
 }: EmployeeFormModalProps) {
-  const initialRole = initialData?.user.role === "admin" ||
-    initialData?.user.role === "employee"
-    ? initialData.user.role
-    : "";
-
+  const canAssignAdmin = React.useContext(CurrentUser)?.role === "super_admin";
   const initialJoinDate = initialData?.join_date
     ? initialData.join_date.split("T")[0]
     : "";
@@ -50,14 +46,13 @@ export default function EmployeeFormModal({
   const [formData, setFormData] = useState<CreateEmployeeRequest>({
     name: initialData?.user.name ?? "",
     email: initialData?.user.email ?? "",
-    password: "",
-    role: initialRole,
+    role: initialData?.user.role==="admin"?"admin":"employee",
+    is_active: initialData?.user.is_active===false?"0":"1",
     division_id: initialData?.division?.id ?? "",
     position: initialData?.position ?? "",
     phone: initialData?.phone ?? "",
     avatar: null,
     join_date: initialJoinDate,
-    is_active: initialData?.user.is_active ?? true,
   });
 
   if (!isOpen) return null;
@@ -68,135 +63,80 @@ export default function EmployeeFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+    <DialogFrame close={onClose} busy={isSubmitting} className="max-w-xl">
+      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white sticky top-0 z-10">
+        <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border bg-white sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+            <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Users className="w-5 h-5" />
             </div>
-            <h2 className="font-bold text-slate-900 text-base">
-              {mode === "create" ? "Tambah Karyawan & Akun Baru" : "Edit Karyawan"}
+            <h2 id={titleId} className="font-semibold text-foreground text-section">
+              {mode === "create" ? "Tambah Karyawan" : "Edit Karyawan"}
             </h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            aria-label="Tutup"
+            onClick={dismiss}
             disabled={isSubmitting}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-2 text-muted hover:text-foreground rounded-control hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body (Scrollable) */}
-        <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-panel flex flex-col gap-5 overflow-y-auto">
 
-          {/* Section 1: Informasi Akun Login (Tabel Users) */}
-          <div className="flex flex-col gap-3 pb-4 border-b border-slate-100">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-              1. Informasi Akun Login (Users)
-            </span>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Nama Lengkap */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  Nama Lengkap <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Contoh: Alex Morgan"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Email */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  Email (Login) <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="email"
-                    required
-                    placeholder="alex@worktrack.io"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-                  />
-                </div>
-              </div>
+          <section className="flex flex-col gap-2 text-sm">
+            <strong className="text-label text-primary-dark">Akun karyawan</strong>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid min-w-0 gap-1.5 text-label font-medium">Nama lengkap
+                <span className="relative"><UserRound size={16} className="absolute left-3 top-3 text-muted"/>
+                  <input name="name" required maxLength={100} className="field w-full pl-10 pr-3" autoComplete="off" value={formData.name} onChange={e=>setFormData({...formData,name:e.target.value})}/>
+                </span>
+              </label>
+              <label className="grid min-w-0 gap-1.5 text-label font-medium">Email Google
+                <span className="relative"><Mail size={16} className="absolute left-3 top-3 text-muted"/>
+                  <input name="email" required maxLength={100} type="email" className="field w-full pl-10 pr-3" autoComplete="off" value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})}/>
+                </span>
+              </label>
+              {canAssignAdmin && <label className="grid gap-1.5 text-label font-medium">Peran
+                <select name="role" className="field px-3" value={formData.role} onChange={e=>setFormData({...formData,role:e.target.value==="admin"?"admin":"employee"})}>
+                  <option value="employee">Karyawan</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>}
+              <label className="grid gap-1.5 text-label font-medium">Status akun
+                <select name="is_active" className="field px-3" value={formData.is_active} onChange={e=>setFormData({...formData,is_active:e.target.value==="1"?"1":"0"})}>
+                  <option value="1">Aktif</option><option value="0">Nonaktif</option>
+                </select>
+              </label>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Password */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  Password {mode === "create" ? <span className="text-red-500">*</span> : <span className="text-slate-400 font-normal">(Opsional)</span>}
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="password"
-                    required={mode === "create"}
-                    placeholder={mode === "edit" ? "Kosongkan jika tidak diubah" : "••••••••"}
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-                  />
-                </div>
-              </div>
-
-              {/* Role Akun */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">Role Akun</label>
-                <div className="relative">
-                  <ShieldCheck className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                  <select
-                    value={formData.role}
-                    onChange={(e) => setFormData({ ...formData, role: e.target.value as "admin" | "employee" })}
-                    disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer appearance-none"
-                  >
-                    <option hidden value="">Pilih Role</option>
-                    <option value="employee">Employee</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 2: Profil Kepegawaian (Tabel Employees) */}
-          <div className="flex flex-col gap-3 pt-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
-              2. Data Profil Kepegawaian (Employees)
+            {initialData && formData.email.trim().toLowerCase()!==initialData.user.email.toLowerCase() &&
+              <label className="flex items-start gap-2 rounded-control bg-amber-50 p-3 text-xs text-amber-950">
+                <input required type="checkbox" key={formData.email}/>Saya sudah memeriksa alamat baru. Tautan Google akan dihapus dan semua sesi dicabut.
+              </label>}
+            <p className="text-xs text-muted">{initialData?.employee_code || "Kode karyawan dibuat otomatis."}</p>
+          </section>
+          {formData.role === "employee" && <div className="flex flex-col gap-3 pt-1">
+            <span className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
+              Profil kepegawaian
             </span>
 
             {/* Baris 1: Divisi & Posisi/Jabatan */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">Divisi</label>
+                <label className="text-label font-medium text-slate-700">Divisi</label>
                 <div className="relative">
                   <Building2 className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <select
-                    value={formData.division_id ?? ""}
+                    required aria-label="Divisi" value={formData.division_id ?? ""}
                     onChange={(e) => setFormData({ ...formData, division_id: e.target.value ?? "" })}
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all cursor-pointer appearance-none"
+                    className="w-full pl-10 pr-3.5 py-2 field transition-colors cursor-pointer appearance-none"
                   >
                     <option hidden value="">Pilih Divisi</option>
                     {divisions.map((division) => (
@@ -205,20 +145,21 @@ export default function EmployeeFormModal({
                       </option>
                     ))}
                   </select>
+                  {loadDivisions&&<button type="button" className="text-xs text-primary-dark" onClick={loadDivisions}>Muat divisi lain</button>}
                 </div>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">Posisi / Jabatan</label>
+                <label className="text-label font-medium text-slate-700">Posisi / Jabatan</label>
                 <div className="relative">
                   <Briefcase className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     placeholder="Software Engineer"
-                    value={formData.position ?? ""}
+                    required aria-label="Jabatan" value={formData.position ?? ""}
                     onChange={(e) => setFormData({ ...formData, position: e.target.value })}
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full pl-10 pr-3.5 py-2 field transition-colors"
                   />
                 </div>
               </div>
@@ -227,7 +168,7 @@ export default function EmployeeFormModal({
             {/* Baris 2: No. Telepon & Tanggal Bergabung (Grid 2 Kolom) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">No. Telepon</label>
+                <label className="text-label font-medium text-slate-700">No. Telepon</label>
                 <div className="relative">
                   <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
@@ -236,44 +177,30 @@ export default function EmployeeFormModal({
                     value={formData.phone ?? ""}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full pl-10 pr-3.5 py-2 field transition-colors"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-700">Tanggal Bergabung</label>
+                <label className="text-label font-medium text-slate-700">Tanggal Bergabung</label>
                 <div className="relative">
                   <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <input
                     type="date"
-                    value={formData.join_date ?? ""}
+                    required aria-label="Tanggal bergabung" value={formData.join_date ?? ""}
                     onChange={(e) => setFormData({ ...formData, join_date: e.target.value })}
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                    className="w-full pl-10 pr-3.5 py-2 field transition-colors"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Status Aktif Karyawan / User */}
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200/60 mt-1">
-              <div>
-                <span className="text-xs font-semibold text-slate-800 block">Status Akun & Karyawan</span>
-                <span className="text-[11px] text-slate-500">Non-aktif berarti user tidak bisa login ke sistem.</span>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.is_active}
-                  onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                  disabled={isSubmitting}
-                  className="sr-only peer"
-                />
-                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-              </label>
-            </div>
-          </div>
+            <label className="grid gap-1 text-label">Avatar (opsional)
+              <input type="file" className="field w-full p-2" accept="image/jpeg,image/png,image/webp" onChange={e=>setFormData({...formData,avatar:e.target.files?.[0]})}/>
+            </label>
+          </div>}
 
           {submitError && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-100 text-xs text-red-600">
@@ -285,23 +212,23 @@ export default function EmployeeFormModal({
           <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 mt-2">
             <button
               type="button"
-              onClick={onClose}
+              onClick={dismiss}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
+              className={secondary}
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className={primary}
             >
               <Save className="w-3.5 h-3.5" />
               <span>{isSubmitting ? "Menyimpan..." : "Simpan"}</span>
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </div>}
+    </DialogFrame>
   );
 }

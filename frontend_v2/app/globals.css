@@ -1,27 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --primary-dark: #064b35;
-  --primary: #087a50;
-  --secondary: #16885e;
+  --primary: #059669;
+  --primary-dark: #047857;
+  --secondary: var(--primary);
   --light-green: #63b99a;
-  --pale-green: #dcefe6;
-  --bg: #f3f5f3;
-  --card: #ffffff;
-  --text: #151a17;
-  --text-secondary: #89938d;
-  --border: #e8ece9;
-
-  /* Sidebar (Donezo style) */
-  --sidebar-bg: #f3f5f3;
-  --sidebar-text: #111111;
-  --sidebar-muted: #89918f;
-  --sidebar-green: #008b55;
-  --sidebar-green-dark: #064b35;
-  --sidebar-hover-bg: rgba(0, 139, 85, 0.07);
+  --pale-green: #ecfdf5;
+  --bg: #f5f6f7;
+  --card: #fff;
+  --text: #111827;
+  --text-secondary: #64748b;
+  --border: #e5e7eb;
 }
 
 @theme inline {
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-modal: 20px;
+  --spacing-control: 40px;
+  --spacing-panel: 20px;
+  --text-page: clamp(1.625rem, 2vw, 1.75rem);
+  --text-section: 1.0625rem;
+  --text-kpi: 2rem;
+  --text-label: 0.8125rem;
+  --shadow-panel: 0 2px 5px rgb(17 24 39 / 0.04);
+  --ease-alego: cubic-bezier(0.16, 1, 0.3, 1);
   --color-background: var(--bg);
   --color-card: var(--card);
   --color-foreground: var(--text);
@@ -37,6 +40,7 @@
 body {
   background: var(--bg);
   color: var(--text);
+  font-size: 14px;
   font-family: Arial, Helvetica, sans-serif;
 }
 
@@ -55,4 +59,57 @@ body {
 ::-webkit-scrollbar-thumb {
   background: #c9d4cd;
   border-radius: 8px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-card border border-border bg-card shadow-panel;
+  }
+  .page-title {
+    @apply text-page font-semibold leading-tight tracking-tight text-foreground;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .field {
+    @apply min-h-control rounded-control border border-border bg-card text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none;
+  }
+  .nav-item {
+    @apply relative flex h-control w-full items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-background hover:text-foreground;
+  }
+  .nav-item[data-active=true] {
+    @apply bg-pale-green font-semibold text-primary-dark;
+  }
+  .nav-item[data-active=true]::before {
+    content: "";
+    @apply absolute left-0 h-5 w-0.5 rounded-full bg-primary;
+    animation: indicator 250ms var(--ease-alego);
+  }
+  .nav-item:disabled {
+    @apply cursor-not-allowed bg-transparent text-muted;
+  }
+  .icon-control {
+    @apply grid size-control shrink-0 cursor-pointer place-items-center rounded-control border border-border bg-card text-slate-600 hover:bg-background;
+  }
+}
+
+@keyframes indicator {
+  from { transform: scaleY(0); opacity: 0; }
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+body:has(dialog:modal), body:has(dialog:modal) main {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item[data-active=true]::before { animation: none; }
+  :is(aside, header, main, dialog) *, aside {
+    transition-duration: 0s !important;
+    animation: none !important;
+  }
 }

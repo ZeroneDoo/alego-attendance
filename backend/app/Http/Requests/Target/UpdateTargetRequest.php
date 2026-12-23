@@ -2,19 +2,11 @@
 
 namespace App\Http\Requests\Target;
 
-use App\Http\Requests\ApiFormRequest;
-
-class UpdateTargetRequest extends ApiFormRequest
+class UpdateTargetRequest extends StoreTargetRequest
 {
     public function rules(): array
     {
-        return [
-            'title' => 'sometimes|required|string|max:255',
-            'description' => 'sometimes|nullable|string',
-            'target_value' => 'sometimes|required|numeric|gt:0',
-            'unit' => 'sometimes|required|string|max:50',
-            'start_date' => 'sometimes|required|date',
-            'end_date' => 'sometimes|required|date|after_or_equal:start_date',
-        ];
+        return ['revision' => 'required|integer|min:1', 'start_date' => 'sometimes|required|date_format:Y-m-d',
+            'end_date' => 'nullable|date_format:Y-m-d'] + parent::rules();
     }
 }

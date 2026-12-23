@@ -2,27 +2,17 @@
 
 namespace App\UseCases\Target;
 
-use App\Classes\ApiResponseClass;
+use App\Http\Resources\TargetResource;
 use App\Interfaces\TargetRepositoryInterface;
-use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 
 class GetAllTargetsUseCase
 {
-    public function __construct(
-        protected TargetRepositoryInterface $targetRepository,
-        protected ActivityLogService $activityLogService
-    ) {}
+    public function __construct(private TargetRepositoryInterface $repo) {}
 
-    public function execute(Request $request)
+    public function execute(Request $request, array $filters)
     {
-        $limit = $request->query('limit', 10);
-
-        $data = $this->targetRepository->index($limit);
-
-        return ApiResponseClass::sendResponse(
-            $data,
-            'Data Target berhasil diambil'
-        );
+        return $this->repo->index($request->user(), $filters)
+            ->through(fn ($target) => (new TargetResource($target))->resolve($request));
     }
 }

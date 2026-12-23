@@ -1,0 +1,16 @@
+*
+!app/
+!components/
+!data/
+!features/
+!lib/
+!providers/
+!public/
+!package.json
+!package-lock.json
+!next.config.ts
+!proxy.ts
+!tsconfig.json
+**/.env*
+**/*.key
+**/*.pem

@@ -21,7 +21,8 @@ class DeleteActivityUseCase
 
         $employee = $request->user()->employee;
 
-        if (!$employee || (string) $activity->assignment->employee_id !== (string) $employee->id) {
+        if (!$employee || $activity->task_id || $activity->assignment->removed_at || $activity->assignment->target->archived_at ||
+            (string) $activity->assignment->employee_id !== (string) $employee->id) {
             return ApiResponseClass::sendError(
                 'Kamu tidak memiliki akses ke activity ini',
                 403

@@ -1,6 +1,8 @@
 
 "use client";
 
+import { secondary } from "@/components/ui/Button";
+import { DialogFrame } from "@/components/ui/Modal";
 import { X, Network, Calendar, CheckCircle2, XCircle } from "lucide-react";
 import type { Division } from "../../data/types/division.type";
 
@@ -28,30 +30,31 @@ export default function DivisionDetailModal({
     : "-";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+    <DialogFrame close={onClose} className="max-w-md">
+      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
+        <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+            <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Network className="w-5 h-5" />
             </div>
-            <h2 className="font-bold text-slate-900 text-base">
+            <h2 id={titleId} className="font-semibold text-foreground text-section">
               Detail Divisi
             </h2>
           </div>
 
           <button
             type="button"
-            onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+            aria-label="Tutup"
+            onClick={dismiss}
+            className="p-2 text-muted hover:text-foreground rounded-control hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 flex flex-col gap-4 text-sm">
+        <div className="p-4 sm:p-panel flex flex-col gap-4 text-sm">
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">
+            <span className="text-xs text-muted font-medium uppercase tracking-wide">
               Nama Divisi
             </span>
             <span className="font-semibold text-slate-900 text-base">
@@ -60,7 +63,7 @@ export default function DivisionDetailModal({
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">
+            <span className="text-xs text-muted font-medium uppercase tracking-wide">
               Deskripsi
             </span>
             <p className="text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs leading-relaxed">
@@ -70,7 +73,7 @@ export default function DivisionDetailModal({
 
           <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">
+              <span className="text-xs text-muted font-medium uppercase tracking-wide">
                 Status
               </span>
 
@@ -88,7 +91,7 @@ export default function DivisionDetailModal({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">
+              <span className="text-xs text-muted font-medium uppercase tracking-wide">
                 Dibuat Pada
               </span>
               <span className="flex items-center gap-1 text-xs text-slate-700 font-medium mt-1">
@@ -102,13 +105,13 @@ export default function DivisionDetailModal({
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
           <button
             type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors"
+            onClick={dismiss}
+            className={secondary}
           >
             Tutup
           </button>
         </div>
-      </div>
-    </div>
+      </div>}
+    </DialogFrame>
   );
 }

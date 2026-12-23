@@ -1,60 +1,35 @@
-// import { NextRequest, NextResponse } from "next/server";
+import NextAuth from "next-auth";
+import {NextRequest,NextResponse} from "next/server";
+import {authOptions} from "@/lib/auth";
+import {authMode,exchange} from "@/lib/identity";
 
-// const API_URL = process.env.API_URL;
+type Context={params:Promise<{nextauth:string[]}>};
 
-// export async function POST(request: NextRequest) {
-//     try {
-//         const body = await request.json();
+async function handle(request:NextRequest,context:Context){
+  const mode=authMode();
+  const unavailable=()=>NextResponse.json({error:"Unavailable",url:new URL("/login?error=Unavailable",process.env.NEXTAUTH_URL || request.nextUrl.origin).href},{status:503,headers:{"Cache-Control":"private, no-store"}});
+  if(!mode)return unavailable();
+  const {nextauth:[action,provider]}=await context.params;
+  if((provider==="credentials"&&mode==="google")||(provider==="google"&&mode==="credentials")){
+    return NextResponse.json({error:"AccessDenied"},{status:403});
+  }
+  const start=action==="signin"&&provider==="google";
+  if(start && (request.method!=="POST"||request.nextUrl.search))return unavailable();
+  try{
+    const response:Response=await NextAuth(request,context,authOptions(mode));
+    if(start){
+      const location=response.headers.get("location")??(await response.clone().json()).url;
+      const destination=new URL(location);
+      if(destination.origin==="https://accounts.google.com"){
+        const nonce=destination.searchParams.get("nonce");
+        if(!nonce||!destination.searchParams.has("state")||!destination.searchParams.has("code_challenge"))return unavailable();
+        await exchange("internal/auth/google/start",{nonce});
+      }
+    }
+    response.headers.set("Cache-Control","private, no-store");
+    response.headers.set("Referrer-Policy","no-referrer");
+    return response;
+  }catch{return unavailable()}
+}
 
-//         const response = await fetch(`${API_URL}/api/login`, {
-//             method: "POST",
-//             headers: {
-//                 Accept: "application/json",
-//                 "Content-Type": "application/json",
-//             },
-//             body: JSON.stringify(body),
-//             cache: "no-store",
-//         });
-
-//         const result = await response.json();
-
-//         if (!response.ok) {
-//             return NextResponse.json(result, {
-//                 status: response.status,
-//             });
-//         }
-
-//         const token = result.data.token;
-
-//         const res = NextResponse.json({
-//             success: true,
-//             message: result.message,
-//             data: {
-//                 user: result.data.user,
-//             },
-//         });
-
-//         res.cookies.set("auth_token", token, {
-//             httpOnly: true,
-//             secure: process.env.NODE_ENV === "production",
-//             sameSite: "lax",
-//             path: "/",
-//             maxAge: 60 * 60 * 24 * 7,
-//         });
-
-//         return res;
-
-//     } catch {
-//         return NextResponse.json(
-//             {
-//                 success: false,
-//                 message: "Tidak dapat terhubung ke server",
-//             },
-//             { status: 500 }
-//         );
-//     }
-// }
-
-import { handlers } from "@/lib/api/auth";
-
-export const { GET, POST } = handlers;
+export { handle as GET, handle as POST };

@@ -15,7 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WorkTrack - Employee Performance Management",
+  icons: { icon: "/imgs/icon.png", apple: "/imgs/icon.png" },
+  title: "Alego - Employee Performance Management",
   description:
     "Internal company CRM and Employee Performance Management System",
 };

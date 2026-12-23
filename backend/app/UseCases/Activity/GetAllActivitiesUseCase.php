@@ -18,7 +18,8 @@ class GetAllActivitiesUseCase
     {
         $limit = $request->query('limit', 10);
 
-        $data = $this->activityRepository->index($limit);
+        $actor = $request->user();
+        $data = $this->activityRepository->index($limit, $actor->role === 'employee' ? $actor->employee->id : null);
 
         return ApiResponseClass::sendResponse(
             $data,

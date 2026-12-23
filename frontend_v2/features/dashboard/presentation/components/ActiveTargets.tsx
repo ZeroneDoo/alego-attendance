@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { activeTargets } from "@/data/mock-data";
-import type { TargetStatus } from "@/types";
+import type { TargetStatus } from "@/lib/types";
 
 const statusStyles: Record<TargetStatus, string> = {
   "In Progress": "bg-[#dcefe6] text-[#087a50]",

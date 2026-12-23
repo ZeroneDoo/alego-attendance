@@ -1,7 +1,6 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CreateEmployeeRequest } from "../../data/types/employee.type";
-import { employeeKeys } from "./employee.keys";
 import { employeeRepository } from "../../data/repositories/employee.repository";
 
 export function useCreateEmployee() {
@@ -11,10 +10,7 @@ export function useCreateEmployee() {
         mutationFn: (data: CreateEmployeeRequest) =>
             employeeRepository.create(data),
 
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: employeeKeys.all,
-            });
-        },
+        retry: false,
+        onSettled: () => queryClient.invalidateQueries(),
     });
 }

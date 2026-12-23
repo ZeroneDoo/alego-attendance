@@ -1,13 +1,23 @@
 
-import { apiRequest, ApiResponse } from "@/lib/api/http";
 import type { CreateEmployeeRequest, Employee, EmployeeQueryParams, UpdateEmployeeRequest } from "../types/employee.type";
-import { PaginatedResponse } from "@/types";
+import { PaginatedResponse } from "@/lib/types";
+import { bffRequest } from "@/lib/api/bff-client";
+import type { ApiResponse } from "@/lib/types/api-response";
 
 const PATH = '/employees'
 
+function profileForm(data: UpdateEmployeeRequest) {
+    const form = new FormData();
+    for (const [key,value] of Object.entries(data)) {
+        if (data.role === "admin" && !["name", "email", "role", "is_active"].includes(key)) continue;
+        if (value != null) form.append(key,value);
+    }
+    return form;
+}
+
 export const employeeService = {
     getAll: (params?: EmployeeQueryParams) =>
-        apiRequest<ApiResponse<PaginatedResponse<Employee>>>(
+        bffRequest<ApiResponse<PaginatedResponse<Employee>>>(
             PATH,
             {
                 method: "GET",
@@ -16,7 +26,7 @@ export const employeeService = {
         ),
 
     getById: (id: string) =>
-        apiRequest<ApiResponse<Employee>>(
+        bffRequest<ApiResponse<Employee>>(
             `${PATH}/${id}`,
             {
                 method: "GET",
@@ -24,28 +34,23 @@ export const employeeService = {
         ),
 
     create: (data: CreateEmployeeRequest) =>
-        apiRequest<ApiResponse<Employee>>(
+        bffRequest<ApiResponse<Employee>>(
             PATH,
             {
                 method: "POST",
-                body: JSON.stringify(data),
+                body: profileForm(data),
             }
         ),
 
     update: (id: string, data: UpdateEmployeeRequest) =>
-        apiRequest<ApiResponse<Employee>>(
+        bffRequest<ApiResponse<Employee>>(
             `${PATH}/${id}`,
             {
                 method: "PUT",
-                body: JSON.stringify(data),
+                body: profileForm(data),
             }
         ),
 
-    delete: (id: string) =>
-        apiRequest<ApiResponse<null>>(
-            `${PATH}/${id}`,
-            {
-                method: "DELETE",
-            }
-        ),
+    lifecycle: (id: string, restore: boolean) =>
+        bffRequest<ApiResponse<Employee>>(PATH + "/" + id + (restore ? "/restore" : "/archive"), {method:"POST",body:"{}"}),
 };

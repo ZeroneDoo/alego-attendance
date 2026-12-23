@@ -6,6 +6,7 @@ use App\Classes\ApiResponseClass;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Interfaces\AuthRepositoryInterface;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -33,7 +34,9 @@ class AuthController extends Controller
                 $e->errors()
             );
         } catch (\Throwable $e) {
-            return ApiResponseClass::throw($e);
+            Log::error('Authentication request failed', ['type' => $e::class]);
+
+            return ApiResponseClass::sendError('Layanan autentikasi gagal.', 500);
         }
     }
 
@@ -47,7 +50,9 @@ class AuthController extends Controller
                 'Logout berhasil'
             );
         } catch (\Throwable $e) {
-            return ApiResponseClass::throw($e);
+            Log::error('Authentication request failed', ['type' => $e::class]);
+
+            return ApiResponseClass::sendError('Layanan autentikasi gagal.', 500);
         }
     }
 
@@ -61,7 +66,9 @@ class AuthController extends Controller
                 'Data user berhasil diambil'
             );
         } catch (\Throwable $e) {
-            return ApiResponseClass::throw($e);
+            Log::error('Authentication request failed', ['type' => $e::class]);
+
+            return ApiResponseClass::sendError('Layanan autentikasi gagal.', 500);
         }
     }
 }

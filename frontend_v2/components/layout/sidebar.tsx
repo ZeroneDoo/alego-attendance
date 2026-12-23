@@ -1,192 +1,134 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
+import { usePatterns } from "@/components/ui/motion";
+import Brand from "@/components/layout/Brand";
 import { useState } from "react";
+import { pageAccess } from "@/lib/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Target,
-  Calendar,
+  LayoutDashboard, Activity, Gauge, HeartPulse, TriangleAlert, ScrollText,
+  Calendar, FileText, Target, PieChart, Settings,
   Building2,
-  BarChart3,
-  FileText,
-  Settings,
-  HelpCircle,
-  LogOut,
   X,
   ChevronDown,
   Network,
   Users,
-  PieChart,
+  type LucideIcon,
 } from "lucide-react";
 
-const menuGroup = [
+const menuGroup: MenuItem[] = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
-    name: "Data Master",
+    name: "Monitoring", icon: Activity,
+    children: [
+      { name: "Analitik Trafik", href: "/monitoring/traffic", icon: Activity },
+      { name: "Performa API", href: "/monitoring/performance", icon: Gauge },
+      { name: "Kesehatan Sistem", href: "/monitoring/health", icon: HeartPulse },
+      { name: "Error & Anomali", href: "/monitoring/anomalies", icon: TriangleAlert },
+    ],
+  },
+  { name: "Audit Trail", href: "/audit-trail", icon: ScrollText },
+  {
+    name: "Master Data",
     icon: Building2,
     children: [
       { name: "Daftar Divisi", href: "/divisions", icon: Network },
       { name: "Daftar Karyawan", href: "/employees", icon: Users },
+      { name: "Pelanggan", href: "/customers", icon: Building2 },
+      { name: "Kategori Pelanggan", href: "/customer-categories", icon: Network },
+      { name: "Kategori Target", href: "/target-categories", icon: Target },
     ],
   },
-  { name: "Target & Tugas", href: "/targets", icon: Target },
-  { name: "Attendance", href: "/attendance", icon: Calendar },
-  {
-    name: "Reporting",
-    icon: FileText,
-    children: [
-      { name: "Laporan Kinerja", href: "/reports", icon: PieChart },
-      { name: "Analitik Pemasaran", href: "/marketing-analytics", icon: BarChart3 },
-    ],
-  },
+  { name: "Absensi", href: "/attendance", icon: Calendar },
+  { name: "Laporan Harian", href: "/daily-reports", icon: FileText },
 ];
 
-const generalGroup = [
-  { name: "Settings", href: "/settings", icon: Settings },
-  { name: "Help", href: "/help", icon: HelpCircle },
-  { name: "Logout", href: "#", icon: LogOut },
-];
+const reporting: MenuLink[] = [{ name: "Laporan Kinerja", href: "/reports", icon: PieChart }];
+const general: MenuLink[] = [{ name: "Settings", href: "/settings", icon: Settings }];
+
+type MenuLink = { name: string; href: string; icon: LucideIcon };
+type MenuItem = MenuLink | { name: string; icon: LucideIcon; children: MenuLink[] };
 
 function NavGroup({
+  role,
   label,
   items,
   collapsed,
+  onExpand,
   onNavigate,
 }: {
+  role: string;
   label: string;
-  items: any[];
+  items: MenuItem[];
   collapsed: boolean;
+  onExpand?: () => void;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
   const [openSubMenus, setOpenSubMenus] = useState<{ [key: string]: boolean }>({});
 
-  const toggleSubMenu = (name: string) => {
-    if (collapsed) return;
-    setOpenSubMenus((prev) => ({ ...prev, [name]: !prev[name] }));
-  };
+  const { collapse } = usePatterns();
+  const compact = collapsed ? " justify-center px-0" : "";
 
   return (
     <div>
-      {!collapsed && (
-        <p className="mb-3 px-4 text-[12px] font-normal uppercase tracking-[0.04em] text-[color:var(--sidebar-muted)]">
-          {label}
-        </p>
-      )}
+      {!collapsed && <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wider text-muted">{label}</p>}
       <div className="flex flex-col gap-1">
-        {items.map((item) => {
+        {items.map(item => {
           const Icon = item.icon;
-          const hasChildren = item.children && item.children.length > 0;
-
-          const isChildActive = hasChildren
-            ? item.children.some(
-                (child: any) =>
-                  pathname === child.href || pathname.startsWith(child.href)
-              )
-            : false;
-
-          const active =
-            pathname === item.href ||
-            (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
-            isChildActive;
-
-          const isOpen = openSubMenus[item.name] || isChildActive;
-
-          if (hasChildren) {
-            return (
-              <div key={item.name} className="flex flex-col">
-                <button
-                  onClick={() => toggleSubMenu(item.name)}
-                  title={collapsed ? item.name : undefined}
-                  className={`relative flex h-11 w-full items-center gap-[14px] px-4 text-[16px] rounded-xl transition-colors duration-200 text-left ${
-                    collapsed ? "justify-center px-0" : ""
-                  } ${
-                    active
-                      ? "font-semibold text-[color:var(--sidebar-green)]"
-                      : "font-normal text-[color:var(--sidebar-muted)] hover:bg-[color:var(--sidebar-hover-bg)] hover:text-[color:var(--sidebar-text)]"
-                  }`}
-                >
-                  {active && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-[4px] rounded-r-md bg-[color:var(--sidebar-green)] z-20" />
-                  )}
-                  <Icon
-                    className={`h-5 w-5 shrink-0 ${
-                      active ? "text-[color:var(--sidebar-green)]" : ""
-                    }`}
-                    strokeWidth={2}
-                  />
-                  {!collapsed && <span className="truncate flex-1">{item.name}</span>}
-                  {!collapsed && (
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  )}
-                </button>
-
-                {/* Sub-menu items tanpa titik hijau di sebelah kanan */}
-                {!collapsed && isOpen && (
-                  <div className="flex flex-col pl-4 pr-3 py-1 gap-1">
-                    {item.children.map((child: any) => {
-                      const ChildIcon = child.icon;
-                      const childActive = pathname === child.href;
-                      return (
-                        <Link
-                          key={child.name}
-                          href={child.href}
-                          onClick={onNavigate}
-                          className={`flex h-9 items-center gap-2.5 rounded-xl px-3 text-[14px] transition-colors duration-150 ${
-                            childActive
-                              ? "font-medium text-[color:var(--sidebar-green)] bg-[color:var(--sidebar-hover-bg)]"
-                              : "text-[color:var(--sidebar-muted)] hover:text-[color:var(--sidebar-text)] hover:bg-[color:var(--sidebar-hover-bg)]"
-                          }`}
-                        >
-                          {ChildIcon && (
-                            <ChildIcon
-                              className={`h-4 w-4 shrink-0 ${
-                                childActive ? "text-[color:var(--sidebar-green)]" : ""
-                              }`}
-                            />
-                          )}
-                          <span className="truncate">{child.name}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
+          if ("children" in item) {
+            const active = item.children.some(child => pathname.startsWith(child.href));
+            const open = !collapsed && (openSubMenus[item.name] ?? active);
+            return <div key={item.name}>
+              <button
+                aria-expanded={open}
+                aria-label={item.name}
+                title={collapsed ? item.name : undefined}
+                onClick={() => {
+                  if (collapsed) onExpand?.();
+                  setOpenSubMenus(prev => ({ ...prev, [item.name]: !open }));
+                }}
+                data-active={active && !open}
+                className={"nav-item cursor-pointer" + compact}
+              >
+                <Icon size={18} />
+                {!collapsed && <>
+                  <span className="flex-1 truncate">{item.name}</span>
+                  <ChevronDown size={16} className={"transition-transform " + (open ? "rotate-180" : "")} />
+                </>}
+              </button>
+              <div inert={!open}>
+                <AnimatePresence initial={false}>
+                  {open && <motion.div {...collapse} className="overflow-hidden">
+                    <div className="ml-5 space-y-1 border-l border-border py-1 pl-2">
+                      {item.children.map(child => {
+                        const ChildIcon = child.icon;
+                        return <Link key={child.href} href={child.href} onClick={onNavigate}
+                          aria-current={pathname === child.href ? "page" : undefined}
+                          data-active={pathname === child.href} className="nav-item h-9 gap-2 text-label">
+                          <ChildIcon size={18} />
+                          {child.name}
+                        </Link>;
+                      })}
+                    </div>
+                  </motion.div>}
+                </AnimatePresence>
               </div>
-            );
+            </div>;
           }
 
-          // Menu biasa tanpa anak
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              onClick={onNavigate}
-              title={collapsed ? item.name : undefined}
-              className={`relative flex h-11 items-center gap-[14px] px-4 text-[16px] rounded-xl transition-colors duration-200 ${
-                collapsed ? "justify-center px-0" : ""
-              } ${
-                active
-                  ? "font-semibold text-[color:var(--sidebar-green)]"
-                  : "font-normal text-[color:var(--sidebar-muted)] hover:bg-[color:var(--sidebar-hover-bg)] hover:text-[color:var(--sidebar-text)]"
-              }`}
-            >
-              {active && (
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-7 w-[4px] rounded-r-md bg-[color:var(--sidebar-green)] z-20" />
-              )}
-              <Icon
-                className={`h-5 w-5 shrink-0 ${
-                  active ? "text-[color:var(--sidebar-green)]" : ""
-                }`}
-                strokeWidth={2}
-              />
-              {!collapsed && <span className="truncate">{item.name}</span>}
-            </Link>
-          );
+          const content = <><Icon size={18} />{!collapsed && <span className="truncate">{item.name}</span>}</>;
+          if (pageAccess(item.href, role) === "pending") {
+            return <button key={item.href} disabled title={item.name + " — Dalam pengembangan"}
+              aria-label={item.name + ", dalam pengembangan"} className={"nav-item" + compact}>{content}</button>;
+          }
+          const active = pathname === item.href || pathname.startsWith(item.href + "/");
+          return <Link key={item.href} href={item.href} onClick={onNavigate}
+            aria-current={active ? "page" : undefined} aria-label={item.name}
+            title={collapsed ? item.name : undefined} data-active={active}
+            className={"nav-item" + compact}>{content}</Link>;
         })}
       </div>
     </div>
@@ -194,80 +136,71 @@ function NavGroup({
 }
 
 export default function Sidebar({
+  role,
   collapsed,
   onClose,
+  onExpand,
 }: {
+  onExpand?: () => void;
+  role: string;
   collapsed: boolean;
   onClose?: () => void;
 }) {
+  const groups = [
+    { label: "Menu", items: menuGroup },
+    { label: "CRM", items: [
+      { name: "Target", href: "/crm/targets", icon: Target },
+    ] as MenuItem[] },
+    { label: "Reporting", items: reporting },
+    { label: "General", items: general },
+  ].map(group => ({
+    ...group,
+    items: group.items.map(item => "children" in item
+      ? { ...item, children: item.children.filter(child => pageAccess(child.href, role) === "available") }
+      : item).filter(item => "children" in item
+      ? item.children.length > 0
+      : pageAccess(item.href, role) !== "denied"),
+  })).filter(group => group.items.length);
+  const hasPending = groups.some(group => group.items.some(item =>
+    !("children" in item) && pageAccess(item.href, role) === "pending"));
   return (
-    <>
-      {onClose && (
-        <div
-          onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity duration-300 lg:hidden animate-in fade-in"
-        />
-      )}
-
       <aside
-        className={`fixed inset-y-0 left-0 z-50 h-full transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 ${
+        className={`flex h-full flex-col border-r border-border bg-card transition-[width] duration-250 ease-alego ${
           collapsed ? "w-[80px]" : "w-[240px]"
         }`}
       >
         <div
-          className={`my-3 ml-3 flex h-[calc(100%-24px)] flex-col overflow-hidden rounded-[20px] bg-[color:var(--sidebar-bg)] shadow-2xl lg:shadow-none transition-all duration-300 ${
-            collapsed ? "p-3" : "p-5"
+          className={`flex h-full flex-col overflow-hidden ${
+            collapsed ? "px-2" : "px-3"
           }`}
         >
           <div
-            className={`flex items-center ${
+            className={`flex h-16 shrink-0 items-center px-2 ${
               collapsed ? "justify-center" : "justify-between"
             }`}
           >
-            {collapsed ? (
-              <div className="flex h-10 w-10 items-center justify-center">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--sidebar-green)] text-white">
-                  <span className="h-3 w-3 rounded-full border-2 border-white" />
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--sidebar-green)] text-white">
-                  <span className="h-3 w-3 rounded-full border-2 border-white" />
-                </div>
-                <span className="text-[22px] font-semibold text-[#111111]">
-                  Donezo
-                </span>
-              </div>
-            )}
+            <Brand collapsed={collapsed} />
             {!collapsed && onClose && (
               <button
-                onClick={onClose}
-                className="rounded-lg p-1 text-[color:var(--sidebar-muted)] hover:bg-black/5 lg:hidden"
+                aria-label="Tutup navigasi" onClick={onClose}
+                className="rounded-lg p-1 text-muted hover:bg-black/5 lg:hidden"
               >
                 <X className="h-5 w-5" />
               </button>
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pt-6">
-            <NavGroup
-              label="Menu"
-              items={menuGroup}
-              collapsed={collapsed}
-              onNavigate={onClose}
-            />
-            <div className="mt-7">
-              <NavGroup
-                label="General"
-                items={generalGroup}
-                collapsed={collapsed}
-                onNavigate={onClose}
-              />
-            </div>
+          <div className="flex-1 overflow-y-auto overflow-x-hidden pt-4">
+            {groups.map(({ label, items }, index) => (
+              <div key={label} className={index ? "mt-6" : undefined}>
+                <NavGroup label={label} items={items} role={role} collapsed={collapsed}
+                  onExpand={onExpand} onNavigate={onClose} />
+              </div>
+            ))}
+            {!collapsed && hasPending && <p className="mt-5 px-3 pb-4 text-xs leading-5 text-muted">Menu nonaktif masih dalam pengembangan.</p>}
+
           </div>
         </div>
       </aside>
-    </>
   );
 }

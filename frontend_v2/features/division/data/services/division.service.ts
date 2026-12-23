@@ -1,18 +1,17 @@
 
-import { apiRequest } from "@/lib/api/http";
-
 import type {
-    ApiResponse,
     Division,
     CreateDivisionRequest,
     UpdateDivisionRequest,
     DivisionQueryParams,
 } from "../types/division.type";
-import { PaginatedResponse } from "@/types";
+import { PaginatedResponse } from "@/lib/types";
+import { bffRequest } from "@/lib/api/bff-client";
+import { ApiResponse } from "@/lib/types/api-response";
 
 export const divisionService = {
     getAll: (params?: DivisionQueryParams) =>
-        apiRequest<ApiResponse<PaginatedResponse<Division>>>(
+        bffRequest<ApiResponse<PaginatedResponse<Division>>>(
             "/divisions",
             {
                 method: "GET",
@@ -21,7 +20,7 @@ export const divisionService = {
         ),
 
     getById: (id: string) =>
-        apiRequest<ApiResponse<Division>>(
+        bffRequest<ApiResponse<Division>>(
             `/divisions/${id}`,
             {
                 method: "GET",
@@ -29,7 +28,7 @@ export const divisionService = {
         ),
 
     create: (data: CreateDivisionRequest) =>
-        apiRequest<ApiResponse<Division>>(
+        bffRequest<ApiResponse<Division>>(
             "/divisions",
             {
                 method: "POST",
@@ -38,7 +37,7 @@ export const divisionService = {
         ),
 
     update: (id: string, data: UpdateDivisionRequest) =>
-        apiRequest<ApiResponse<Division>>(
+        bffRequest<ApiResponse<Division>>(
             `/divisions/${id}`,
             {
                 method: "PUT",
@@ -47,7 +46,7 @@ export const divisionService = {
         ),
 
     delete: (id: string) =>
-        apiRequest<ApiResponse<null>>(
+        bffRequest<ApiResponse<null>>(
             `/divisions/${id}`,
             {
                 method: "DELETE",

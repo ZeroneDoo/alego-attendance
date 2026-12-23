@@ -28,9 +28,3 @@ export interface DivisionQueryParams {
     page?: number;
     per_page?: number;
 }
-
-export interface ApiResponse<T> {
-    success: boolean;
-    message: string;
-    data: T;
-}

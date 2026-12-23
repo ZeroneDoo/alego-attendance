@@ -1,10 +1,6 @@
-import PlaceholderPage from "@/components/shared/placeholder-page";
+import AccountContent from "@/components/layout/account-content";
+import WorkSchedulePage from "@/features/work-schedule/presentation/WorkSchedulePage";
 
 export default function Page() {
-  return (
-    <PlaceholderPage
-      title="Settings"
-      description="Configure your organization and application preferences."
-    />
-  );
+  return <AccountContent><WorkSchedulePage /></AccountContent>;
 }

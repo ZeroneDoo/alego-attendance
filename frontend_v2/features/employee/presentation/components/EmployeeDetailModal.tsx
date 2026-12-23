@@ -1,5 +1,9 @@
 "use client";
 
+import { secondary } from "@/components/ui/Button";
+import Image from "next/image";
+import { avatarPath } from "../../data/avatar";
+import { DialogFrame } from "@/components/ui/Modal";
 import { X, Users, Mail, Phone, Calendar, Briefcase, Building, Shield, CheckCircle2, XCircle } from "lucide-react";
 import type { Employee } from "../../data/types/employee.type";
 
@@ -15,6 +19,7 @@ export default function EmployeeDetailModal({
   employee,
 }: EmployeeDetailModalProps) {
   if (!isOpen || !employee) return null;
+  const avatar = avatarPath(employee.avatar);
 
   const date = new Date(employee.join_date ?? "");
 
@@ -27,34 +32,38 @@ export default function EmployeeDetailModal({
     : "-";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+    <DialogFrame close={onClose} className="max-w-lg">
+      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white sticky top-0 z-10">
+        <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border bg-white sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+            <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Users className="w-5 h-5" />
             </div>
-            <h2 className="font-bold text-slate-900 text-base">Detail Karyawan</h2>
+            <h2 id={titleId} className="font-semibold text-foreground text-section">Detail Karyawan</h2>
           </div>
           <button
-            onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Tutup"
+            onClick={dismiss}
+            className="p-2 text-muted hover:text-foreground rounded-control hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content (Scrollable) */}
-        <div className="p-6 flex flex-col gap-5 text-sm overflow-y-auto">
+        <div className="p-4 sm:p-panel flex flex-col gap-5 text-sm overflow-y-auto">
           {/* Top Profile Summary */}
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+            <div className="flex min-w-0 items-center gap-3 wrap-anywhere">
+              <div className="relative size-12 shrink-0 rounded-full bg-pale-green text-primary-dark font-semibold flex items-center justify-center text-lg">
                 {employee.user.name.charAt(0)}
+                {avatar && <Image key={avatar} src={avatar} alt="" width={48} height={48} unoptimized
+                  className="absolute inset-0 size-full rounded-full bg-pale-green object-cover"
+                  onError={event => { event.currentTarget.hidden = true; }} />}
               </div>
               <div>
-                <h3 className="font-bold text-slate-900 text-base">{employee.user.name}</h3>
+                <h3 className="font-semibold text-foreground text-base">{employee.user.name}</h3>
                 <span className="font-mono text-xs text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
                   {employee.employee_code}
                 </span>
@@ -62,11 +71,11 @@ export default function EmployeeDetailModal({
             </div>
             <div>
               {employee.user.is_active ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                <span className="badge gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Active
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                <span className="badge gap-1 bg-slate-100 text-slate-600 border border-slate-200">
                   <XCircle className="w-3.5 h-3.5" /> Inactive
                 </span>
               )}
@@ -75,7 +84,7 @@ export default function EmployeeDetailModal({
 
           {/* Bagian 1: Akun Login (Users) */}
           <div className="flex flex-col gap-2.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+            <span className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
               1. Informasi Akun (Users)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
@@ -98,7 +107,7 @@ export default function EmployeeDetailModal({
 
           {/* Bagian 2: Data Kepegawaian (Employees) */}
           <div className="flex flex-col gap-2.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+            <span className="text-xs font-semibold uppercase tracking-wide text-primary-dark">
               2. Data Kepegawaian (Employees)
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
@@ -137,13 +146,13 @@ export default function EmployeeDetailModal({
         {/* Footer */}
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
           <button
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+            onClick={dismiss}
+            className={secondary}
           >
             Tutup
           </button>
         </div>
-      </div>
-    </div>
+      </div>}
+    </DialogFrame>
   );
 }

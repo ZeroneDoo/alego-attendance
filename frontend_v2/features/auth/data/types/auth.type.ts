@@ -1,14 +1,12 @@
-export type UserRole = "super_admin" | "admin" | "employee";
-
 export interface AuthUser {
-    id: string;
+    id: number;
     name: string;
     email: string;
     email_verified_at: string | null;
-    role: "super_admin" | "admin" | "employee";
-    is_active: boolean;
     created_at: string;
     updated_at: string;
+    role: string;
+    is_active: boolean;
 }
 
 export interface LoginRequest {
@@ -17,18 +15,8 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-    success: boolean;
-    message: string;
-    data: {
-        user: AuthUser;
-        token: string;
-    };
-}
-
-export interface MeResponse {
-    success: boolean;
-    message: string;
-    data: AuthUser;
+    user: AuthUser;
+    token: string;
 }
 
 export interface AuthResponse<T> {
@@ -36,3 +24,17 @@ export interface AuthResponse<T> {
     message: string;
     data: T;
 }
+
+export type LoginApiResponse = AuthResponse<LoginResponse>;
+
+export type MeApiResponse = AuthResponse<AuthUser & {
+    profile_ready: boolean;
+    must_change_password?: boolean;
+    can_change_password?: boolean;
+    employee?: {
+        id?: number;
+        employee_code: string | null;
+        position: string | null;
+        division: { name: string } | null;
+    } | null;
+}>;

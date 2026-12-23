@@ -6,12 +6,14 @@ use App\Classes\ApiResponseClass;
 use App\Http\Requests\Employee\StoreEmployeeRequest;
 use App\Interfaces\EmployeeRepositoryInterface;
 use App\Services\ActivityLogService;
+use App\UseCases\Account\ManageAccounts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class StoreEmployeeUseCase
 {
     public function __construct(
+        protected ManageAccounts $accounts,
         protected EmployeeRepositoryInterface $employeeRepository,
         protected ActivityLogService $activityLogService
     ) {}
@@ -23,12 +25,16 @@ class StoreEmployeeUseCase
         if ($request->hasFile('avatar')) {
             $data['avatar'] = $request->file('avatar')
                 ->store('avatars', 'public');
+            if (! $data['avatar']) {
+                throw new \RuntimeException('Unggah avatar gagal.');
+            }
         }
 
         DB::beginTransaction();
 
         try {
-            $employee = $this->employeeRepository->store($data);
+            $user = $this->accounts->registerProfile($request->user(), $data);
+            $employee = $this->employeeRepository->store(['user_id' => $user->id] + $data);
 
             $this->activityLogService->recordCreated(
                 'employee.created',
@@ -43,12 +49,11 @@ class StoreEmployeeUseCase
                 201
             );
         } catch (\Throwable $e) {
-
+            DB::rollBack();
             if (isset($data['avatar'])) {
                 Storage::disk('public')->delete($data['avatar']);
             }
-
-            return ApiResponseClass::rollback($e);
+            throw $e;
         }
     }
 }

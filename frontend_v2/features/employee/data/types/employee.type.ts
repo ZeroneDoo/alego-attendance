@@ -13,6 +13,7 @@ export interface EmployeeUser {
 
 export interface Employee {
   id: string;
+  archived_at: string | null;
   user_id: number;
   division_id: string | null;
   employee_code: string;
@@ -38,32 +39,19 @@ export interface EmployeePaginatedResponse {
   total: number;
 }
 
-export interface CreateEmployeeRequest {
+export interface UpdateEmployeeRequest {
   name: string;
   email: string;
-  password: string;
-  role: "" | "admin" | "employee";
-  division_id?: string | null;
-  position?: string | null;
-  phone?: string | null;
+  role: "admin" | "employee";
+  is_active: "1" | "0";
+  division_id: string;
+  position: string;
+  join_date: string;
+  phone?: string;
   avatar?: File | null;
-  join_date?: string | null;
-  is_active: boolean;
 }
 
-export interface UpdateEmployeeRequest {
-  name?: string;
-  email?: string;
-  password?: string | null;
-  role?: "" | "admin" | "employee";
-  division_id?: string | null;
-  employee_code?: string;
-  position?: string | null;
-  phone?: string | null;
-  avatar?: File | null;
-  join_date?: string | null;
-  is_active: boolean;
-}
+export type CreateEmployeeRequest = UpdateEmployeeRequest;
 
 export type EmployeeStatus = "all" | "active" | "inactive";
 

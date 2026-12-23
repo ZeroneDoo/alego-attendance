@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TargetAssignment extends Model
 {
-    protected $guarded = ["id"];
+    protected $guarded = ['id'];
 
     // protected function casts(): array
     // {
@@ -18,7 +18,7 @@ class TargetAssignment extends Model
     //         'current_value' => 'decimal:2',
     //     ];
     // }
-    
+
     public function target(): BelongsTo
     {
         return $this->belongsTo(Target::class);
@@ -34,6 +34,6 @@ class TargetAssignment extends Model
 
     public function activities(): HasMany
     {
-        return $this->hasMany(Activity::class, 'assignment_id');
+        return $this->hasMany(Activity::class, 'target_assignment_id');
     }
 }

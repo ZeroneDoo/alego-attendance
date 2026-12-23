@@ -15,6 +15,5 @@ export const employeeRepository = {
     update: (id: string, data: UpdateEmployeeRequest) =>
         employeeService.update(id, data),
 
-    delete: (id: string) =>
-        employeeService.delete(id),
+    lifecycle: employeeService.lifecycle,
 };

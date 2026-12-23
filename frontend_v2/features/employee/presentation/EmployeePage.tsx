@@ -1,5 +1,11 @@
 "use client";
 
+import { motion } from "motion/react";
+import { usePatterns } from "@/components/ui/motion";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
+import { primary } from "@/components/ui/Button";
+
+import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import {
     useState,
     useRef,
@@ -9,7 +15,6 @@ import {
 import {
     Plus,
     Loader2,
-    ChevronRight,
     Users,
 } from "lucide-react";
 
@@ -18,18 +23,19 @@ import type { CreateEmployeeRequest, Employee, EmployeeRole, EmployeeStatus } fr
 import { useEmployees } from "./hooks/useEmployees";
 import { useCreateEmployee } from "./hooks/useCreateEmployee";
 import { useUpdateEmployee } from "./hooks/useUpdateEmployee";
-import { useDeleteEmployee } from "./hooks/useDeleteEmployee";
+import { useArchiveEmployee } from "./hooks/useArchiveEmployee";
 import { useDebounce } from "@/features/shared/presentation/hooks/useDebounce";
 import EmployeeSearch from "./components/EmployeeSearch";
 import EmployeeFilter from "./components/EmployeeFilter";
 import EmployeeTable from "./components/EmployeeTable";
 import EmployeeFormModal from "./components/EmployeeFormModal";
 import EmployeeDetailModal from "./components/EmployeeDetailModal";
-import EmployeeDeleteModal from "./components/EmployeeDeleteModal";
+import EmployeeArchiveModal from "./components/EmployeeArchiveModal";
 import { toast } from "sonner";
 import { useDivisions } from "@/features/division/presentation/hooks/useDivisions";
 
 export default function EmployeePage() {
+    const { fadeUp, press, collapse } = usePatterns();
     // ==========================================
     // UI STATE
     // ==========================================
@@ -39,6 +45,7 @@ export default function EmployeePage() {
     const [roleFilter, setRoleFilter] = useState<EmployeeRole>("all");
     const [divisionFilter, setDivisionFilter] = useState<string>("all");
 
+    const [archived, setArchived] = useState(false);
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     const [isFormOpen, setIsFormOpen] = useState(false);
@@ -50,10 +57,10 @@ export default function EmployeePage() {
         useState<Employee | null>(null);
 
     const [isDetailOpen, setIsDetailOpen] = useState(false);
-    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [isArchiveOpen, setIsArchiveOpen] = useState(false);
 
     const [formError, setFormError] = useState<string | null>(null);
-    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [archiveError, setArchiveError] = useState<string | null>(null);
 
     // ==========================================
     // SEARCH DEBOUNCE
@@ -68,6 +75,7 @@ export default function EmployeePage() {
     const {
         data,
         isPending,
+        isLoading,
         isError,
         error,
         fetchNextPage,
@@ -76,6 +84,7 @@ export default function EmployeePage() {
         isFetchNextPageError,
     } = useEmployees({
         search: debouncedSearch.trim() || undefined,
+        archived: archived ? 1 : 0,
         status: statusFilter,
         role: roleFilter,
         division_id: divisionFilter,
@@ -84,6 +93,8 @@ export default function EmployeePage() {
     
     const {
         data: divisionResponse,
+        hasNextPage: moreDivisions,
+        fetchNextPage: loadDivisions,
         // isLoading: isDivisionsLoading,
         // isError: isDivisionsError,
     } = useDivisions({});
@@ -118,7 +129,7 @@ export default function EmployeePage() {
 
     const createMutation = useCreateEmployee();
     const updateMutation = useUpdateEmployee();
-    const deleteMutation = useDeleteEmployee();
+    const archiveMutation = useArchiveEmployee();
 
     // ==========================================
     // INFINITE SCROLL
@@ -182,10 +193,10 @@ export default function EmployeePage() {
         setIsDetailOpen(true);
     };
 
-    const handleOpenDelete = (employee: Employee) => {
-        setDeleteError(null);
+    const handleOpenArchive = (employee: Employee) => {
+        setArchiveError(null);
         setSelectedEmployee(employee);
-        setIsDeleteOpen(true);
+        setIsArchiveOpen(true);
     };
 
     // ==========================================
@@ -219,6 +230,7 @@ export default function EmployeePage() {
             setIsFormOpen(false);
             setSelectedEmployee(null);
         } catch (error) {
+            setFormError(error instanceof Error ? error.message : "Periksa data karyawan.");
             toast.error(
                 error instanceof Error
                     ? error.message
@@ -228,28 +240,28 @@ export default function EmployeePage() {
     };
 
     // ==========================================
-    // DELETE
+    // ArchivE
     // ==========================================
 
-    const handleDeleteConfirm = async () => {
+    const handleArchiveConfirm = async () => {
         if (!selectedEmployee) return;
 
-        setDeleteError(null);
+        setArchiveError(null);
 
         try {
-            const response = await deleteMutation.mutateAsync(selectedEmployee.id);
+            const response = await archiveMutation.mutateAsync({id:selectedEmployee.id,restore:!!selectedEmployee.archived_at});
 
             toast.success(
-                response?.message || "Employee berhasil dihapus"
+                response?.message || "Status profil tersimpan"
             );
 
-            setIsDeleteOpen(false);
+            setIsArchiveOpen(false);
             setSelectedEmployee(null);
         } catch (error) {
             toast.error(
                 error instanceof Error
                     ? error.message
-                    : "Terjadi kesalahan saat menghapus Employee"
+                    : "Terjadi kesalahan saat memperbarui profil"
             );
         }
     };
@@ -259,53 +271,29 @@ export default function EmployeePage() {
     // ==========================================
 
     return (
-        <div className="min-h-screen bg-slate-50/50 p-2 md:p-6">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div className="min-w-0">
+            <div className="panel overflow-hidden flex flex-col">
 
                 {/* HEADER */}
-                <div className="p-3 md:p-6 border-b border-slate-200 bg-white">
+                <motion.div {...fadeUp} className="p-3 md:p-panel border-b border-border bg-card">
 
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3 md:mb-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
 
-                        <div>
-                            <nav className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-                                <span>Data Master</span>
-                                <ChevronRight className="w-3 h-3" />
-                                <span className="font-medium text-slate-800">
-                                    Daftar Divisi
-                                </span>
-                            </nav>
+                        <Breadcrumb icon={Users} group="Data Master" title="Karyawan" />
 
-                            <div className="flex items-center gap-2">
-                                <div className="p-1.5 md:p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-                                    <Users className="w-5 h-5 md:w-6 md:h-6" />
-                                </div>
-
-                                <div>
-                                    <h1 className="text-lg md:text-2xl font-bold text-slate-900 tracking-tight">
-                                        Employees
-                                    </h1>
-
-                                    <p className="text-[11px] md:text-sm text-slate-500 mt-0.5">
-                                        Manage your company employees and their structure.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button
+                        <motion.button {...press}
                             onClick={handleOpenCreate}
-                            className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm font-medium transition-colors shadow-sm self-start md:self-auto cursor-pointer w-full md:w-auto"
+                            className={primary + " w-full md:w-auto"}
                         >
                             <Plus className="w-4 h-4" />
-                            <span>Tambah Employee</span>
-                        </button>
+                            <span>Tambah Karyawan</span>
+                        </motion.button>
 
                     </div>
 
                     {/* SEARCH & FILTER */}
                     <div className="sticky top-0 z-20 bg-white pt-1 pb-1">
-                        <div className="flex flex-col gap-2.5 bg-slate-50/95 p-2.5 md:p-3.5 rounded-xl border border-slate-200/80 backdrop-blur-xs">
+                        <div className="flex flex-col gap-2.5 bg-background p-3 rounded-card border border-border">
 
                             <EmployeeSearch
                                 searchQuery={searchQuery}
@@ -317,20 +305,24 @@ export default function EmployeePage() {
                             />
 
                             {isFilterOpen && (
-                                <EmployeeFilter
-                                    statusFilter={statusFilter}
-                                    onStatusChange={setStatusFilter}
-                                    onRoleChange={setRoleFilter}
-                                    roleFilter={roleFilter}
-                                    divisionFilter={divisionFilter}
-                                    onDivisionChange={setDivisionFilter}
-                                    divisions={divisions}
-                                    filteredCount={items.length}
-                                    totalCount={totalCount}
-                                />
+                                <motion.div {...collapse} className="overflow-hidden">
+                                    <label className="flex items-center gap-2 py-2 text-sm"><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/>Tampilkan arsip saja</label>
+                                    <EmployeeFilter
+                                        statusFilter={statusFilter}
+                                        onStatusChange={setStatusFilter}
+                                        onRoleChange={setRoleFilter}
+                                        roleFilter={roleFilter}
+                                        divisionFilter={divisionFilter}
+                                        onDivisionChange={setDivisionFilter}
+                                        divisions={divisions}
+                                        filteredCount={data ? items.length : undefined}
+                                        totalCount={data ? totalCount : undefined}
+                                    />
+                                </motion.div>
                             )}
 
-                            {!isFilterOpen && (
+                            {!isFilterOpen && isLoading && <Skeleton className="h-4 w-36" />}
+                            {!isFilterOpen && data && (
                                 <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 px-0.5 text-[11px] md:text-xs">
                                     <span className="text-slate-500 font-medium">
                                         Menampilkan{" "}
@@ -348,7 +340,7 @@ export default function EmployeePage() {
 
                         </div>
                     </div>
-                </div>
+                </motion.div>
 
                 {/* ERROR MUTATION */}
                 {/* {mutationError && (
@@ -360,17 +352,13 @@ export default function EmployeePage() {
                 {/* ERROR QUERY */}
                 {isError && (
                     <div className="p-6 text-center text-sm text-red-600">
-                        Gagal mengambil data divisi: {error.message}
+                        Gagal mengambil data employee: {error.message}
                     </div>
                 )}
 
                 {/* INITIAL LOADING */}
-                {isPending && (
-                    <div className="py-12 flex items-center justify-center gap-2 text-emerald-600 text-sm">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        Memuat data divisi...
-                    </div>
-                )}
+                {isPending && !isLoading && <p role="status">Periksa koneksi Anda.</p>}
+                {isLoading && <TableSkeleton label="Memuat data employee..." columns={5} />}
 
                 {/* TABLE */}
                 {!isPending && !isError && (
@@ -379,13 +367,13 @@ export default function EmployeePage() {
                             items={items}
                             onDetail={handleOpenDetail}
                             onEdit={handleOpenEdit}
-                            onDelete={handleOpenDelete}
+                            onArchive={handleOpenArchive}
                         />
 
                         {/* EMPTY STATE */}
                         {items.length === 0 && (
-                            <div className="py-12 text-center text-sm text-slate-400">
-                                Tidak ada data divisi yang ditemukan.
+                            <div className="py-12 text-center text-sm text-muted">
+                                Tidak ada data employee yang ditemukan.
                             </div>
                         )}
                     </>
@@ -395,12 +383,12 @@ export default function EmployeePage() {
                 {!isPending && !isError && (
                     <div
                         ref={setLastElement}
-                        className="py-5 flex flex-col items-center justify-center text-slate-400 text-xs gap-2 border-t border-slate-100 bg-white"
+                        className="py-5 flex flex-col items-center justify-center text-muted text-xs gap-2 border-t border-border bg-white"
                     >
                         {isFetchingNextPage && (
                             <div className="flex items-center gap-2 text-emerald-600 font-medium">
                                 <Loader2 className="w-4 h-4 animate-spin" />
-                                <span>Memuat data divisi lainnya...</span>
+                                <span>Memuat data employee lainnya...</span>
                             </div>
                         )}
 
@@ -415,7 +403,7 @@ export default function EmployeePage() {
 
                         {!hasNextPage && items.length > 0 && (
                             <span>
-                                Semua data divisi telah ditampilkan.
+                                Semua data employee telah ditampilkan.
                             </span>
                         )}
                     </div>
@@ -434,6 +422,7 @@ export default function EmployeePage() {
                         setFormError(null);
                     }}
                     onSubmit={handleFormSubmit}
+                    loadDivisions={moreDivisions?()=>void loadDivisions():undefined}
                     initialData={selectedEmployee}
                     divisions={divisions}
                     mode={formMode}
@@ -450,19 +439,19 @@ export default function EmployeePage() {
                 employee={selectedEmployee}
             />
 
-            {/* DELETE MODAL */}
-            <EmployeeDeleteModal
-                isOpen={isDeleteOpen}
+            {/* ArchivE MODAL */}
+            <EmployeeArchiveModal
+                isOpen={isArchiveOpen}
                 onClose={() => {
-                    if (deleteMutation.isPending) return;
+                    if (archiveMutation.isPending) return;
 
-                    setIsDeleteOpen(false);
-                    setDeleteError(null);
+                    setIsArchiveOpen(false);
+                    setArchiveError(null);
                 }}
-                onConfirm={handleDeleteConfirm}
+                onConfirm={handleArchiveConfirm}
                 employee={selectedEmployee}
-                isDeleting={deleteMutation.isPending}
-                deleteError={deleteError}
+                isArchiving={archiveMutation.isPending}
+                archiveError={archiveError}
             />
 
         </div>
