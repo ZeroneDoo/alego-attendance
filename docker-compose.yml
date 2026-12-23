@@ -82,7 +82,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
-      
+
   bootstrap:
     <<: *laravel
     profiles: ["setup"]
@@ -130,44 +130,44 @@ services:
       timeout: 5s
       retries: 5
 
-    frontend:
-      <<: *service
-      image: alego-attendance-frontend:${IMAGE_TAG:-5.5.0}
-      build: ./frontend_v2
+  frontend:
+    <<: *service
+    image: alego-attendance-frontend:${IMAGE_TAG:-5.5.0}
+    build: ./frontend_v2
 
-      networks: [web]
+    networks: [web]
 
-      ports:
-        - "127.0.0.1:3100:3000"
+    ports:
+      - "127.0.0.1:3100:3000"
 
-      environment:
-        NODE_ENV: production
+    environment:
+      NODE_ENV: production
 
-        # Authentication
-        AUTH_MODE: ${AUTH_MODE:?Set AUTH_MODE}
-        AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
-        AUTH_EXCHANGE_SECRET: ${AUTH_EXCHANGE_SECRET:?Set AUTH_EXCHANGE_SECRET}
+      # Authentication
+      AUTH_MODE: ${AUTH_MODE:?Set AUTH_MODE}
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+      AUTH_EXCHANGE_SECRET: ${AUTH_EXCHANGE_SECRET:?Set AUTH_EXCHANGE_SECRET}
 
-        # NextAuth
-        NEXTAUTH_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL}
-        NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}
+      # NextAuth
+      NEXTAUTH_URL: ${NEXTAUTH_URL:?Set NEXTAUTH_URL}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?Set NEXTAUTH_SECRET}
 
-        # Google OAuth
-        GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}
-        GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET}
+      # Google OAuth
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET}
 
-        # Internal Laravel API
-        LARAVEL_API_URL: http://backend
+      # Internal Laravel API
+      LARAVEL_API_URL: http://backend
 
-      depends_on:
-        backend:
-          condition: service_healthy
+    depends_on:
+      backend:
+        condition: service_healthy
 
-      healthcheck:
-        test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/session').then(r=>process.exit(r.ok?0:1))"]
-        interval: 20s
-        timeout: 5s
-        retries: 5
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/session').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
 
 networks:
   web: {}
