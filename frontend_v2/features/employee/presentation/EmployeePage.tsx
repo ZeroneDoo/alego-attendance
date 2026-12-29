@@ -3,18 +3,17 @@
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
-import { primary } from "@/components/ui/Button";
+import { primary } from "@/components/ui/button";
 
-import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
+import { useTablePages, tablePage } from "@/components/shared/data-table/use-table-pages";
+import { Skeleton } from "@/components/ui/Skeleton";
 import {
     useState,
-    useRef,
     useEffect
 } from "react";
 
 import {
     Plus,
-    Loader2,
     Users,
 } from "lucide-react";
 
@@ -72,24 +71,16 @@ export default function EmployeePage() {
     // DATA QUERY
     // ==========================================
 
-    const {
-        data,
-        isPending,
-        isLoading,
-        isError,
-        error,
-        fetchNextPage,
-        hasNextPage,
-        isFetchingNextPage,
-        isFetchNextPageError,
-    } = useEmployees({
+    const filters = {
         search: debouncedSearch.trim() || undefined,
         archived: archived ? 1 : 0,
         status: statusFilter,
         role: roleFilter,
         division_id: divisionFilter,
-        per_page: 10,
-    });
+    };
+    const paging = useTablePages(filters);
+    const query = useEmployees({ ...filters, ...paging.params });
+    const { data, isLoading, isError, error } = query;
     
     const {
         data: divisionResponse,
@@ -113,15 +104,8 @@ export default function EmployeePage() {
         }
     }, [isError, error]);
 
-    // Gabungkan seluruh halaman yang sudah dimuat.
-    const items: Employee[] =
-        data?.pages.flatMap(
-            (page) => page.data.data
-        ) ?? [];
-
-    // Total hasil pencarian/filter dari Laravel.
-    const totalCount =
-        data?.pages[0]?.data.total ?? 0;
+    const { items, page, totalCount } = tablePage<Employee>(paging, query,
+        !!filters.search || archived || statusFilter !== "all" || roleFilter !== "all" || divisionFilter !== "all");
 
     // ==========================================
     // MUTATIONS
@@ -130,45 +114,6 @@ export default function EmployeePage() {
     const createMutation = useCreateEmployee();
     const updateMutation = useUpdateEmployee();
     const archiveMutation = useArchiveEmployee();
-
-    // ==========================================
-    // INFINITE SCROLL
-    // ==========================================
-
-    const observer = useRef<IntersectionObserver | null>(null);
-
-    const [lastElement, setLastElement] =
-        useState<HTMLDivElement | null>(null);
-
-    useEffect(() => {
-        if (!lastElement || !hasNextPage || isFetchingNextPage) {
-            return;
-        }
-
-        observer.current?.disconnect();
-
-        observer.current = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting) {
-                    fetchNextPage();
-                }
-            },
-            {
-                rootMargin: "150px",
-            }
-        );
-
-        observer.current.observe(lastElement);
-
-        return () => {
-            observer.current?.disconnect();
-        };
-    }, [
-        lastElement,
-        hasNextPage,
-        isFetchingNextPage,
-        fetchNextPage,
-    ]);
 
     // ==========================================
     // MODAL HANDLERS
@@ -349,65 +294,13 @@ export default function EmployeePage() {
                     </div>
                 )} */}
 
-                {/* ERROR QUERY */}
-                {isError && (
-                    <div className="p-6 text-center text-sm text-red-600">
-                        Gagal mengambil data employee: {error.message}
-                    </div>
-                )}
-
-                {/* INITIAL LOADING */}
-                {isPending && !isLoading && <p role="status">Periksa koneksi Anda.</p>}
-                {isLoading && <TableSkeleton label="Memuat data employee..." columns={5} />}
-
-                {/* TABLE */}
-                {!isPending && !isError && (
-                    <>
-                        <EmployeeTable
-                            items={items}
-                            onDetail={handleOpenDetail}
-                            onEdit={handleOpenEdit}
-                            onArchive={handleOpenArchive}
-                        />
-
-                        {/* EMPTY STATE */}
-                        {items.length === 0 && (
-                            <div className="py-12 text-center text-sm text-muted">
-                                Tidak ada data employee yang ditemukan.
-                            </div>
-                        )}
-                    </>
-                )}
-
-                {/* INFINITE SCROLL */}
-                {!isPending && !isError && (
-                    <div
-                        ref={setLastElement}
-                        className="py-5 flex flex-col items-center justify-center text-muted text-xs gap-2 border-t border-border bg-white"
-                    >
-                        {isFetchingNextPage && (
-                            <div className="flex items-center gap-2 text-emerald-600 font-medium">
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                <span>Memuat data employee lainnya...</span>
-                            </div>
-                        )}
-
-                        {isFetchNextPageError && (
-                            <button
-                                onClick={fetchNextPage}
-                                className="text-red-600 hover:underline"
-                            >
-                                Gagal memuat. Klik untuk mencoba lagi.
-                            </button>
-                        )}
-
-                        {!hasNextPage && items.length > 0 && (
-                            <span>
-                                Semua data employee telah ditampilkan.
-                            </span>
-                        )}
-                    </div>
-                )}
+                <EmployeeTable
+                    items={items}
+                    page={page}
+                    onDetail={handleOpenDetail}
+                    onEdit={handleOpenEdit}
+                    onArchive={handleOpenArchive}
+                />
             </div>
 
             {/* FORM MODAL */}

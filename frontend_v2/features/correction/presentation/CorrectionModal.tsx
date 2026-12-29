@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/types/api-error";
 import EmployeePicker from "@/features/shared/presentation/EmployeePicker";
 import { initialFilters } from "@/features/attendance/presentation/monitoring";
@@ -22,6 +22,7 @@ type Props = {record?:AdminAttendanceRecord; employee?:{id:number;user:{name:str
 const field = "field mt-1 w-full min-w-0 px-3 py-2";
 
 export default function CorrectionModal(props:Props) {
+  const formId = useId();
   const [record] = useState(props.record);
   const employee = record?.employee || props.employee;
   const [person,setPerson] = useState(employee && {id:employee.id,name:employee.user.name});
@@ -44,9 +45,13 @@ export default function CorrectionModal(props:Props) {
       onError:()=>setReview(false),
     });
   }
-  return <Modal title={review ? "Konfirmasi absensi" : record ? "Koreksi absensi" : "Catat absensi manual"}
+  return <Modal footer={<>
+        <Button variant="secondary" disabled={save.isPending} onClick={()=>review ? setReview(false) : props.close()}>{review ? "Kembali" : "Batal"}</Button>
+        {review ? <Button key="confirm" disabled={save.isPending} onClick={submit}>Konfirmasi simpan</Button> :
+          <Button key="save" type="submit" form={formId} disabled={!person || save.isPending}>Simpan</Button>}
+      </>} title={review ? "Konfirmasi absensi" : record ? "Koreksi absensi" : "Catat absensi manual"}
     description="Waktu dalam WIB. Setiap perubahan tersimpan di riwayat." close={props.close} busy={save.isPending}>
-    <form className="space-y-4 text-sm" onSubmit={e=>{e.preventDefault(); if (!review) setReview(true);}}>
+    <form id={formId} className="space-y-4 text-sm" onSubmit={e=>{e.preventDefault(); if (!review) setReview(true);}}>
       <div className="space-y-1 rounded-control bg-background p-3 wrap-anywhere">
         <strong>{person?.name || "Belum ada karyawan"} · {date}</strong>
         {record && <Original record={record}/>}
@@ -70,11 +75,7 @@ export default function CorrectionModal(props:Props) {
         {review && <p className="wrap-anywhere">{reason}</p>}
       </div>
       {save.error && <p role="alert" className="text-red-700">{errors && Object.values(errors).flat()[0] || save.error.message}</p>}
-      <footer className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" disabled={save.isPending} onClick={()=>review ? setReview(false) : props.close()}>{review ? "Kembali" : "Batal"}</Button>
-        {review ? <Button key="confirm" disabled={save.isPending} onClick={submit}>Konfirmasi simpan</Button> :
-          <Button key="save" type="submit" disabled={!person || save.isPending}>Simpan</Button>}
-      </footer>
+
     </form>
     {picker && createPortal(<EmployeePicker single filters={initialFilters} close={()=>setPicker(false)}
       choose={(name,id)=>{if (id) setPerson({name,id});setPicker(false);}}/>,document.body)}

@@ -9,7 +9,7 @@
         return useInfiniteQuery({
             queryKey: divisionKeys.list(params),
 
-            initialPageParam: 1,
+            initialPageParam: params.page ?? 1,
 
             queryFn: ({ pageParam }) =>
                 divisionRepository.getAll({

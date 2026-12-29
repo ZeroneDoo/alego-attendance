@@ -20,6 +20,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   }
   return handleBffRequest(request, {
     endpoint: `api/targets/${id}/tasks/${task}/activities`, method: "POST",
-    strictFields:true, profileFields:[...activityFields, "complete_task"],
+    strictFields:true, profileFields:[...activityFields, "complete_task","before_id","after_id"],
   });
 }

@@ -1,12 +1,13 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import type { Mode } from "@/lib/identity";
 import Brand from "@/components/layout/Brand";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
-import { primary } from "@/components/ui/Button";
+import { primary } from "@/components/ui/button";
 import { usePatterns } from "@/components/ui/motion";
 import React, { useState } from "react";
 import {
@@ -111,7 +112,7 @@ export default function LoginForm({
                                 </label>
                                 <div className="relative">
                                     <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                                    <input
+                                    <Input
                                         id="email" autoComplete="username" type="email"
                                         required
                                         placeholder="nama@contoh.id"
@@ -133,7 +134,7 @@ export default function LoginForm({
                                 </div>
                                 <div className="relative">
                                     <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                                    <input
+                                    <Input
                                         id="password" autoComplete="current-password" type={showPassword ? "text" : "password"}
                                         required
                                         placeholder="Masukkan kata sandi"

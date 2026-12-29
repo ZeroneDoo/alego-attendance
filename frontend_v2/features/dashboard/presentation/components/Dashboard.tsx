@@ -7,7 +7,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { usePatterns } from "@/components/ui/motion";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
-import { primary, secondary } from "@/components/ui/Button";
+import { primary, secondary } from "@/components/ui/button";
 import { dateLabel } from "@/features/attendance/presentation/attendance";
 
 export type Source = Pick<UseQueryResult, "data" | "error" | "isLoading" | "isPaused" | "refetch">;

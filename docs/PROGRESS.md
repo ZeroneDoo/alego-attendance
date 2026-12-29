@@ -633,3 +633,98 @@ BFF eksplisit per konteks, multipart dan streaming privat, tipe, service, reposi
 - D. Pemeriksaan akun mendahului kueri Target, pilihan dan tugas. Izin tulis memakai keanggotaan dan status arsip. Hasil pencarian terpisah dari hierarki untuk mutasi. Revisi, progres server dan cache per akun dipertahankan.
 - E. Toolbar, grup berwarna, ikon, avatar dan gerak memakai pola bersama. Pintasan Aktivitas ponsel memindahkan fokus ke timeline. Panduan UI CRM diperbarui.
 - F. TypeScript, ESLint 10 berkas, 18 tes Task/Activity/navigasi Target dan git diff --check lulus. QA manual tersisa untuk fokus dan gulir drawer, permintaan timeline, lampiran, konflik revisi, penyelesaian dan pembukaan kembali setelah bukti terakhir dihapus.
+
+### Penyempurnaan alamat absensi · 27 Desember 2026
+Nominatim menerima koordinat lima desimal, addressdetails=1 dan bahasa Indonesia. GPS asli tujuh desimal tetap tersimpan. Alamat terstruktur dideduplikasi, lalu display_name atau GPS sebagai cadangan. Riwayat pribadi dan watermark baru menampilkan alamat dengan atribusi OSM. Bukti lama tidak diubah. URL kosong menonaktifkan penyedia. Gunakan endpoint privat dan User-Agent aplikasi melalui variabel ATTENDANCE_NOMINATIM_URL dan ATTENDANCE_NOMINATIM_USER_AGENT yang sudah diteruskan Compose.
+Empat tes Http::fake dan SQLite sementara (24 asersi), lint empat PHP, TypeScript dan ESLint terarah lulus. Tanpa migrasi, panggilan eksternal atau browser. Uji manual alamat dan watermark kedua aksi dengan data sintetis.
+### 5.5A.1 A — Avatar CRM memakai jalur Employee, inisial dan memori kegagalan per URL selama halaman aktif.
+5.5A.1 B — Ringkasan mempertahankan kode, header ringkas memakai pelanggan, tenggat, progres dan anggota. Tab dan tautan Semua Aktivitas diperbarui.
+5.5A.1 C — Filter lipat dan hitungan aktif. Pencarian, urutan dan filter bertahan saat berganti tab Target.
+5.5A.1 D — Baris berkolom, status dan prioritas interaktif, tenggat lewat dialog, bukti amber, tambah cepat saat diminta. Pembuatan hanya pada grup awal todo sesuai API.
+5.5A.1 E — Drawer 60/40 dengan editor per bidang, properti interaktif, checklist, waktu relatif WIB dan formulir aktivitas langsung di bawah timeline.
+5.5A.1 F — Akses dan bukti tetap mengikuti kontrak server. Revisi draf dipertahankan dan pesan kesalahan dipisahkan menurut aksi.
+5.5A.1 G — Menu mengikuti titik pemicu dan preferensi gerak. Baris memakai pola transisi bersama.
+5.5A.1 H — TypeScript, ESLint terarah dan 20 tes Task, Activity, navigasi serta avatar lulus. Cek manual tersisa untuk tata letak, fokus bertingkat, kegagalan gambar dan pengiriman lampiran.
+5.5B.1 A — npm core 6.3.1, sortable 10.0.0, utilities 3.2.2. API move menerima tetangga, tetapi tipe Command baru membawa status. Tanpa agregat aktivitas dan lampiran.
+5.5B.1 B — Board bawaan, preferensi lokal per akun dan Target, toolbar dan kueri tetap terpasang saat berpindah List/Board.
+5.5B.1 C — Kolom status lipat, gulir horizontal dalam papan, skeleton dan kondisi kosong.
+5.5B.1 D — Kartu tugas utama saja, urutan mengikuti hasil filter bersama, tenggat WIB dan progres server. Klik membuka drawer tunggal.
+5.5B.1 E — Kontrol inline dan menu memakai izin serta mutasi List. Tambah cepat hanya di Belum Dimulai.
+5.5B.1 F — Satu interval TanStack 30 detik selama List/Board terlihat. Tolak respons revisi lama dan segarkan ringkasan serta label bila revisi tertinggal.
+5.5B.1 G — Indikator tab bergerak, stagger per kolom, tombol keyboard, fokus, reduced motion. Kartu bebas transformasi drag.
+5.5B.1 H — TypeScript, ESLint terarah dan 23 tes lulus. Cek manual pergantian tampilan, gulir, fokus, polling dan drawer. Drag-and-drop belum dimulai.
+5.5B.2 A — move sudah atomik dan terkunci per Target. Pembuatan aktivitas dengan complete_task perlu meneruskan tetangga agar tidak memakai dua mutasi.
+5.5B.2 B — Aktivitas atomik menerima ID tetangga lewat BFF tugas. Posisi tetap untuk urutan identik, status induk turunan dilindungi. SQLite 5 tes, 138 asersi lulus.
+5.5B.2 C — Konteks drag tunggal, sensor mouse, sentuh dan keyboard, droppable kolom kosong serta ID tugas stabil.
+5.5B.2 D — Overlay seukuran kartu, garis sisip dan tujuan berwarna. Strategi tanpa pergeseran kartu menjaga pengukuran antarkolom.
+5.5B.2 E — Drop ke Selesai memeriksa anak dan membuka form Aktivitas jika perlu. Tetangga dan revisi dipertahankan sampai kirim. Batal tidak menulis.
+5.5B.2 F — Kueri dibatalkan sebelum pratinjau optimistis, rollback hanya pada snapshot yang sama, invalidasi setelah respons.
+5.5B.2 G — Filter atau sortir hanya mengirim perpindahan status. Posisi manual memakai daftar penuh dan ID tetangga.
+5.5B.2 H — Pengumuman Indonesia, panah dan Escape, kontrol non-drag terpisah, pemeriksaan akses dan revisi saat lepas. Uji perangkat langsung masih manual.
+5.5B.2 I — 28 tes frontend dan 5 kasus PHPUnit SQLite lulus, termasuk uji ulang no-op tanpa audit tambahan. PHP lint, TypeScript dan ESLint lulus. Manual tersisa mouse, sentuh, keyboard, gulir, konflik dua akun dan jaringan lambat. Agregat jumlah aktivitas dan lampiran tetap tindak lanjut tanpa kueri per kartu.
+5.5C A — List memakai kontrak move dan cache Board. Posisi relatif mengikuti parent_id dan status. Pratinjau after_id menjaga posisi saudara.
+5.5C B — Pegangan GripVertical terpisah dari penyuntingan baris, mendukung fokus, sentuhan dan keyboard. Ruang pegangan tetap tersedia.
+5.5C C — Grup kosong menerima tugas. Hover 400 ms membuka grup terlipat sementara, pembatalan memulihkan lipatan.
+5.5C D — Urutan subtugas terbatas pada saudara berstatus sama. Ekspansi induk mengikuti ID meski pindah grup.
+5.5C E — Form aktivitas atomik dan validasi induk dipakai dari kedua tampilan. Pembacaan aktif dibatalkan saat drag, polling dan rekonsiliasi tetap melalui useTasks.
+5.5C F — Overlay baris putih, garis sisip emerald, grup aktif dan umpan balik penolakan. Opasitas 200 ms mengikuti reduced motion.
+5.5C G — 31 tes frontend lulus. TypeScript dan ESLint berkas terdampak lulus setelah pemulihan konstanta filter dan warna status. Uji manual tersisa untuk perangkat sentuh, keyboard, lipatan grup, pembatalan modal dan sinkronisasi dua akun.
+5.5D.1 A — run mengunci seluruh workspace sampai mutateAsync dan invalidasi selesai. save.isPending mematikan draggable. DragOverlay sudah tanpa animasi drop.
+5.5D.1 B — Pratinjau posisi diterbitkan sinkron sebelum jaringan, tanpa debounce. Cakupan posisi tetap per induk dan status.
+5.5D.1 C — Antrean menyimpan intent berurutan sementara dan memakai revisi hasil server. Pasangan tetangga dihitung ulang berdasarkan ID yang masih tersedia.
+5.5D.1 D — Penolakan melepas satu intent, sisanya dihitung ulang. Konflik dan respons ambigu dibaca ulang tanpa mengirim ulang. Toast memberi tahu kegagalan.
+5.5D.1 E — Antrean per instance akun/Target menahan polling dan fokus. Cache dikonfirmasi saat antrean kosong. Pembatalan saat unmount mengisolasi respons lama.
+5.5D.1 F — Penyelesaian tanpa bukti membuka form segera. Hanya pengiriman atomik menunggu revisi antrean. Pembatalan tidak memindahkan tugas.
+5.5D.1 G — Mengikuti pola tab Absensi 5.4C.4, tiap tombol Motion memiliki key semantik dan satu pembungkus ikon, teks serta garis aktif.
+5.5D.1 H — 38 tes frontend lulus, termasuk 7 tes antrean dengan Promise terkendali. TypeScript dan ESLint terarah lulus. Antrean mengikuti akun, peran dan Target lintas tab. Manual tersisa drag cepat di jaringan lambat, fokus, pembatalan aktivitas, konflik dua akun dan konsol React. Latensi browser belum diukur.
+5.5D.2 A — withCount Activity dan lampiran mengikuti forTaskTarget dan soft delete. Gunakan children_total dan children_completed yang sudah ada. SQLite 12 kueri untuk 1 maupun 20 tugas.
+5.5D.2 B — Kontrak TypeScript menerima agregat opsional untuk cache lama. Jalur BFF eksplisit, salinan baris optimistis dan invalidasi Activity/Task sudah meneruskan data ini.
+5.5D.2 C — Kartu menampilkan ikon dan hitungan positif, bukti dan progres terpisah. Tooltip gabungan di area seret mempertahankan aktivasi drag.
+5.5D.2 D — List menggunakan metadata yang sama dengan Board tanpa kolom baru atau perubahan pegangan.
+5.5D.2 E — Tenggat bersama untuk Board, List dan drawer memakai tanggal WIB, label aksesibel dan warna semantik. Satu timer per ruang kerja, sinkron ulang saat fokus.
+5.5D.2 F — Overlay berbagi metadata. Tinggi menu dibatasi ruang layar, label panjang membungkus, area pencarian responsif dan skeleton disesuaikan.
+5.5D.2 G — SQLite terisolasi 4 tes/120 asersi, 40 tes frontend termasuk antrean, PHP lint, TypeScript dan ESLint lulus. Manual tersisa tooltip, layar sempit, pergantian hari dan sinkronisasi setelah perubahan lampiran.
+5.6A A — Keputusan Overview dicatat. Gunakan kembali visibilitas Target dan Activity, scope Employee lengkap serta progres Target. Follow-up saat ini hanya memiliki tanggal.
+5.6A B — Periode WIB dan validasi filter terpusat. Employee terikat profil sendiri, interval kejadian memakai batas akhir eksklusif.
+5.6A C — Snapshot tugas utama, status, tenggat, pelanggan dan Target. Persentase null bila kosong. Aktivitas memakai periode, follow-up mengikuti tanggal yang masih tercatat.
+5.6A D — Tren kejadian dan penyelesaian, kategori pelanggan unik serta progres resmi per halaman Target. Distribusi status di overview.
+5.6A E — Produktivitas teragregasi per penerima dan penulis, profil aktif lengkap, pengurutan allowlist dan pemutus seri ID.
+5.6A F — Daftar tenggat hari ini sampai H+3, lewat tenggat dan aktivitas terbaru dipaginasi. Bidang respons dibatasi.
+5.6A G — Tujuh operasi GET pada /api/crm/analytics, autentikasi Sanctum dan middleware role. Ranking serta distribusi pelanggan khusus admin.
+5.6A H — SQLite, 1/7 Target, 1/13 tugas, 3/9 karyawan. Jumlah kueri overview 6/6, trends 3/3, targets 4/4 dan productivity 4/4.
+5.6A I — 7 rute terverifikasi. PHPUnit SQLite 5 tes, 123 asersi, 6/10 = 60% dan satu tugas bersama tetap dihitung sekali. Sintaks 11 file lolos. Pint lolos untuk file baru dan interface Target, temuan gaya pada TargetRepository, RepositoryServiceProvider dan routes/api.php belum diformat massal. MySQL dan integrasi frontend belum diuji.
+
+### UI-S1 — Fondasi shadcn dan waktu laporan
+A. Audit — Next 16, React 19, Tailwind 4, Button khusus, Motion dan dialog native. Belum ada konfigurasi shadcn. Monitoring memotong submitted_at, sedangkan detail sudah memakai Intl. API model memberi offset, kueri monitoring membaca waktu SQL lokal. Portal bertumpuk perlu mengikuti dialog native.
+B. Format laporan bersama memakai Intl id-ID h23 Asia/Jakarta untuk Employee dan admin, termasuk offset ISO, waktu SQL lokal dan nilai kosong. Serialisasi Laravel, BFF dan aturan tenggat tetap.
+C. Konfigurasi manual shadcn new-york berbasis registry resmi dan Radix Dialog modular 1.3.8. clsx 2.1.1, tailwind-merge 3.7.3. Token lama text-muted dan Button dipertahankan.
+D. Dialog Radix berportal, FormDialog lima ukuran, header/footer tetap, validasi native dan submit tertaut melalui useId. Konten saja yang bergulir.
+E. Buat/edit Aktivitas dan penyelesaian atomik menggunakan FormDialog. Editor inline dan konfirmasi hapus tetap memakai jalur lama.
+F. Inventaris komponen dan usulan UI-S2–S7 tercatat di DESIGN_SYSTEM.md. Migrasi lanjutan belum dimulai.
+G–H. TypeScript dan ESLint terarah lulus. Node 44/44 lulus termasuk WIB dan kontrak statis dialog. Belum diuji di browser. Periksa fokus bertumpuk, Escape, scroll, validasi dan waktu lintas hari secara manual.
+
+### UI-S2 — Kontrol formulir
+A. Input dan Select masih kosong. Pertahankan ekspor kelas primary/secondary untuk Motion, ref React 19, event native, nilai kosong, FormData dan toggle sandi existing.
+B–D. Primitif native bergaya shadcn memakai cn, token UI-S1 dan ref React 19. Button mendukung ukuran, varian dan loading. FormDialog mempertahankan kunci submit dan nama aksi.
+E–F. Kontrol pada 14 konsumen termasuk pengaturan sandi, filter dan dialog CRM. Date/time, editor inline, file, multi-select dan drag dipertahankan. Select native tanpa portal.
+G. TypeScript dan ESLint lulus. Node 47/47 termasuk UI-S1 dan render statis React UI-S2, peringatan MODULE_TYPELESS_PACKAGE_JSON. Belum menguji interaksi browser.
+H. API komponen, cakupan migrasi dan risiko manual tercatat di DESIGN_SYSTEM.md. Tanpa dependensi baru. Berhenti sebelum UI-S3.
+
+### UI-S2.1 — Registry resmi
+A–B. Audit UI-S1/S2 dan 19 berkas UI. CLI shadcn 4.24.1 mengenali proyek. 14 sumber cocok dengan registry new-york-v4 sebelum adaptasi.
+C–D. Primitif lowercase, CVA, radix-ui dan token Alego. Tiga rename case-only tercatat di indeks Git.
+E–F. Dialog tetap memakai host native dan Motion. FormField dan NativeSelect menjaga kontrak lama. Checkbox dan Switch menggunakan event Radix.
+G–H. TypeScript, ESLint terarah, 49 tes Node dan pemeriksaan 192 referensi UI lulus. Inventaris dan prosedur instalasi ada di DESIGN_SYSTEM.md. Interaksi browser, build Linux dan validasi perangkat masih manual.
+
+### UI-S3 — Standardisasi overlay
+A–B. Inventaris overlay dan pengecualian di DESIGN_SYSTEM.md. CLI resmi 4.24.1 menyediakan AlertDialog, Sheet, ScrollArea. Tanpa dependensi baru.
+C–D. FormDialog dipertahankan, DetailDialog, ConfirmDialog, AppSheet dan ImagePreviewDialog ditambahkan. DialogFrame memakai Radix. Header, isi dan footer dipisahkan.
+E–F. Migrasi master data, absensi, izin, koreksi, laporan, CRM, audit dan pengaturan. Drawer Tugas memakai Sheet dengan panel 60/40.
+G–H. Fokus kembali, pembatasan Escape dan submit, scroll, area aman serta reduced motion. Drawer navigasi tetap native.
+I–J. 67/67 tes Node terarah termasuk pengujian handler dengan mock, TypeScript dan 215 impor UI diperiksa. Selektor skrip browser diperbarui tanpa menjalankan browser. QA perangkat dan build belum dilakukan. Berhenti di UI-S3.
+
+### UI-S4.1 — TanStack Table dan shadcn
+A–B. Inventaris di DESIGN_SYSTEM.md. Table.tsx kosong diganti dengan table.tsx. Lima sumber registry diperiksa. React Table dan table-core 8.21.3.
+C–F. DataTable generik, mode server/klien, pemetaan halaman, visibilitas, sort opsional, aksi, skeleton, kosong dan retry.
+G–H. Karyawan dan Divisi memakai tabel bersama, kartu mobile dan gulir progresif. Navigasi halaman memakai ulang cache. Toolbar, kontrak API dan modul khusus tetap.
+I–J. 22/22 tes Node, TypeScript dan 239 impor UI/tabel lolos. ESLint tanpa error, satu peringatan React Compiler untuk useReactTable. Dokumentasi diperbarui. QA manual mencakup pergantian mode gulir/halaman, pencarian, filter arsip, menu dan fokus dialog, layar sempit serta daftar UI-S3 yang tertunda. Browser dan build tidak dijalankan.

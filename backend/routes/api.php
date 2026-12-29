@@ -8,6 +8,7 @@ use App\Http\Controllers\API\Data\DivisionController;
 use App\Http\Controllers\API\Data\CustomerController;
 use App\Http\Controllers\API\Data\EmployeeController;
 use App\Http\Controllers\API\Target\ActivityController;
+use App\Http\Controllers\API\Target\AnalyticsController;
 use App\Http\Controllers\API\Target\TargetController;
 use App\Http\Controllers\API\Target\TaskController;
 use App\Http\Controllers\API\Attendance\CorrectionController;
@@ -200,3 +201,14 @@ Route::middleware('auth:sanctum')->group(function () {
         ->whereNumber('id')->whereIn('kind', ['check-in', 'check-out'])
         ->middleware('role:employee,admin,super_admin');
 });
+
+Route::middleware(['auth:sanctum', 'role:admin,super_admin,employee'])
+    ->prefix('crm/analytics')->group(function () {
+        foreach (['overview', 'trends', 'targets', 'upcoming', 'activities', 'productivity', 'customers'] as $section) {
+            $route = Route::get($section, AnalyticsController::class)
+                ->defaults('section', $section);
+            if (in_array($section, ['productivity', 'customers'], true)) {
+                $route->middleware('role:admin,super_admin');
+            }
+        }
+    });

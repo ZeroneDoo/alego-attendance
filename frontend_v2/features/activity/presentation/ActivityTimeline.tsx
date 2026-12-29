@@ -2,8 +2,8 @@
 
 import {useContext,useState} from "react";
 import {motion} from "motion/react";
-import {AtSign,CalendarClock,CheckSquare,Ellipsis,MapPin,MessageCircle,NotebookPen,Pencil,Phone,Plus,Trash2,Users} from "lucide-react";
-import {Button} from "@/components/ui/Button";
+import {AtSign,History,SlidersHorizontal,CalendarClock,CheckSquare,Ellipsis,MapPin,MessageCircle,NotebookPen,Pencil,Phone,Plus,Trash2,Users} from "lucide-react";
+import {Button} from "@/components/ui/button";
 import {Skeleton} from "@/components/ui/Skeleton";
 import {usePatterns} from "@/components/ui/motion";
 import {CurrentUser} from "@/features/auth/presentation/hooks/useMe";
@@ -28,21 +28,35 @@ export function ActivityTimeline({context}:{context:Context}){
   return <Timeline user={user} context={context}/>;
 }
 
+function ActivityTime({row}:{row:Activity}){
+  const [now]=useState(()=>Date.now());
+  if(!row.activity_time) return null;
+  const iso=row.activity_date+"T"+row.activity_time+"+07:00";
+  const seconds=(Date.parse(iso)-now)/1000;
+  const [unit,size]=Math.abs(seconds)<60?["second",1] as const:Math.abs(seconds)<3600?["minute",60] as const:
+    Math.abs(seconds)<86400?["hour",3600] as const:["day",86400] as const;
+  const exact=dayLabel(row.activity_date)+" · "+row.activity_time+" WIB";
+  return <time dateTime={iso} title={exact} aria-label={exact}>{new Intl.RelativeTimeFormat("id-ID",{numeric:"auto"}).format(Math.trunc(seconds/size),unit)}</time>;
+}
+
 function Timeline({user,context}:{user:Actor;context:Context}){
   const [filters,set]=useState<Filters>({page:1});
   const [selection,open]=useState<Selection>();
   const {list,save}=useActivities(user,context,filters);
   const {item,stagger,press}=usePatterns();
   const data=list.data;
+  const drawer=context.kind==="target"&&!!context.task;
+  const [composer,reset]=useState(0);
   const allowed=writable(context);
   const revision=context.kind==="target"?context.target.revision:undefined;
-  return <section className="min-w-0 space-y-3 rounded-control border border-border bg-card p-3 text-sm sm:p-4">
+  return <section className={drawer?"flex min-w-0 flex-col gap-3 text-sm lg:h-full":"min-w-0 space-y-3 rounded-control border border-border bg-card p-3 text-sm sm:p-4"}>
+    <div className={drawer?"min-h-0 flex-1 space-y-3 lg:overflow-y-auto lg:overscroll-contain lg:pr-1":"space-y-3"}>
     <header className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-section font-semibold">Riwayat aktivitas</h2>
-      {allowed && <motion.div {...press}><Button onClick={()=>open({action:"create",revision})}><Plus size={16}/>Catat aktivitas</Button></motion.div>}
+      <h2 className="flex items-center gap-2 text-section font-semibold">{drawer?<><History size={16}/>Aktivitas</>:"Riwayat aktivitas"}</h2>
+      {allowed && !drawer && <motion.div {...press}><Button onClick={()=>open({action:"create",revision})}><Plus size={16}/>Catat aktivitas</Button></motion.div>}
     </header>
     <details className="text-xs">
-      <summary className="cursor-pointer font-medium text-primary-dark">Filter aktivitas</summary>
+      <summary className="inline-flex cursor-pointer items-center gap-1 font-medium text-primary-dark"><SlidersHorizontal size={14}/>Filter aktivitas</summary>
       <form className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" onReset={()=>set({page:1})} onSubmit={e=>{
         e.preventDefault();
         const form=new FormData(e.currentTarget);
@@ -74,11 +88,11 @@ function Timeline({user,context}:{user:Actor;context:Context}){
               <div className="flex flex-wrap items-center gap-1 text-xs text-muted">
                 <strong className="text-foreground">{name}</strong>
                 {row.created_by && <span>#{row.created_by}</span>}
-                {row.activity_time && <time>{row.activity_time.slice(0,5)} WIB</time>}
+                {drawer?<ActivityTime row={row}/>:row.activity_time && <time>{row.activity_time.slice(0,5)} WIB</time>}
                 {row.updated_at && row.created_at && row.updated_at!==row.created_at && <span>· Diedit</span>}
                 {(allowed||context.kind==="global") && mayEdit(user,row) && <div className="ml-auto flex">
-                  <button aria-label={"Edit "+row.title} className="p-2 hover:text-primary-dark" onClick={()=>open({action:"edit",row,revision:row.revision??undefined})}><Pencil size={15}/></button>
-                  <button aria-label={"Hapus "+row.title} className="p-2 hover:text-rose-700" onClick={()=>open({action:"delete",row,revision:row.revision??undefined})}><Trash2 size={15}/></button>
+                  <button disabled={save.isPending} aria-label={"Edit "+row.title} className="p-2 hover:text-primary-dark" onClick={()=>open({action:"edit",row,revision:row.revision??undefined})}><Pencil size={15}/></button>
+                  <button disabled={save.isPending} aria-label={"Hapus "+row.title} className="p-2 hover:text-rose-700" onClick={()=>open({action:"delete",row,revision:row.revision??undefined})}><Trash2 size={15}/></button>
                 </div>}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted"><Icon size={14}/>{row.type?types[row.type]:"Aktivitas lama"}
@@ -98,6 +112,9 @@ function Timeline({user,context}:{user:Actor;context:Context}){
       </div>)}
       <Pagination page={filters.page} last={data.last_page} setPage={page=>set({...filters,page})}/>
     </>}
+    </div>
+    {drawer && allowed && <ActivityForm key={composer} user={user} context={context}
+      selection={{action:"create",revision}} save={save} close={()=>{reset(n=>n+1);save.reset();}}/>}
     {selection && <ActivityForm user={user} context={context} selection={selection} save={save} close={deleted=>{
       if(deleted && data?.data.length===1 && filters.page>1) set({...filters,page:filters.page-1});
       open(undefined);

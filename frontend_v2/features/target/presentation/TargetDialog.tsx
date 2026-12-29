@@ -1,10 +1,15 @@
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect as Select } from "@/components/ui/native-select";
 import type { Actor } from "@/features/activity/data/types/activity";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { Briefcase, Building2, CalendarDays, Flag, Search, Star, Tag, Target as Goal, Users, X } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { SearchPicker } from "@/features/shared/presentation/EmployeePicker";
 import { useDebounce } from "@/features/shared/presentation/hooks/useDebounce";
@@ -47,8 +52,8 @@ function TargetFields({ row, categories, employee, user }: { user: Actor; row?: 
   return <>
     <fieldset className={section}>
       <legend className={legend}>Informasi Target</legend>
-      <label className="sm:col-span-2">Judul *<input className={field} name="title" required maxLength={255} defaultValue={row?.title}/></label>
-      <label className="sm:col-span-2">Deskripsi<textarea name="description" className={field+" h-auto py-2"} rows={2} maxLength={10000} defaultValue={row?.description ?? ""}/></label>
+      <label className="sm:col-span-2">Judul *<Input className={field} name="title" required maxLength={255} defaultValue={row?.title}/></label>
+      <label className="sm:col-span-2">Deskripsi<Textarea name="description" className={field+" h-auto py-2"} rows={2} maxLength={10000} defaultValue={row?.description ?? ""}/></label>
     </fieldset>
     <fieldset className={section}>
       <legend className={legend}>Pelanggan dan Kategori</legend>
@@ -60,17 +65,17 @@ function TargetFields({ row, categories, employee, user }: { user: Actor; row?: 
           {customer && <Button variant="secondary" aria-label="Lepas pelanggan" onClick={()=>setCustomer(null)}><X size={16}/></Button>}
         </div>
       </div>
-      <label>Kategori<select name="category_id" className={field} defaultValue={row?.category_id ?? ""}>
+      <label>Kategori<Select name="category_id" className={field} defaultValue={row?.category_id ?? ""}>
         <option value="">Tanpa kategori</option>{options.map(c=><option key={c.id} value={c.id}>{c.name}{c.archived_at && " (arsip)"}</option>)}
-      </select></label>
+      </Select></label>
     </fieldset>
     <fieldset className={section}>
       <legend className={legend}>Jadwal dan Prioritas</legend>
       <label>Mulai *<input type="date" required className={field} name="start_date" defaultValue={row?.start_date ?? today}/></label>
       <label>Tenggat<input type="date" className={field} name="end_date" defaultValue={row?.end_date ?? ""}/></label>
-      <label>Prioritas<select className={field} name="priority" defaultValue={row?.priority ?? "normal"}>
+      <label>Prioritas<Select className={field} name="priority" defaultValue={row?.priority ?? "normal"}>
         {Object.entries(priorities).map(([k,v])=><option key={k} value={k}>{v}</option>)}
-      </select></label>
+      </Select></label>
     </fieldset>
     <fieldset className={section}>
       <legend className={legend}>Anggota Target</legend>
@@ -106,12 +111,12 @@ function CategoryFields({row}:{row?:Category}) {
   const [icon, setIcon] = useState(row?.icon ?? "Target");
   const Icon = icons[icon as keyof typeof icons] ?? Goal;
   return <>
-    <label className="block">Nama kategori *<input required className={field} name="name" maxLength={100} defaultValue={row?.name}/></label>
+    <label className="block">Nama kategori *<Input required className={field} name="name" maxLength={100} defaultValue={row?.name}/></label>
     <label className="block">Warna<input required className={field} type="color" name="color" defaultValue={row?.color ?? "#059669"}/></label>
     <label className="block">Ikon<span className="flex items-center gap-2"><Icon size={20}/>
-      <select className={field} name="icon" value={icon} onChange={e=>setIcon(e.target.value)}>
+      <Select className={field} name="icon" value={icon} onChange={e=>setIcon(e.target.value)}>
         {Object.keys(icons).map((key,i)=><option value={key} key={key}>{["Target","Tas kerja","Gedung","Kalender","Bendera","Tim","Bintang","Label"][i]}</option>)}
-      </select></span></label>
+      </Select></span></label>
   </>;
 }
 
@@ -137,24 +142,28 @@ export function TargetDialog({selection, api, close}:{
       // Keep the draft open and display the mutation error.
     } finally { busy.current=false; }
   }
-  return <DialogFrame close={()=>close()} busy={save.isPending} className={category || action ? "max-w-lg" : "max-w-2xl"}>
-    {(dismiss,titleId)=><form className="flex max-h-[90dvh] flex-col overflow-hidden text-sm" onSubmit={e=>{e.preventDefault();void submit(new FormData(e.currentTarget));}}>
+  if (action && row) return <ConfirmDialog title={title} action={verb} destructive={action==="archive"}
+    description={verb+" "+("title" in row ? row.title : row.name)+"? Riwayat dan relasi tetap tersimpan."}
+    close={()=>close()} busy={save.isPending} confirm={()=>submit(new FormData())}>
+    {save.error && <Failure error={save.error}/>}
+  </ConfirmDialog>;
+  return <DialogFrame close={()=>close()} busy={save.isPending} className={category ? "max-w-lg" : "max-w-2xl"}>
+    {(dismiss)=><form className="flex min-h-0 flex-col overflow-hidden text-sm" onSubmit={e=>{e.preventDefault();void submit(new FormData(e.currentTarget));}}>
       <header className="flex shrink-0 items-center gap-3 border-b border-border p-4">
         <Goal className="size-9 rounded-control bg-pale-green p-2 text-primary-dark"/>
-        <h2 id={titleId} className="flex-1 text-section font-semibold">{title}</h2>
+        <DialogTitle className="flex-1 text-section font-semibold">{title}</DialogTitle>
         <Button variant="secondary" aria-label="Tutup" disabled={save.isPending} onClick={dismiss}><X size={16}/></Button>
       </header>
       <div className="min-h-0 flex-auto overflow-y-auto">
         <fieldset disabled={save.isPending} className="min-w-0 space-y-5 p-4 sm:p-panel">
-          {action && row ? <p className="break-words">{verb} <strong>{"title" in row ? row.title : row.name}</strong>? Riwayat tetap tersimpan.</p> :
-            selection.kind==="target-categories" ? <CategoryFields row={selection.row}/> :
+          {selection.kind==="target-categories" ? <CategoryFields row={selection.row}/> :
             <TargetFields user={api.user} row={selection.row} employee={!api.manage} categories={api.categories.data ?? []}/>}
         </fieldset>
         {save.error && <div role="alert" className="max-h-28 overflow-auto px-4"><Failure error={save.error}/></div>}
       </div>
       <footer className="flex shrink-0 justify-end gap-2 border-t border-border bg-background p-4">
         <Button variant="secondary" disabled={save.isPending} onClick={dismiss}>Batal</Button>
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Menyimpan…" : action ? verb : "Simpan"}</Button>
+        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Menyimpan…" : "Simpan"}</Button>
       </footer>
     </form>}
   </DialogFrame>;

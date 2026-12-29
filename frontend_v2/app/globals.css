@@ -11,6 +11,22 @@
   --text: #111827;
   --text-secondary: #64748b;
   --border: #e5e7eb;
+  --background: var(--bg);
+  --foreground: var(--text);
+  --primary-foreground: #fff;
+  --secondary-foreground: #fff;
+  --muted: #f1f5f9;
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--pale-green);
+  --accent-foreground: var(--primary-dark);
+  --input: #cbd5e1;
+  --ring: var(--primary-dark);
+  --destructive: #be123c;
+  --destructive-foreground: #fff;
+  --card-foreground: var(--text);
+  --popover: var(--card);
+  --popover-foreground: var(--text);
+  --radius: 10px;
 }
 
 @theme inline {
@@ -25,9 +41,22 @@
   --text-label: 0.8125rem;
   --shadow-panel: 0 2px 5px rgb(17 24 39 / 0.04);
   --ease-alego: cubic-bezier(0.16, 1, 0.3, 1);
-  --color-background: var(--bg);
+  --color-background: var(--background);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-surface: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-card: var(--card);
-  --color-foreground: var(--text);
+  --color-foreground: var(--foreground);
   --color-muted: var(--text-secondary);
   --color-border: var(--border);
   --color-primary: var(--primary);
@@ -72,7 +101,10 @@ body {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
   .field {
-    @apply min-h-control rounded-control border border-border bg-card text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none;
+    @apply min-h-control rounded-control border border-input bg-slate-50 text-sm placeholder:text-slate-500 focus:border-ring focus:ring-2 focus:ring-ring/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20;
+  }
+  input.field[readonly], textarea.field[readonly] {
+    @apply bg-muted-surface text-slate-600;
   }
   .nav-item {
     @apply relative flex h-control w-full items-center gap-3 rounded-control px-3 text-left text-sm font-medium text-slate-600 transition-colors hover:bg-background hover:text-foreground;
@@ -102,6 +134,12 @@ body {
   outline-offset: 2px;
 }
 
+/* A transformed native drawer would otherwise contain its fixed Radix portal. */
+dialog:has(> [data-slot="dialog-overlay"]) {
+  transform: none !important;
+}
+
+body:has([data-slot="dialog-overlay"]) main,
 body:has(dialog:modal), body:has(dialog:modal) main {
   overflow: hidden;
 }
@@ -112,4 +150,44 @@ body:has(dialog:modal), body:has(dialog:modal) main {
     transition-duration: 0s !important;
     animation: none !important;
   }
+}
+
+/* UI-S3: konten overlay bergulir terpisah dari kanvas utama. */
+body:has(:is([data-slot="sheet-overlay"], [data-slot="alert-dialog-overlay"])) main {
+  overflow: hidden;
+}
+
+[data-slot="alert-dialog-content"] {
+  max-height: calc(100dvh - 1.5rem - 2 * max(env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  max-width: min(28rem, 100% - 1.5rem - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
+}
+
+[data-slot="dialog-content"] {
+  width: calc(100% - 1.5rem - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
+}
+
+[data-slot="sheet-content"] {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+:is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="alert-dialog-content"]) {
+  overflow-wrap: anywhere;
+  scroll-padding-block: 1rem;
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="sheet-content"][data-state="open"][data-side="right"] {
+    animation: sheet-enter 240ms ease-out;
+  }
+  :is([data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"])[data-state="open"] {
+    animation: overlay-enter 200ms ease-out;
+  }
+}
+
+@keyframes sheet-enter {
+  from { transform: translateX(100%); }
+}
+@keyframes overlay-enter {
+  from { opacity: 0; }
 }

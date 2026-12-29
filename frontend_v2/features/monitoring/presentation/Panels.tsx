@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronRight, Clock3, Database, HardDrive, Layers, Server, ShieldAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
-import { Modal } from "@/components/ui/Modal";
+import { DetailDialog as Modal } from "@/components/ui/Modal";
 import { Panel, Result, type Source } from "@/features/dashboard/presentation/components/Dashboard";
 import type { Monitoring, MonitoringParams } from "../data/monitoring";
 import { number, time, latency } from "./Trend";

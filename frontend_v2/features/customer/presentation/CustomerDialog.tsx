@@ -1,8 +1,13 @@
+import { Input } from "@/components/ui/input";
+import { NativeSelect as Select } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Building2, Tags, X } from "lucide-react";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { sources, statuses, type Category, type Customer, type Match } from "../data/types/customer";
 import type { useCustomers } from "./hooks/useCustomers";
@@ -45,36 +50,36 @@ function CustomerFields({ row, categories }: { row?: Customer; categories: Categ
         </label>
       </div>
       <label className="sm:col-span-2">Nama pelanggan *
-        <input required name="name" maxLength={160} defaultValue={row?.name} className={field}/></label>
-      <label>Kategori *<select required className={field} name="category_id" defaultValue={row?.category_id ?? ""}>
+        <Input required name="name" maxLength={160} defaultValue={row?.name} className={field}/></label>
+      <label>Kategori *<Select required className={field} name="category_id" defaultValue={row?.category_id ?? ""}>
         <option value="">Pilih kategori</option>
         {options.map(c => <option key={c.id} value={c.id}>{c.name}{c.archived_at && " (arsip)"}</option>)}
-      </select></label>
-      <label>Status *<select required className={field} name="status" defaultValue={row?.status ?? "prospect"}>
+      </Select></label>
+      <label>Status *<Select required className={field} name="status" defaultValue={row?.status ?? "prospect"}>
         {Object.entries(statuses).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
-      </select></label>
+      </Select></label>
     </fieldset>
     <fieldset className={group}>
       <legend className={heading}>Informasi Kontak</legend>
       {Object.entries(contacts).map(([key,label]) => {
         const type = key === "email" ? "email" : key === "whatsapp" ? "tel" : key === "pic" ? "text" : "url";
-        return <label key={key}>{label}<input className={field} name={key} type={type}
+        return <label key={key}>{label}<Input className={field} name={key} type={type}
           placeholder={type === "url" ? "https://" : undefined} defaultValue={row?.[key as keyof typeof contacts] ?? ""}/></label>;
       })}
     </fieldset>
     <fieldset className={group}>
       <legend className={heading}>Alamat dan Lokasi</legend>
-      <label>Provinsi<input className={field} name="province" defaultValue={row?.province ?? ""}/></label>
-      <label>Kota/Kabupaten<input className={field} name="city" defaultValue={row?.city ?? ""}/></label>
-      <label className="sm:col-span-2">Alamat lengkap<textarea className={field+" h-auto py-2"} rows={2} name="address" defaultValue={row?.address ?? ""}/></label>
-      <label className="sm:col-span-2">Tautan Google Maps<input className={field} type="url" name="maps_url" placeholder="https://" defaultValue={row?.maps_url ?? ""}/></label>
+      <label>Provinsi<Input className={field} name="province" defaultValue={row?.province ?? ""}/></label>
+      <label>Kota/Kabupaten<Input className={field} name="city" defaultValue={row?.city ?? ""}/></label>
+      <label className="sm:col-span-2">Alamat lengkap<Textarea className={field+" h-auto py-2"} rows={2} name="address" defaultValue={row?.address ?? ""}/></label>
+      <label className="sm:col-span-2">Tautan Google Maps<Input className={field} type="url" name="maps_url" placeholder="https://" defaultValue={row?.maps_url ?? ""}/></label>
     </fieldset>
     <fieldset className={group}>
       <legend className={heading}>Informasi Tambahan</legend>
-      <label>Sumber pelanggan<select className={field} name="source" defaultValue={row?.source ?? ""}>
+      <label>Sumber pelanggan<Select className={field} name="source" defaultValue={row?.source ?? ""}>
         <option value="">Tidak ditentukan</option>{sources.map(s => <option key={s}>{s}</option>)}
-      </select></label>
-      <label className="sm:col-span-2">Catatan<textarea rows={3} name="notes" className={field+" h-auto py-2"} defaultValue={row?.notes ?? ""}/></label>
+      </Select></label>
+      <label className="sm:col-span-2">Catatan<Textarea rows={3} name="notes" className={field+" h-auto py-2"} defaultValue={row?.notes ?? ""}/></label>
     </fieldset>
   </>;
 }
@@ -104,20 +109,24 @@ export default function CustomerDialog({ selection, categories, save, close }: {
     } finally { busy.current = false; }
   }
 
-  return <DialogFrame close={() => close()} busy={save.isPending} className={action || category ? "max-w-lg" : "max-w-2xl"}>
-    {(dismiss,titleId) => <form className="flex max-h-[90dvh] flex-col overflow-hidden text-sm" onChange={() => setMatches([])}
+  if (action && row) return <ConfirmDialog title={title} action={verb} destructive={action==="archive"}
+    description={verb+" "+(row.name)+"? Riwayat dan relasi tetap tersimpan."}
+    close={()=>close()} busy={save.isPending} confirm={()=>submit(new FormData())}>
+    {save.error && <Failure error={save.error}/>}
+  </ConfirmDialog>;
+  return <DialogFrame close={() => close()} busy={save.isPending} className={category ? "max-w-lg" : "max-w-2xl"}>
+    {(dismiss) => <form className="flex min-h-0 flex-col overflow-hidden text-sm" onChange={() => setMatches([])}
       onSubmit={event => { event.preventDefault(); void submit(new FormData(event.currentTarget)); }}>
       <header className="flex shrink-0 items-center gap-3 border-b border-border p-4">
         <Icon className="size-9 rounded-control bg-pale-green p-2 text-primary-dark"/>
-        <h2 id={titleId} className="flex-1 text-section font-semibold">{title}</h2>
+        <DialogTitle className="flex-1 text-section font-semibold">{title}</DialogTitle>
         <Button variant="secondary" aria-label="Tutup" disabled={save.isPending} onClick={dismiss}><X size={16}/></Button>
       </header>
       <div className="min-h-0 flex-auto overflow-y-auto">
         <fieldset disabled={save.isPending} className="min-w-0 space-y-5 p-4 sm:p-panel">
-          {action ? <p className="break-words">{verb} <strong>{row?.name}</strong>? Riwayat dan relasi tetap tersimpan.</p>
-            : selection.kind === "customers" ? <CustomerFields row={selection.row} categories={categories}/> :
-            <><label className="block">Nama kategori *<input className={field} required maxLength={120} name="name" defaultValue={selection.row?.name}/></label>
-              <label className="block">Deskripsi<textarea className={field+" h-auto py-2"} rows={3} maxLength={1000} name="description" defaultValue={selection.row?.description ?? ""}/></label></>}
+          {selection.kind === "customers" ? <CustomerFields row={selection.row} categories={categories}/> :
+            <><label className="block">Nama kategori *<Input className={field} required maxLength={120} name="name" defaultValue={selection.row?.name}/></label>
+              <label className="block">Deskripsi<Textarea className={field+" h-auto py-2"} rows={3} maxLength={1000} name="description" defaultValue={selection.row?.description ?? ""}/></label></>}
         </fieldset>
         {save.error && <div className="max-h-28 overflow-auto px-4" role="alert"><Failure error={save.error}/></div>}
         {!!matches.length && <div role="alert" className="max-h-32 overflow-auto bg-amber-50 p-3 text-amber-900">
@@ -127,7 +136,7 @@ export default function CustomerDialog({ selection, categories, save, close }: {
       </div>
       <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border bg-background p-4">
         <Button variant="secondary" disabled={save.isPending} onClick={dismiss}>Batal</Button>
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Menyimpan…" : action ? verb : matches.length ? "Tetap simpan" : "Simpan"}</Button>
+        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Menyimpan…" : matches.length ? "Tetap simpan" : "Simpan"}</Button>
       </footer>
     </form>}
   </DialogFrame>;

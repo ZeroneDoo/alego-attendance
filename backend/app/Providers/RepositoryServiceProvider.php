@@ -8,6 +8,8 @@ use App\Interfaces\MonitoringRepositoryInterface;
 use App\Repositories\MonitoringRepository;
 use App\Repositories\AuditRepository;
 use App\Interfaces\ActivityRepositoryInterface;
+use App\Interfaces\CrmAnalyticsRepositoryInterface;
+use App\Repositories\CrmAnalyticsRepository;
 use App\Interfaces\AttendanceRepositoryInterface;
 use App\Interfaces\AuthRepositoryInterface;
 use App\Interfaces\DailyReportRepositoryInterface;
@@ -53,6 +55,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(EmployeeRepositoryInterface::class, EmployeeRepository::class);
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(TargetRepositoryInterface::class, TargetRepository::class);
+        $this->app->bind(CrmAnalyticsRepositoryInterface::class, CrmAnalyticsRepository::class);
         $this->app->bind(\App\Interfaces\TaskRepositoryInterface::class, \App\Repositories\TaskRepository::class);
         $this->app->bind(ActivityRepositoryInterface::class, ActivityRepository::class);
         $this->app->bind(AttendanceRepositoryInterface::class, AttendanceRepository::class);

@@ -1,8 +1,8 @@
 import { MessageSquareText, MessageSquarePlus, Pencil, Send, Trash2 } from "lucide-react";
 import { useContext, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
-import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRows } from "@/components/ui/Skeleton";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
@@ -107,13 +107,10 @@ export default function Notes({ id, staff }: { id: number; staff: boolean }) {
         </Button>
       </div>
     </form>}
-    {deleting && <Modal title="Hapus catatan?" busy={change.isPending} close={() => setDeleting(undefined)}>
-      <p className="text-sm">Catatan ini akan dihapus permanen dari laporan.</p>
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button variant="secondary" disabled={change.isPending} onClick={() => setDeleting(undefined)}>Batal</Button>
-        <button className="cursor-pointer rounded-xl bg-rose-700 px-4 py-2 text-sm text-white disabled:opacity-50"
-          disabled={blocked} onClick={() => save({ action: "delete", noteId: deleting })}>Ya, hapus</button>
-      </div>
-    </Modal>}
+    {deleting && <ConfirmDialog title="Hapus catatan?" action="Ya, hapus" busy={change.isPending} disabled={blocked}
+      close={() => setDeleting(undefined)} description="Catatan ini akan dihapus permanen dari laporan."
+      confirm={() => save({ action:"delete", noteId:deleting })}>
+      {change.isError && <Failure error={change.error}/>}
+    </ConfirmDialog>}
   </section>;
 }

@@ -1,9 +1,10 @@
 import CorrectionModal, { Original, Origin } from "@/features/correction/presentation/CorrectionModal";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { CalendarCheck, SquarePen, LogIn, LogOut, Clock, MapPin, Images } from "lucide-react";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import { useContext, useState } from "react";
 import { LoadingRows } from "@/components/ui/Skeleton";
+import { ImagePreviewDialog } from "@/components/ui/ImagePreviewDialog";
 import Image from "next/image";
 import { attendanceRepository } from "../../data/repositories/attendance.repository";
 import type { AttendancePhotoKind } from "../../data/types/attendance.type";
@@ -12,10 +13,13 @@ import { clock, dateLabel } from "../attendance";
 import { AttendanceDialog, Failure } from "./AttendanceDialog";
 
 function Photo({ id, kind }: { id: number; kind: AttendancePhotoKind }) {
+  const [preview, setPreview] = useState(false);
   const [failed, setFailed] = useState(false);
   return failed ? <p role="alert">Foto tidak tersedia atau akses ditolak.</p> :
+    <><button type="button" className="block w-full cursor-zoom-in" aria-label={"Perbesar foto "+kind} onClick={() => setPreview(true)}>
     <Image unoptimized width={640} height={480} src={attendanceRepository.photoUrl(id, kind)}
-      alt={"Foto " + kind} loading="lazy" className="mt-2 h-auto w-full rounded-control" onError={() => setFailed(true)}/>;
+      alt={"Foto " + kind} loading="lazy" className="mt-2 h-auto w-full rounded-control" onError={() => setFailed(true)}/></button>
+    {preview && <ImagePreviewDialog src={attendanceRepository.photoUrl(id, kind)} title={"Foto "+kind} close={() => setPreview(false)}/>}</>;
 }
 
 export default function AttendanceDetailModal({ id, close, admin = false }: {

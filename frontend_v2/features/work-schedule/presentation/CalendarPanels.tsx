@@ -1,8 +1,13 @@
+import { NativeSelect as Select } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { CalendarDays, CalendarPlus, Check, Pencil, Save, Trash2, X } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
-import { Button, primary } from "@/components/ui/Button";
+import { Button, primary } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";
@@ -72,9 +77,9 @@ export function HolidayPanel({ user }: { user: number }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className={heading}><span className={icon}><CalendarDays size={18} /></span>Hari libur perusahaan</h2>
       <div className="flex flex-wrap items-center gap-2">
-        <select aria-label="Tahun" className="field px-3" value={year} onChange={e => setYear(Number(e.target.value))}>
+        <Select aria-label="Tahun" className="field px-3" value={year} onChange={e => setYear(Number(e.target.value))}>
           {Array.from({ length: 11 }, (_, i) => year - 5 + i).filter(y => y >= 1000 && y <= 9999).map(y => <option key={y}>{y}</option>)}
-        </select>
+        </Select>
         <motion.button {...press} disabled={!data || !!query.error} className={primary} onClick={() => open({ kind: "create" })}>
           <CalendarPlus size={16} />Tambah hari libur</motion.button>
       </div>
@@ -100,38 +105,41 @@ export function HolidayPanel({ user }: { user: number }) {
           </tr>;
         })}</tbody>
       </table></div>}
-    {dialog && <DialogFrame close={close} busy={save.isPending} className="max-w-md">
-      {(dismiss, titleId) => <form onSubmit={e => {
+    {deleting && item ? <ConfirmDialog title="Hapus hari libur?" action="Hapus" busy={save.isPending} close={close}
+      description={"Hapus "+item.name+" pada "+dateLabel.format(new Date(item.date))+"? Jadwal mingguan akan berlaku kembali."}
+      confirm={()=>save.mutate({id:item.id,fields:null},{onSuccess:()=>{toast.success("Hari libur dihapus.");close();}})}>
+      {save.error && <p role="alert" className="text-destructive">{save.error.message}</p>}
+    </ConfirmDialog> : dialog && <DialogFrame close={close} busy={save.isPending} className="max-w-md">
+      {(dismiss) => <form className="flex min-h-0 flex-col [&>header]:shrink-0 [&>footer]:shrink-0" onSubmit={e => {
         e.preventDefault();
         if (save.isPending) return;
         const form = new FormData(e.currentTarget);
         const date = String(form.get("date"));
-        save.mutate(deleting && item ? { id: item.id, fields: null } : { id: item?.id,
+        save.mutate({ id: item?.id,
           fields: { date, name: String(form.get("name")).trim(), description: String(form.get("description")).trim() || null } },
           { onSuccess: () => {
-            if (!deleting) setYear(Number(date.slice(0, 4)));
-            toast.success(deleting ? "Hari libur dihapus." : "Hari libur disimpan.");
+            setYear(Number(date.slice(0, 4)));
+            toast.success("Hari libur disimpan.");
             close();
           } });
       }}>
         <header className="flex items-center gap-3 border-b border-border px-5 py-4">
           <span className={icon}><CalendarDays size={20} /></span>
-          <h2 id={titleId} className="flex-1 text-section font-semibold">{deleting ? "Hapus" : item ? "Ubah" : "Tambah"} hari libur</h2>
+          <DialogTitle className="flex-1 text-section font-semibold">{item ? "Ubah" : "Tambah"} hari libur</DialogTitle>
           <button type="button" disabled={save.isPending} aria-label="Tutup" onClick={dismiss}><X size={18}/></button>
         </header>
-        <div className="space-y-4 p-5 text-sm">
-          {deleting && item ? <p className="break-words">Hapus {item.name} pada {dateLabel.format(new Date(item.date))}? Jadwal mingguan akan berlaku kembali.</p> :
-            <fieldset className="grid min-w-0 gap-4 text-label font-medium" disabled={save.isPending}>
-              <label>Nama hari libur<input name="name" required maxLength={120} className={field} defaultValue={item?.name} /></label>
+        <div className="min-h-0 space-y-4 overflow-y-auto p-5 text-sm">
+          <fieldset className="grid min-w-0 gap-4 text-label font-medium" disabled={save.isPending}>
+              <label>Nama hari libur<Input name="name" required maxLength={120} className={field} defaultValue={item?.name} /></label>
               <label className="min-w-0">Tanggal (WIB)<input type="date" name="date" required min={data?.today} max="9999-12-31" className={field} defaultValue={item?.date} /></label>
-              <label>Deskripsi (opsional)<textarea name="description" className={field + " min-h-24 py-2"} maxLength={500} defaultValue={item?.description ?? ""} /></label>
-            </fieldset>}
+              <label>Deskripsi (opsional)<Textarea name="description" className={field + " min-h-24 py-2"} maxLength={500} defaultValue={item?.description ?? ""} /></label>
+            </fieldset>
           {save.error && <p role="alert" className="text-red-700">{errors && Object.values(errors).flat()[0] || save.error.message}</p>}
         </div>
         <footer className="flex justify-end gap-2 border-t border-border bg-background px-5 py-3">
           <Button variant="secondary" disabled={save.isPending} onClick={dismiss}>Batal</Button>
-          <motion.button {...press} type="submit" disabled={save.isPending} className={primary + (deleting ? " bg-red-700! hover:bg-red-800!" : "")}>
-            {save.isPending ? "Memproses…" : deleting ? "Hapus" : "Simpan"}
+          <motion.button {...press} type="submit" disabled={save.isPending} className={primary}>
+            {save.isPending ? "Memproses…" : "Simpan"}
           </motion.button>
         </footer>
       </form>}

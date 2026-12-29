@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Ban, ChevronLeft, ChevronRight, Eye, Pencil, Plus } from "lucide-react";
 import { motion } from "motion/react";
-import { Button, primary } from "@/components/ui/Button";
+import { Button, primary } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";

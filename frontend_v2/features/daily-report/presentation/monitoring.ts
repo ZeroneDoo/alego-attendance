@@ -28,9 +28,29 @@ export function validNote(text: string, original?: string) {
   return !!text.trim() && text.trim() !== original && Array.from(text).length <= 5000;
 }
 
+const zone = "Asia/Jakarta";
+const time = new Intl.DateTimeFormat("id-ID", { timeZone: zone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" });
+const day = new Intl.DateTimeFormat("id-ID", { timeZone: zone, dateStyle: "medium" });
+
+function reportInstant(value?: string | null) {
+  if (!value || !/^\d{4}-\d\d-\d\d[T ](?:[01]\d|2[0-3]):[0-5]\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?$/i.test(value)) return null;
+  const date = value.slice(0, 10);
+  const check = new Date(date + "T00:00:00Z");
+  if (!Number.isFinite(check.getTime()) || check.toISOString().slice(0,10) !== date) return null;
+  // Monitoring returns local SQL timestamps. Preserve explicit offsets from Laravel models.
+  const instant = new Date(value.replace(" ", "T") + (/(Z|[+-]\d\d:\d\d)$/i.test(value) ? "" : "+07:00"));
+  return Number.isFinite(instant.getTime()) ? instant : null;
+}
+
+export function reportClock(value?: string | null) {
+  const instant = reportInstant(value);
+  return instant ? time.format(instant).replace(".", ":") + " WIB" : "—";
+}
+
 export function timestamp(value: string | null) {
-  if (!value || !Number.isFinite(Date.parse(value))) return "Tidak tersedia";
-  return new Date(value).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }) + " WIB";
+  if (value && /^\d{4}-\d\d-\d\d$/.test(value) && reportInstant(value+"T00:00")) return value;
+  const instant = reportInstant(value);
+  return instant ? day.format(instant) + " · " + time.format(instant).replace(".", ":") + " WIB" : "Tidak tersedia";
 }
 
 export function reportLink(today: TodayReport, blocked: boolean) {

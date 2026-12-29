@@ -1,10 +1,10 @@
 import { createPortal } from "react-dom";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CalendarDays, Download, Paperclip, UserRound } from "lucide-react";
 import { motion } from "motion/react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/Modal";
-import { Button, primary, secondary } from "@/components/ui/Button";
+import { Button, primary, secondary } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRows } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";
@@ -91,15 +91,21 @@ function Existing({ actor, row, edit }: { actor: Access; row: Leave; edit: boole
 }
 
 export function LeaveDialog({ actor, selection, close }: Props) {
+  const formId = useId();
   const save = useSave(actor);
   const { press } = usePatterns();
   const errors = save.error instanceof ApiError ? save.error.errors : null;
   const done = () => { toast.success("Data izin dan cuti diperbarui."); close(); };
   const cancel = selection.kind === "cancel";
-  return <Modal title={titles[selection.kind]} busy={save.isPending} close={close}
+  return <Modal footer={selection.kind==="detail" ? <Button variant="secondary" onClick={close}>Tutup</Button> : <>
+          <Button variant="secondary" disabled={save.isPending} onClick={close}>{cancel ? "Kembali" : "Batal"}</Button>
+          <motion.button {...press} className={primary + (cancel ? " bg-red-700! hover:bg-red-800!" : "")} disabled={save.isPending} type="submit" form={formId}>
+            {save.isPending ? "Memproses…" : cancel ? "Ya, batalkan" : "Simpan"}
+          </motion.button>
+        </>} title={titles[selection.kind]} busy={save.isPending} close={close}
     description={cancel ? "Riwayat tetap tersimpan setelah pembatalan." : "Tanggal mengikuti kalender kerja WIB."}>
     {selection.kind === "detail" ? <Existing actor={actor} row={selection.row} edit={false}/> :
-      <form className="space-y-4 text-sm" onSubmit={e => {
+      <form id={formId} className="space-y-4 text-sm" onSubmit={e => {
         e.preventDefault();
         if (save.isPending) return;
         const form = new FormData(e.currentTarget);
@@ -123,12 +129,7 @@ export function LeaveDialog({ actor, selection, close }: Props) {
           </> : selection.kind === "edit" ? <Existing actor={actor} row={selection.row} edit/> : <Fields actor={actor}/>}
         </fieldset>
         {save.error && <p role="alert" className="text-red-700">{errors && Object.values(errors).flat()[0] || save.error.message}</p>}
-        <footer className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-          <Button variant="secondary" disabled={save.isPending} onClick={close}>{cancel ? "Kembali" : "Batal"}</Button>
-          <motion.button {...press} className={primary + (cancel ? " bg-red-700! hover:bg-red-800!" : "")} disabled={save.isPending} type="submit">
-            {save.isPending ? "Memproses…" : cancel ? "Ya, batalkan" : "Simpan"}
-          </motion.button>
-        </footer>
+
       </form>}
   </Modal>;
 }

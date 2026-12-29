@@ -9,7 +9,7 @@ import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import { useState } from "react";
 import AttendanceDetailModal from "./components/AttendanceDetailModal";
-import { ChevronLeft, ChevronRight, CheckCircle2, Clock, LogIn, LogOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, CheckCircle2, Clock, LogIn, LogOut, MapPin } from "lucide-react";
 import type { AttendanceRecord } from "../data/types/attendance.type";
 import { useAttendanceCalendar, useMyAttendance, useTodayAttendance } from "./hooks/useAttendances";
 import { Origin } from "@/features/correction/presentation/CorrectionModal";
@@ -124,7 +124,16 @@ function History({ open }: OpenDetail) {
           className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-3 text-left text-sm hover:text-emerald-700">
           <span>{dateLabel(r.attendance_date)}<Origin record={r}/><span className="block text-xs text-slate-500">{clock(r.check_in_at)}{r.check_out_at && " – " + clock(r.check_out_at)} WIB</span></span>
           <span className={"badge gap-1 " + (r.status === "completed" ? "bg-blue-50 text-blue-800" : "bg-amber-50 text-amber-900")}>{status(r)} <ChevronRight size={16}/></span>
+          {(r.check_in_address || r.check_out_address) && <span className="flex w-full min-w-0 gap-2 text-xs text-slate-600">
+            <MapPin size={15} className="shrink-0" aria-hidden/>
+            <span className="min-w-0">
+              {r.check_in_address && <span className="block truncate">{r.check_in_address === r.check_out_address ? "Masuk dan pulang" : "Masuk"} · {r.check_in_address}</span>}
+              {r.check_out_address && r.check_out_address !== r.check_in_address && <span className="block truncate">Pulang · {r.check_out_address}</span>}
+            </span>
+          </span>}
         </button>)}
+        {history.data.some(r => r.check_in_address || r.check_out_address) &&
+          <a className="text-xs text-slate-600 underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
         {history.last_page > 1 && <div className="flex items-center justify-end gap-3 text-sm">
           <button className={secondary} disabled={page === 1} aria-label="Halaman sebelumnya" onClick={() => setPage(page - 1)}><ChevronLeft size={16}/></button>
           {page} / {history.last_page}

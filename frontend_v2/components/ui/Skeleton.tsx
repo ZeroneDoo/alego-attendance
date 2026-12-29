@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils"
 
-export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={"motion-safe:animate-pulse rounded-control bg-current/10 " + className} />;
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div aria-hidden="true"
+      data-slot="skeleton"
+      className={cn("motion-safe:animate-pulse rounded-control bg-current/10", className)}
+      {...props}
+    />
+  )
 }
+
+export { Skeleton }
 
 export function LoadingRegion({ label, children, className = "" }: {
   label: string; children: ReactNode; className?: string;

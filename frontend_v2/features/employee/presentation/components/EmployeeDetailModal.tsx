@@ -1,8 +1,9 @@
 "use client";
 
-import { secondary } from "@/components/ui/Button";
+import { secondary } from "@/components/ui/button";
 import Image from "next/image";
 import { avatarPath } from "../../data/avatar";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
 import { X, Users, Mail, Phone, Calendar, Briefcase, Building, Shield, CheckCircle2, XCircle } from "lucide-react";
 import type { Employee } from "../../data/types/employee.type";
@@ -33,14 +34,14 @@ export default function EmployeeDetailModal({
 
   return (
     <DialogFrame close={onClose} className="max-w-lg">
-      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
+      {(dismiss) => <div className="flex min-h-0 flex-col overflow-hidden [&>*:first-child]:shrink-0 [&>*:last-child:not(form)]:shrink-0">
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border bg-white sticky top-0 z-10">
           <div className="flex items-center gap-2.5">
             <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Users className="w-5 h-5" />
             </div>
-            <h2 id={titleId} className="font-semibold text-foreground text-section">Detail Karyawan</h2>
+            <DialogTitle className="font-semibold text-foreground text-section">Detail Karyawan</DialogTitle>
           </div>
           <button
             aria-label="Tutup"

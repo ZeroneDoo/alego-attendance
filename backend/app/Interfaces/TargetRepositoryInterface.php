@@ -6,9 +6,14 @@ use App\Models\Target;
 use App\Models\TargetCategory;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 interface TargetRepositoryInterface
 {
+    public function visible(User $actor): Builder;
+
+    public function eligible(): Builder;
+
     public function index(User $actor, array $filters): LengthAwarePaginator;
 
     public function getById(User $actor, int $id, bool $lock = false): Target;

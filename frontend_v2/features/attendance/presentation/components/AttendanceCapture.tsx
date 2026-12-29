@@ -3,7 +3,8 @@ import { Camera, MapPin } from "lucide-react";
 import { ApiError } from "@/lib/types/api-error";
 import { useCheckIn, useCheckOut, useTodayAttendance } from "../hooks/useAttendances";
 import { actionFor, cameraError, locationData, locationError, stopCamera } from "../attendance";
-import { AttendanceDialog, Failure, primary, secondary } from "./AttendanceDialog";
+import { Modal as AttendanceDialog } from "@/components/ui/Modal";
+import { Failure, primary, secondary } from "./AttendanceDialog";
 
 function LiveCamera({ capture }: { capture: (file: File) => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -131,7 +132,11 @@ export default function AttendanceCapture({ action, date, close, done }: {
     }
   }
 
-  return <AttendanceDialog title={label} description="Periksa foto dan lokasi sebelum konfirmasi." close={close} busy={busy}>
+  return <AttendanceDialog footer={file && <>
+          <button className={secondary} disabled={busy} onClick={close}>Batal</button>
+          <button className={primary} onClick={submit} disabled={busy || blocked || !file || !position || !valid}>
+            <span role="status">{busy ? "Memproses absensi…" : "Konfirmasi " + label}</span></button>
+        </>} title={label} description="Periksa foto dan lokasi sebelum konfirmasi." close={close} busy={busy}>
     {!secure ? <p role="alert">Gunakan HTTPS atau localhost untuk mengakses kamera dan lokasi.</p> :
       <div className="space-y-3 text-sm">
         <h3 className="flex items-center gap-2 font-semibold text-primary-dark"><Camera size={17} />Foto absensi</h3>
@@ -149,11 +154,7 @@ export default function AttendanceCapture({ action, date, close, done }: {
         {mutation.error && <Failure error={mutation.error}/>}
         {today.isError ? <Failure error={today.error} retry={() => void today.refetch()}/> :
           !valid && !busy && <p role="alert">Data absensi berubah. Tutup dan periksa absensi hari ini.</p>}
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
-          <button className={secondary} disabled={busy} onClick={close}>Batal</button>
-          <button className={primary} onClick={submit} disabled={busy || blocked || !file || !position || !valid}>
-            <span role="status">{busy ? "Memproses absensi…" : "Konfirmasi " + label}</span></button>
-        </div>
+
       </div>}
   </AttendanceDialog>;
 }

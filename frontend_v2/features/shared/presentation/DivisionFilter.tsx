@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { useDivisions } from "@/features/division/presentation/hooks/useDivisions";
 

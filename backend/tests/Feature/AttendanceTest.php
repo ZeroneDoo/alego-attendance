@@ -106,7 +106,7 @@ class AttendanceTest extends TestCase
             ->assertJsonPath('data.check_out_address', $address)->assertJsonPath('data.check_in_latitude', '-6.1234567');
         Http::assertSentCount(1);
         Http::assertSent(fn ($request) => $request->data() == [
-            'lat' => '-6.1234567', 'lon' => '106.7890123', 'format' => 'jsonv2', 'accept-language' => 'id',
+            'lat' => '-6.12346', 'lon' => '106.78901', 'format' => 'jsonv2', 'addressdetails' => 1, 'accept-language' => 'id',
         ] && $request->hasHeader('User-Agent') && ! $request->hasHeader('Authorization'));
     }
 

@@ -5,13 +5,14 @@ import { RefreshCw, LogIn, Clock, FileText } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
-import { secondary } from "@/components/ui/Button";
+import { secondary } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
 import { ApiError } from "@/lib/types/api-error";
 import { Origin } from "@/features/correction/presentation/CorrectionModal";
 import Obligation from "./components/Obligation";
-import { clock, dateLabel } from "@/features/attendance/presentation/attendance";
+import { reportClock } from "./monitoring";
+import { dateLabel } from "@/features/attendance/presentation/attendance";
 import type { ReportStatus } from "../data/types/daily-report.type";
 import { useTodayReport } from "./hooks/useReports";
 import ReportForm from "./components/ReportForm";
@@ -55,9 +56,9 @@ export default function DailyReportPage() {
           </div>
           <dl className="flex flex-wrap justify-between gap-3 rounded-control border border-border bg-background p-3 text-label">
             <div><dt className="flex items-center gap-2 text-slate-600"><LogIn size={15} className="text-primary-dark" />Check-in</dt>
-              <dd className="mt-1 text-base font-semibold tabular-nums">{today.check_in_at ? clock(today.check_in_at) + " WIB" : "Belum check-in"}</dd></div>
+              <dd className="mt-1 text-base font-semibold tabular-nums">{today.check_in_at ? reportClock(today.check_in_at) : "Belum check-in"}</dd></div>
             <div><dt className="flex items-center gap-2 text-slate-600"><Clock size={15} className="text-amber-700" />Batas pengiriman</dt>
-              <dd className="mt-1 text-base font-semibold tabular-nums">{today.deadline_at ? clock(today.deadline_at) + " WIB" : "Belum tersedia"}</dd></div>
+              <dd className="mt-1 text-base font-semibold tabular-nums">{today.deadline_at ? reportClock(today.deadline_at) : "Belum tersedia"}</dd></div>
           </dl>
           <ReportForm key={today.date} today={today} blocked={query.isError || query.expired || query.isPaused ||
             (!query.isFetchedAfterMount && query.isFetching)} />

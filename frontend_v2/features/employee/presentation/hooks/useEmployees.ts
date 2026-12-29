@@ -7,7 +7,7 @@ export function useEmployees(params: EmployeeQueryParams) {
     return useInfiniteQuery({
         queryKey: employeeKeys.list(params),
 
-        initialPageParam: 1,
+        initialPageParam: params.page ?? 1,
 
         queryFn: ({ pageParam }) =>
             employeeRepository.getAll({

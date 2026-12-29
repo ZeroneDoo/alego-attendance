@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class TargetRepository implements TargetRepositoryInterface
 {
-    private function visible(User $actor): Builder
+    public function visible(User $actor): Builder
     {
         $query = Target::query();
         if ($actor->role === 'employee') {
@@ -76,7 +76,7 @@ class TargetRepository implements TargetRepositoryInterface
         return TargetCategory::lockForUpdate()->findOrFail($id);
     }
 
-    private function eligible(): Builder
+    public function eligible(): Builder
     {
         return Employee::complete()->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'employee'));
     }

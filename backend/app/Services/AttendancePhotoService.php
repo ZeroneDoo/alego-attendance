@@ -33,17 +33,27 @@ class AttendancePhotoService
         $lines[] = $now->format('Y-m-d H:i:s P');
         $lines[] = 'GPS '.$coordinates;
         if ($address !== null) {
-            $length = min(80, mb_strlen($address));
-            while ($length > 0) {
-                $line = Str::limit($address, $length, '…');
-                $box = imagettfbbox(15, 0, $font, $line);
-                if ($box && max($box[2], $box[4]) <= $width - 24) {
+            $line = '';
+            foreach (explode(' ', $address) as $word) {
+                $candidate = ltrim($line.' '.$word);
+                if ($line !== '' && !$this->fits($candidate, $font, $width)) {
                     $lines[] = $line;
-                    $lines[] = '© OpenStreetMap contributors';
-                    break;
+                    $candidate = $word;
                 }
-                $length -= 4;
+                if (!$this->fits($candidate, $font, $width)) {
+                    $candidate = '';
+                    foreach (mb_str_split($word) as $char) {
+                        if (!$this->fits($candidate.$char, $font, $width)) {
+                            $lines[] = $candidate;
+                            $candidate = '';
+                        }
+                        $candidate .= $char;
+                    }
+                }
+                $line = $candidate;
             }
+            $lines[] = $line;
+            $lines[] = '© OpenStreetMap contributors';
         }
 
         $canvas = imagecreatetruecolor($width, $h + 12 + 28 * count($lines));
@@ -82,6 +92,12 @@ class AttendancePhotoService
         if (! Storage::disk('local')->delete($path)) {
             logger()->error('Pembersihan foto absensi gagal.');
         }
+    }
+
+    private function fits(string $text, string $font, int $width): bool
+    {
+        $box = imagettfbbox(15, 0, $font, $text);
+        return $box && max($box[2], $box[4]) <= $width - 24;
     }
 
     public function read(?string $path, string $kind): StreamedResponse

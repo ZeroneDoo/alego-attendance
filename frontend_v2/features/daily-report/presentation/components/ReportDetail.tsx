@@ -3,7 +3,7 @@ import { FileText, Clock, CalendarDays, History } from "lucide-react";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import { useContext } from "react";
 import Notes from "./ReportNotes";
-import { Modal } from "@/components/ui/Modal";
+import { DetailDialog as Modal } from "@/components/ui/Modal";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRows } from "@/components/ui/Skeleton";
 import { dateLabel } from "@/features/attendance/presentation/attendance";

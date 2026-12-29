@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { History, Search, SlidersHorizontal, Target as Goal, LayoutGrid, List, Plus, Users, X } from "lucide-react";
 import { Failure } from "@/components/ui/Failure";
-import { primary, Button } from "@/components/ui/Button";
+import { primary, Button } from "@/components/ui/button";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -69,7 +69,7 @@ function TargetContent({id,category=false,user}:PageProps & {user:Actor}) {
           title={category ? "Kategori Target" : id ? detail.data?.title || "Detail Target" : "Target"}
           parent={id ? {label:"Target",href:"/crm/targets"} : undefined} />
         {!category && <Link href="/activities" className="ml-auto inline-flex items-center gap-1.5 py-2 text-sm font-medium text-primary-dark hover:underline">
-          <History size={16}/>Riwayat aktivitas
+          <History size={16}/>Semua Aktivitas
         </Link>}
         {!id && (!category || manage) && <motion.button {...press} className={primary}
           onClick={()=>open(category ? {kind:"target-categories"} : {kind:"targets"})}><Plus size={16}/>Tambah {category?"kategori":"Target"}</motion.button>}
@@ -133,7 +133,7 @@ function TargetContent({id,category=false,user}:PageProps & {user:Actor}) {
     {!category && categories.error && <Failure error={categories.error} retry={()=>void categories.refetch()}/>}
     {query.error ? <Failure error={query.error} retry={()=>void query.refetch()}/> :
       query.isPending ? tableLoading ? <TableSkeleton label={category?"Kategori Target":"Target"} columns={category?3:6}/> : <Skeleton className="h-60 w-full"/> :
-      id && detail.data ? <TaskWorkspace user={user} key={user.id+":"+id} target={detail.data}><TargetView row={detail.data} detail {...viewProps}/></TaskWorkspace> :
+      id && detail.data ? <TaskWorkspace user={user} key={user.id+":"+user.role+":"+id} target={detail.data}><TargetView row={detail.data} detail {...viewProps}/></TaskWorkspace> :
       !(category ? visible : rows).length ? <p role="status" className="panel p-6 text-center text-sm text-muted">Tidak ada data yang sesuai.</p> :
       category ? <div className="panel overflow-x-auto"><table className="w-full text-left text-sm">
         <thead className="bg-background text-xs text-muted"><tr><th className="p-3">Kategori</th><th className="p-3">Warna</th>{manage && <th className="p-3">Aksi</th>}</tr></thead>

@@ -18,7 +18,12 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function read(Target $target, ?int $id, bool $trash): array
     {
-        $query = $target->tasks()->with(['assignees:id,user_id', 'assignees.user:id,name', 'labels']);
+        $query = $target->tasks()->with(['assignees:id,user_id', 'assignees.user:id,name', 'labels'])
+            ->withCount([
+                'activities' => fn ($q) => $q->forTaskTarget($target->id),
+                'activities as attachments_count' => fn ($q) => $q->forTaskTarget($target->id)
+                    ->join('activity_attachments', 'activity_attachments.activity_id', '=', 'activities.id'),
+            ]);
         if ($trash) {
             $query->onlyTrashed();
         }
@@ -95,6 +100,9 @@ class TaskRepository implements TaskRepositoryInterface
         $after = $neighbors['after_id'] ?? null;
         if (! $before && ! $after) {
             $max = (int) $scope->max('position');
+            if ($task->exists && ! $task->isDirty(['status','parent_id']) && $task->position > $max) {
+                return $task->position;
+            }
             if ($max < PHP_INT_MAX - 1024) {
                 return $max + 1024;
             }
@@ -108,6 +116,9 @@ class TaskRepository implements TaskRepositoryInterface
         abort_if($index === false || ($after && $rows->get($index - 1)?->id != $after), 409, 'Urutan berubah atau kelompok berbeda.');
         $lo = $rows->get($index - 1)?->position ?? 0;
         $hi = $rows->get($index)?->position;
+        if ($task->exists && ! $task->isDirty(['status','parent_id']) && $task->position > $lo && ($hi === null || $task->position < $hi)) {
+            return $task->position;
+        }
         if ($hi === null && $lo < PHP_INT_MAX - 1024) {
             return $lo + 1024;
         }

@@ -43,8 +43,8 @@ Rute relatif terhadap `/api/targets/{target}`. BFF eksplisit memakai jalur yang 
 
 | Jalur | Kontrak |
 |---|---|
-| GET /tasks, /trash | page, 30 baris per halaman, daftar datar termasuk anak dengan parent_id. Respons data.records dan data.revision |
-| GET /tasks/{task}, /trash/{task} | data.task dengan assignees, labels dan activities pada tugas tersebut. Tugas aktif memuat children_total, children_completed, progress_percent, has_activity, missing_activity dan completion_eligible |
+| GET /tasks, /trash | page, 30 baris per halaman, daftar datar termasuk anak dengan parent_id. Respons data.records dan data.revision. Setiap baris dan detail memuat activities_count serta attachments_count untuk aktivitas aktif yang dapat diakses pada tugas itu sendiri, tanpa menjumlahkan aktivitas anak. |
+| GET /tasks/{task}, /trash/{task} | data.task dengan assignees, labels dan activities pada tugas tersebut. Tugas aktif memuat children_total dan children_completed (anak langsung di luar Sampah), progress_percent, has_activity, missing_activity dan completion_eligible |
 | GET /labels, POST /labels | Daftar label Target termasuk created_by atau buat dengan name dan color #RRGGBB |
 | PATCH /labels/{label} | revision, name (1–100 karakter), color (#RRGGBB). Nama unik per Target setelah normalisasi. Pembuat label atau Target yang masih anggota, Admin dan Super Admin dapat mengubah atau menghapus definisi. |
 | DELETE /labels/{label} | JSON berisi revision. Lepas relasi termasuk di Sampah lalu hapus definisi. Tugas dan audit tetap tersimpan. Seperti PATCH, Target arsip atau revisi usang menghasilkan 409, label lintas Target 404. |
@@ -74,6 +74,8 @@ GET menerima page, per_page (1–50, bawaan 15), from dan to inklusif YYYY-MM-DD
 
 POST wajib title (maksimum 255), description, activity_date YYYY-MM-DD, activity_time HH:mm WIB dan type (phone, whatsapp, email, meeting, visit, follow_up, task_work, note, other). Opsional outcome, follow_up_notes, follow_up_date, attachments[] dan complete_task (boolean atau 1/0). Batas tiap teks panjang 10.000 karakter. Relasi dari URL dan isi harus konsisten. Semua mutasi terkait Target memerlukan revision saat ini. Penyelesaian memakai izin status terpisah dan transaksi yang sama.
 
+5.5B.2 — Pada POST /targets/{target}/tasks/{task}/activities dengan complete_task=1, before_id dan after_id opsional memakai aturan tetangga endpoint move di kelompok completed yang sama. Konflik revisi atau tetangga (409) membatalkan aktivitas dan perpindahan sekaligus. Subtugas belum selesai (422) menghalangi penyelesaian. Untuk membuka kembali induk yang otomatis selesai, buka kembali subtugas terlebih dahulu.
+
 - GET /activities/{id} untuk detail. PATCH atau PUT untuk perubahan sebagian tanpa memindah konteks. Untuk multipart gunakan POST dengan _method=PATCH. remove_attachment_ids[] hanya menerima ID milik Activity tersebut.
 - DELETE /activities/{id} mengarsipkan tanpa menghapus berkas. Tidak ada pemulihan atau penghapusan permanen melalui API.
 - GET /activities/{id}/attachments/{attachment} mengunduh dari penyimpanan privat, preview=1 untuk tampilan inline. Akses mengikuti Activity aktif. Maksimum lima berkas setelah perubahan, masing-masing 5 MiB JPEG, PNG, WebP atau PDF.
@@ -85,3 +87,25 @@ POST wajib title (maksimum 255), description, activity_date YYYY-MM-DD, activity
 - Detail Target mengembalikan revision, progress_percent, member_count dan izin tampilan. Task menyertakan parent_id, position, status, priority, assignees, labels, children_completed, children_total, has_activity dan can_complete. Jangan membocorkan informasi Target lain.
 - Semua penulisan terhadap Target yang sudah ada membawa revision, termasuk Activity dan anggota. Server menentukan aktor, status otomatis dan posisi. Balas dengan revisi baru, ID terdampak, status efektif dan progres. Jangan menerima created_by, progress_percent atau path dari klien.
 - 401 sesi tidak berlaku, 403 aksi terlarang, 404 objek di luar cakupan, 409 revisi usang, 422 input atau syarat bisnis tidak terpenuhi. Kembalikan alasan aman dalam Bahasa Indonesia. Aktivitas langsung di Target tidak memenuhi syarat Task.
+
+### 5.6A — Analitik CRM
+
+Semua rute GET di bawah `/api/crm/analytics` memakai Sanctum. Admin dan Super Admin memperoleh statistik perusahaan. Employee hanya untuk Target yang diikuti, tugas yang ditugaskan kepadanya dan Aktivitas miliknya. Operator ditolak. Tidak ada BFF pada tahap ini.
+
+- Parameter `period` menerima today, last_7_days, last_30_days, this_month (default), last_month, this_year atau custom. Dua preset bergulir mencakup hari ini. Kalender bulan dan tahun mencakup periode penuh. Custom memerlukan `start_date` dan `end_date` YYYY-MM-DD inklusif WIB, urut naik atau sama.
+- Filter opsional `division_id`, `employee_id`, `target_id`, `target_category_id` beririsan. Employee tidak boleh memilih karyawan atau divisi lain. Target di luar akses atau tidak ditemukan memberi 404, izin tidak sesuai 403, validasi gagal 422.
+- Envelope Api standar. `data` selalu memuat today, period, start_date, end_date. Daftar memakai `data.records` paginator Laravel (data, current_page, last_page, total, per_page), page mulai 1 dan per_page 1–50, default 15.
+
+| Rute | Isi tambahan data |
+|---|---|
+| overview | active_targets, active_customers (admin saja), tasks.{total,completed,in_progress,pending,overdue,completion_percentage}, activities, pending_follow_ups, overdue_follow_ups |
+| trends | bucket day (≤31 hari), week (32–93 hari, tujuh hari sejak awal rentang) atau month (bulan kalender). buckets[] berisi start, end, activities, completed. Urut naik, tepi dipotong sesuai periode, tanpa kejadian bernilai 0. |
+| targets | records berisi id, code, title, end_date, progress_percent, status. Progres seluruh Target. |
+| customers | Admin saja. categories[] berisi id, name, total pelanggan aktif unik. |
+| productivity | Admin saja. records berisi employee_id, name, avatar (nama file saja atau null), division dan semua pilihan sort numerik. sort menerima name, assigned, completed (default), overdue, activities, completion_percentage. direction asc atau desc (default), lalu employee_id naik. |
+| upcoming | kind tasks (default), overdue_tasks, targets, follow_ups atau overdue_follow_ups. records Target sama seperti targets. Tugas berisi id, target_id, code, title, due_date, status. Follow-up memakai bentuk activities. Urut tanggal lalu ID naik. |
+| activities | records berisi id, title, type, target_id, customer_id, task_id, activity_date, activity_time, follow_up_date. Urut tanggal, waktu lalu ID terbaru. ID konteks yang tidak tercatat langsung dapat null. |
+
+**Makna waktu.** Periode berlaku pada jumlah Aktivitas, daftar terbaru dan kedua tren. Aktivitas memakai activity_date. Tren tugas memakai completed_at WIB, mulai pukul 00.00 sampai sebelum 00.00 sehari setelah tanggal akhir. Hanya tugas utama aktif yang masih selesai dan memiliki waktu penyelesaian. Pembukaan kembali, penghapusan dan arsip dapat mengubah tren. Tidak ada rekonstruksi dari updated_at.
+
+Indikator lain adalah kondisi saat permintaan. Target aktif berarti tidak diarsipkan, termasuk yang selesai. Pelanggan aktif berarti status active dan tidak diarsipkan. Pending tugas berarti todo. Persentase = 100 × completed / total tugas utama, dua desimal, null bila nol penyebut. Tenggat dekat mulai hari ini sampai H+3 inklusif, lewat bila sebelum hari ini. Follow-up tidak memiliki penanda selesai. pending_follow_ups menghitung semua tanggal yang masih tercatat pada konteks operasional, termasuk overdue_follow_ups.

@@ -1,10 +1,12 @@
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import { AlignLeft, Type } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Button, primary } from "@/components/ui/Button";
+import { Button, primary } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { ApiError } from "@/lib/types/api-error";
 import type { ReportInput, TodayReport } from "../../data/types/daily-report.type";
@@ -71,14 +73,14 @@ export default function ReportForm({ today, blocked }: { today: TodayReport; blo
       {!mode && draft && <p role="status">Draf belum disimpan. Pengiriman sedang terkunci.</p>}
       <div>
         <label htmlFor="report-title" className="flex items-center gap-2 text-label font-medium [&>svg]:text-primary-dark"><Type size={16} aria-hidden className="text-emerald-600"/>Judul laporan</label>
-        <input id="report-title" className={field} required maxLength={255} readOnly={!mode}
+        <Input id="report-title" className={field} required maxLength={255} readOnly={!mode}
           disabled={mutation.isPending} value={input.title} onChange={e => change("title", e.target.value)}
           aria-invalid={!!errors?.title} aria-describedby="title-error" />
         <p id="title-error" role="alert" className="text-rose-700">{errors?.title?.join(" ")}</p>
       </div>
       <div>
         <label htmlFor="report-description" className="flex items-center gap-2 text-label font-medium [&>svg]:text-primary-dark"><AlignLeft size={16} aria-hidden className="text-emerald-600"/>Deskripsi</label>
-        <textarea id="report-description" className={field} required maxLength={10000} rows={6}
+        <Textarea id="report-description" className={field} required maxLength={10000} rows={6}
           disabled={mutation.isPending} readOnly={!mode} value={input.description}
           onChange={e => change("description", e.target.value)} aria-invalid={!!errors?.description}
           aria-describedby="description-error" />

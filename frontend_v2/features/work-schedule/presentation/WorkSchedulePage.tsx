@@ -4,7 +4,7 @@ import { WeekPanel, HolidayPanel } from "./CalendarPanels";
 import { Clock, Save, Settings } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
-import { primary, secondary } from "@/components/ui/Button";
+import { primary, secondary } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { useContext, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

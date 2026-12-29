@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRows, TableSkeleton } from "@/components/ui/Skeleton";
-import { primary } from "@/components/ui/Button";
-import { clock, dateLabel } from "@/features/attendance/presentation/attendance";
+import { primary } from "@/components/ui/button";
+import { reportClock } from "../monitoring";
+import { dateLabel } from "@/features/attendance/presentation/attendance";
 import { useReportList, useReportMonitoring, useTodayReport } from "../hooks/useReports";
 import { labels, reportLink } from "../monitoring";
 import ReportSummary from "./ReportSummary";
@@ -28,7 +29,7 @@ export function ManagementReportOverview() {
             <tr key={report.id}>
               <td className="p-2">{report.employee.user.name}</td>
               <td><span className="line-clamp-2">{report.title}</span></td>
-              <td>{dateLabel(report.report_date)} · {clock(report.submitted_at)}</td>
+              <td>{dateLabel(report.report_date)} · {reportClock(report.submitted_at)}</td>
             </tr>)}</tbody>
         </table>}
     </section>}
@@ -45,7 +46,7 @@ export function EmployeeReportOverview() {
     {today && link ? <>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className={"rounded-lg px-2 py-1 font-medium " + labels[today.status][1]}>{labels[today.status][0]}</span>
-        <span>{today.deadline_at ? "Batas pengiriman " + clock(today.deadline_at) + " WIB" : "Batas waktu belum diketahui"}</span>
+        <span>{today.deadline_at ? "Batas pengiriman " + reportClock(today.deadline_at) : "Batas waktu belum diketahui"}</span>
       </div>
       <p className="text-sm text-slate-600">{link.description}</p>
       <Link className={primary} href="/daily-reports">{link.label}</Link>

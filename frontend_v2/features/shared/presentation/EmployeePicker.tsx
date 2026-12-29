@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Failure } from "@/components/ui/Failure";
-import { secondary } from "@/components/ui/Button";
+import { secondary } from "@/components/ui/button";
 import { LoadingRows } from "@/components/ui/Skeleton";
 import { employeeSearch, type Filters } from "@/features/attendance/presentation/monitoring";
 import { useEmployees } from "@/features/employee/presentation/hooks/useEmployees";

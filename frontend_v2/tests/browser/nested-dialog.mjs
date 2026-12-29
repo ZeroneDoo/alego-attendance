@@ -26,7 +26,7 @@ async function evaluate(expression) {
   assert.ifError(result.exceptionDetails);
   return result.result.value;
 }
-const count = 'document.querySelectorAll("dialog:modal").length';
+const count = 'document.querySelectorAll("[data-slot=dialog-content], [data-slot=alert-dialog-content]").length';
 async function expectDialogs(expected) {
   for (let i = 0; i < 40; i++) {
     if (await evaluate(count) === expected) return;
@@ -38,7 +38,7 @@ async function expectDialogs(expected) {
 try {
   assert.equal(await evaluate(count), 1);
   await evaluate(`{
-    const button = document.querySelector('dialog:modal button[aria-label="Hapus catatan"]');
+    const button = document.querySelector('[data-slot=dialog-content] button[aria-label="Hapus catatan"]');
     button.focus();
     button.click();
   }`);

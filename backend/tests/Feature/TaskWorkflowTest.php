@@ -371,6 +371,78 @@ class TaskWorkflowTest extends TestCase
         $this->getJson($url)->assertNotFound();
     }
 
+    public function test_task_metadata_visibility_and_counts(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $image = fn () => \Illuminate\Http\UploadedFile::fake()->image('bukti.png');
+        $id = $this->makeTask();
+        $path = $this->url."/tasks/$id";
+        $this->getJson($path)->assertOk()->assertJsonPath('data.task.activities_count', 0)
+            ->assertJsonPath('data.task.attachments_count', 0);
+        $child = $this->makeTask(['parent_id'=>$id]);
+        $this->deleteTask($this->makeTask(['parent_id'=>$id]));
+        $this->action($child, 'move', ['status'=>'completed'])->assertOk();
+        $this->evidence($child);
+        $this->evidence($id, $this->newTarget());
+        $create = fn () => $this->postJson("$path/activities", $this->rev()+$this->interaction()+
+            ['attachments'=>[$image(),$image()]])->assertCreated()->json('data.activity_id');
+        $first = $create();
+        $second = $create();
+        $this->getJson($path)->assertJsonPath('data.task.activities_count', 2)
+            ->assertJsonPath('data.task.attachments_count', 4)
+            ->assertJsonPath('data.task.children_total', 1)->assertJsonPath('data.task.children_completed', 1);
+        $this->getJson($this->url."/tasks/$child")->assertJsonPath('data.task.activities_count', 1)
+            ->assertJsonPath('data.task.attachments_count', 0);
+        $file = $this->getJson("/api/activities/$first")->json('data.attachments.0.id');
+        $this->patchJson("/api/activities/$first", $this->rev()+['remove_attachment_ids'=>[$file]])->assertOk();
+        $this->deleteJson("/api/activities/$second", $this->rev())->assertOk();
+        $this->getJson($this->url.'/tasks')->assertJsonPath('data.records.data.0.activities_count', 1)
+            ->assertJsonPath('data.records.data.0.attachments_count', 1);
+        Sanctum::actingAs($this->other);
+        $this->getJson($path)->assertNotFound();
+        Sanctum::actingAs($this->account('operator'));
+        $this->getJson($this->url.'/tasks')->assertForbidden();
+    }
+
+    public function test_task_metadata_query_count(): void
+    {
+        $measure = function (int $size) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            try {
+                $this->getJson($this->url.'/tasks')->assertOk()->assertJsonCount($size, 'data.records.data');
+                return count(DB::getQueryLog());
+            } finally {
+                DB::disableQueryLog();
+            }
+        };
+        $this->evidence($this->makeTask());
+        $measure(1);
+        $small = $measure(1);
+        for ($i = 1; $i < 20; $i++) {
+            $this->evidence($this->makeTask());
+        }
+        $large = $measure(20);
+        fwrite(STDERR, "Task list SQL (1 / 20): $small / $large\n");
+        $this->assertSame($small, $large);
+    }
+
+    public function test_board_atomic_position_and_noop(): void
+    {
+        $a = $this->makeTask();
+        $b = $this->makeTask();
+        $left = Task::findOrFail($a)->position;
+        $this->action($a, 'move', ['status'=>'todo', 'before_id'=>$b])->assertOk();
+        $this->assertEquals($left, Task::findOrFail($a)->position);
+        $this->assertDatabaseMissing('activity_logs', ['event'=>'task.move', 'subject_id'=>$a]);
+        $path = $this->url."/tasks/$a/activities";
+        $this->postJson($path, $this->rev()+$this->interaction()+['complete_task'=>true,'before_id'=>$b])->assertConflict();
+        $this->getJson($path)->assertJsonPath('data.total', 0);
+        $this->postJson($this->url."/tasks/$b/activities", $this->rev()+$this->interaction()+['complete_task'=>true])->assertCreated();
+        $this->postJson($path, $this->rev()+$this->interaction()+['complete_task'=>'1','before_id'=>(string)$b])->assertCreated();
+        $this->assertSame([$a,$b], $this->target->tasks()->where('status','completed')->orderBy('position')->pluck('id')->all());
+    }
+
     public function test_activity_completion_and_evidence_loss(): void
     {
         $id = $this->makeTask();

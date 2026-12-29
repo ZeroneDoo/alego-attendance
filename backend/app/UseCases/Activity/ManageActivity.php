@@ -82,7 +82,8 @@ final class ManageActivity
                 $result = ['activity_id'=>$activity->id];
                 if (!empty($data['complete_task'])) {
                     $result += $this->workflow->execute($user, $target->id, $task->id, 'move',
-                        ['revision'=>$target->revision, 'status'=>'completed']);
+                        ['revision'=>$target->revision, 'status'=>'completed']
+                        + array_intersect_key($data, ['before_id'=>true,'after_id'=>true]));
                 } elseif ($target) {
                     $changed = $task ? $this->workflow->reconcile($target, [$task->parent_id ?? $task->id], $user) : [];
                     $target->revision++;

@@ -1,6 +1,10 @@
 "use client";
 
-import { primary, secondary } from "@/components/ui/Button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { primary, secondary } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
 import React, { useState } from "react";
 import { X, Save, Network, FileText } from "lucide-react";
@@ -40,7 +44,7 @@ export default function DivisionFormModal({
 
   return (
     <DialogFrame close={onClose} busy={isSubmitting} className="max-w-md">
-      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
+      {(dismiss) => <div className="flex min-h-0 flex-col overflow-hidden [&>*:first-child]:shrink-0 [&>*:last-child:not(form)]:shrink-0">
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border">
@@ -48,9 +52,9 @@ export default function DivisionFormModal({
             <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Network className="w-5 h-5" />
             </div>
-            <h2 id={titleId} className="font-semibold text-foreground text-section">
+            <DialogTitle className="font-semibold text-foreground text-section">
               {mode === "create" ? "Tambah Divisi Baru" : "Edit Divisi"}
-            </h2>
+            </DialogTitle>
           </div>
 
           <button
@@ -65,7 +69,8 @@ export default function DivisionFormModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-panel flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+          <div className="p-4 sm:p-panel flex flex-col gap-4 min-h-0 overflow-y-auto">
 
           {/* Input Nama Divisi */}
           <div className="flex flex-col gap-1.5">
@@ -74,7 +79,7 @@ export default function DivisionFormModal({
             </label>
             <div className="relative">
               <Network className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
+              <Input
                 type="text"
                 required
                 maxLength={255}
@@ -96,7 +101,7 @@ export default function DivisionFormModal({
             </label>
             <div className="relative">
               <FileText className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
-              <textarea
+              <Textarea
                 rows={3}
                 placeholder="Tuliskan deskripsi atau tanggung jawab divisi..."
                 value={formData.description || ""}
@@ -121,19 +126,17 @@ export default function DivisionFormModal({
             </div>
 
             <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
+              <Switch
                 checked={formData.is_active}
-                onChange={(e) =>
+                onCheckedChange={(checked) =>
                   setFormData({
                     ...formData,
-                    is_active: e.target.checked,
+                    is_active: checked,
                   })
                 }
                 disabled={isSubmitting}
-                className="sr-only peer"
+                aria-label="Divisi aktif"
               />
-              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600" />
             </label>
           </div>
 
@@ -144,7 +147,8 @@ export default function DivisionFormModal({
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 mt-2">
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-muted-surface px-4 py-3">
             <button
               type="button"
               onClick={dismiss}

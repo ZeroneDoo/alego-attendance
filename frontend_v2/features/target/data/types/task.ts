@@ -10,16 +10,18 @@ export type Task = {
   status: Status; priority:Target["priority"]; start_date:string|null; due_date:string|null;
   created_by:number; deleted_by:number|null; deleted_at:string|null;
   assignees:Choice[]; labels:Label[]; deadline_warning:boolean;
+  activities_count?:number; attachments_count?:number;
   children_total?:number; children_completed?:number; progress_percent?:number; missing_activity?:boolean;
 };
 export type Edit = Partial<Pick<Task,"title"|"description"|"priority"|"start_date"|"due_date">> & { label_ids?:number[] };
+export type Placement={status:Status;before_id?:number;after_id?:number};
 export type Command =
   | {action:"create"; fields:{title:string;parent_id?:number}}
   | {action:"label"; fields:Omit<Label,"id">}
   | {action:"editLabel"; id:number; fields:Omit<Label,"id">}
   | {action:"deleteLabel"; id:number; fields?:never}
   | {action:"edit"; id:number; fields:Edit}
-  | {action:"move"; id:number; fields:{status:Status}}
+  | {action:"move"; id:number; fields:Placement}
   | {action:"assign"; id:number; fields:{assignee_ids:number[]}}
   | {action:"hierarchy"; id:number; fields:{parent_id:number|null}}
   | {action:"duplicate"|"restore"|"delete"; id:number; fields?:never};
@@ -93,4 +95,110 @@ export function taskRequest(revision:number,input:Command){
     const method=action==="delete"?"DELETE":action==="edit"?"PATCH":"POST";
     const path="id" in input ? "tasks/"+input.id+(method==="POST"?"/"+action:"") : action==="label"?"labels":"tasks";
     return {method,path,body:JSON.stringify({...fields,revision})} as const;
+}
+
+export const taskViewKey=(account:number,target:number)=>`alego:tasks:${account}:${target}`;
+export function preferredView(key:string){
+  try { return localStorage.getItem(key)==="List"?"List":"Board"; }
+  catch { return "Board"; }
+}
+
+export function taskGroups(roots:Task[]){
+  return (Object.keys(taskStatuses) as Status[]).map(status=>({
+    status,tasks:roots.filter(t=>t.status===status && t.parent_id===null)
+  }));
+}
+
+const calendarDate=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Jakarta"});
+export function taskDate(value?:string|null){
+  return value?calendarDate.format(new Date(value+"T00:00:00+07:00")):"Belum diatur";
+}
+
+export function taskDeadline(task:Task,today:string){
+  const date=task.due_date;
+  if(!date) return {tone:"text-muted",label:"Tanpa tenggat"};
+  if(task.status==="completed") return {tone:"text-emerald-700",label:"Selesai"};
+  if(isOverdue(task,today)) return {tone:"text-red-700",label:"Terlambat"};
+  if(date===today) return {tone:"text-amber-700",label:"Hari ini"};
+  return {tone:"text-slate-600",label:"Mendatang"};
+}
+
+export function isOverdue(task:Task,now:Date|string=new Date()){
+  const today=typeof now==="string"?now:now.toLocaleDateString("sv-SE",{timeZone:"Asia/Jakarta"});
+  return !!task.due_date&&task.status!=="completed"&&task.due_date<today;
+}
+
+export function currentDrag(task:Task,revision:number,current:Task|undefined,currentRevision:number){
+  return current?.id===task.id && current.parent_id===task.parent_id && current.status===task.status && revision===currentRevision;
+}
+
+export function placement(rows:Task[],task:Task,status:Status,index:number,manual:boolean):Placement|null {
+  if(task.parent_id!==null && (!manual || status!==task.status)) return null;
+  if(!manual) return status===task.status?null:{status};
+  const group=rows.filter(row=>row.parent_id===task.parent_id && row.status===status);
+  if(status===task.status && (!group.some(row=>row.id===task.id)||group[index]?.id===task.id)) return null;
+  const peers=group.filter(row=>row.id!==task.id);
+  return {status,after_id:peers[index-1]?.id,before_id:peers[index]?.id};
+}
+
+export function rollbackMove<T>(current:T|undefined,snapshot:{original:T;optimistic:T|undefined}){
+  return current!==undefined && current===snapshot.optimistic ? snapshot.original : undefined;
+}
+
+export function previewMove(rows:Task[],id:number,fields:Placement){
+  const task=rows.find(row=>row.id===id);
+  if(!task) return rows;
+  const next=rows.filter(row=>row.id!==id);
+  const index=fields.before_id?next.findIndex(row=>row.id===fields.before_id)
+    :fields.after_id?next.findIndex(row=>row.id===fields.after_id)+1:next.length;
+  if(index<0 || (fields.after_id && index===0)) return rows;
+  const neighbor=fields.before_id?next[index]:fields.after_id?next[index-1]:undefined;
+  if(neighbor && (neighbor.parent_id!==task.parent_id || neighbor.status!==fields.status)) return rows;
+  next.splice(index,0,{...task,status:fields.status});
+  return next;
+}
+
+export function transitionIssue(task:Task,status:Status,children:Task[]){
+  if(status===task.status) return "";
+  if(status==="completed" && ((task.children_completed??0)<(task.children_total??0)||children.some(c=>c.status!=="completed")))
+    return "Selesaikan semua subtugas terlebih dahulu.";
+  if(task.status==="completed" && children.length) return "Buka kembali subtugas terlebih dahulu.";
+  if(status==="todo" && children.some(c=>c.status!=="todo")) return "Subtugas sudah berjalan.";
+  return "";
+}
+
+export function needsActivity(task:Task,status:Status){
+  return status==="completed" && task.status!==status && !!task.missing_activity;
+}
+
+export type Move=Extract<Command,{action:"move"}>;
+export type MoveIntent=Move & {parent:number|null;sequence:number};
+
+// Rebuild the neighboring pair after an earlier move failed or another member wrote.
+export function projectMove(rows:Task[],intent:MoveIntent){
+  const task=rows.find(t=>t.id===intent.id);
+  const {status,before_id,after_id}=intent.fields;
+  if(!task||task.parent_id!==intent.parent||needsActivity(task,status)||
+    transitionIssue(task,status,rows.filter(t=>t.parent_id===intent.id))) return null;
+  const siblings=rows.filter(t=>t.parent_id===intent.parent&&t.status===status);
+  const peers=siblings.filter(t=>t.id!==task.id);
+  let fields:Placement={status};
+  if(before_id||after_id){
+    const right=peers.findIndex(t=>t.id===before_id);
+    const left=peers.findIndex(t=>t.id===after_id);
+    if(left<0&&right<0) return null;
+    const index=right>=0?right:left+1;
+    if(siblings[index]?.id===task.id) return {rows,fields};
+    fields={status,before_id:peers[index]?.id,after_id:peers[index-1]?.id};
+  }else if(task.status===status) return {rows,fields};
+  return {rows:previewMove(rows,task.id,fields),fields};
+}
+
+export function taskMetadata(task:Task){
+  const items:{kind:"activities"|"attachments"|"subtasks";value:string;label:string}[]=[];
+  const {activities_count:activities,attachments_count:files,children_total:total,children_completed:done}=task;
+  if(activities && activities>0) items.push({kind:"activities",value:String(activities),label:activities+" aktivitas"});
+  if(files && files>0) items.push({kind:"attachments",value:String(files),label:files+" lampiran"});
+  if(total && total>0 && done!=null) items.push({kind:"subtasks",value:done+"/"+total,label:done+" dari "+total+" subtugas selesai"});
+  return items;
 }

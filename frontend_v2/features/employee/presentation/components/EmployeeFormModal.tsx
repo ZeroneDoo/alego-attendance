@@ -1,6 +1,10 @@
 "use client";
 
-import { primary, secondary } from "@/components/ui/Button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect as Select } from "@/components/ui/native-select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { primary, secondary } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import React, { useState } from "react";
@@ -64,7 +68,7 @@ export default function EmployeeFormModal({
 
   return (
     <DialogFrame close={onClose} busy={isSubmitting} className="max-w-xl">
-      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
+      {(dismiss) => <div className="flex min-h-0 flex-col overflow-hidden [&>*:first-child]:shrink-0 [&>*:last-child:not(form)]:shrink-0">
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border bg-white sticky top-0 z-10">
@@ -72,9 +76,9 @@ export default function EmployeeFormModal({
             <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Users className="w-5 h-5" />
             </div>
-            <h2 id={titleId} className="font-semibold text-foreground text-section">
+            <DialogTitle className="font-semibold text-foreground text-section">
               {mode === "create" ? "Tambah Karyawan" : "Edit Karyawan"}
-            </h2>
+            </DialogTitle>
           </div>
           <button
             type="button"
@@ -88,36 +92,37 @@ export default function EmployeeFormModal({
         </div>
 
         {/* Form Body (Scrollable) */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-panel flex flex-col gap-5 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+          <div className="p-4 sm:p-panel flex flex-col gap-5 min-h-0 overflow-y-auto">
 
           <section className="flex flex-col gap-2 text-sm">
             <strong className="text-label text-primary-dark">Akun karyawan</strong>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid min-w-0 gap-1.5 text-label font-medium">Nama lengkap
                 <span className="relative"><UserRound size={16} className="absolute left-3 top-3 text-muted"/>
-                  <input name="name" required maxLength={100} className="field w-full pl-10 pr-3" autoComplete="off" value={formData.name} onChange={e=>setFormData({...formData,name:e.target.value})}/>
+                  <Input name="name" required maxLength={100} className="field w-full pl-10 pr-3" autoComplete="off" value={formData.name} onChange={e=>setFormData({...formData,name:e.target.value})}/>
                 </span>
               </label>
               <label className="grid min-w-0 gap-1.5 text-label font-medium">Email Google
                 <span className="relative"><Mail size={16} className="absolute left-3 top-3 text-muted"/>
-                  <input name="email" required maxLength={100} type="email" className="field w-full pl-10 pr-3" autoComplete="off" value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})}/>
+                  <Input name="email" required maxLength={100} type="email" className="field w-full pl-10 pr-3" autoComplete="off" value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})}/>
                 </span>
               </label>
               {canAssignAdmin && <label className="grid gap-1.5 text-label font-medium">Peran
-                <select name="role" className="field px-3" value={formData.role} onChange={e=>setFormData({...formData,role:e.target.value==="admin"?"admin":"employee"})}>
+                <Select name="role" className="field px-3" value={formData.role} onChange={e=>setFormData({...formData,role:e.target.value==="admin"?"admin":"employee"})}>
                   <option value="employee">Karyawan</option>
                   <option value="admin">Admin</option>
-                </select>
+                </Select>
               </label>}
               <label className="grid gap-1.5 text-label font-medium">Status akun
-                <select name="is_active" className="field px-3" value={formData.is_active} onChange={e=>setFormData({...formData,is_active:e.target.value==="1"?"1":"0"})}>
+                <Select name="is_active" className="field px-3" value={formData.is_active} onChange={e=>setFormData({...formData,is_active:e.target.value==="1"?"1":"0"})}>
                   <option value="1">Aktif</option><option value="0">Nonaktif</option>
-                </select>
+                </Select>
               </label>
             </div>
             {initialData && formData.email.trim().toLowerCase()!==initialData.user.email.toLowerCase() &&
               <label className="flex items-start gap-2 rounded-control bg-amber-50 p-3 text-xs text-amber-950">
-                <input required type="checkbox" key={formData.email}/>Saya sudah memeriksa alamat baru. Tautan Google akan dihapus dan semua sesi dicabut.
+                <Checkbox required key={formData.email}/>Saya sudah memeriksa alamat baru. Tautan Google akan dihapus dan semua sesi dicabut.
               </label>}
             <p className="text-xs text-muted">{initialData?.employee_code || "Kode karyawan dibuat otomatis."}</p>
           </section>
@@ -132,7 +137,7 @@ export default function EmployeeFormModal({
                 <label className="text-label font-medium text-slate-700">Divisi</label>
                 <div className="relative">
                   <Building2 className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                  <select
+                  <Select
                     required aria-label="Divisi" value={formData.division_id ?? ""}
                     onChange={(e) => setFormData({ ...formData, division_id: e.target.value ?? "" })}
                     disabled={isSubmitting}
@@ -144,7 +149,7 @@ export default function EmployeeFormModal({
                         {division.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {loadDivisions&&<button type="button" className="text-xs text-primary-dark" onClick={loadDivisions}>Muat divisi lain</button>}
                 </div>
               </div>
@@ -153,7 +158,7 @@ export default function EmployeeFormModal({
                 <label className="text-label font-medium text-slate-700">Posisi / Jabatan</label>
                 <div className="relative">
                   <Briefcase className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
+                  <Input
                     type="text"
                     placeholder="Software Engineer"
                     required aria-label="Jabatan" value={formData.position ?? ""}
@@ -171,7 +176,7 @@ export default function EmployeeFormModal({
                 <label className="text-label font-medium text-slate-700">No. Telepon</label>
                 <div className="relative">
                   <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
+                  <Input
                     type="text"
                     placeholder="08123456789"
                     value={formData.phone ?? ""}
@@ -209,7 +214,8 @@ export default function EmployeeFormModal({
           )}
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 mt-2">
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-muted-surface px-4 py-3">
             <button
               type="button"
               onClick={dismiss}

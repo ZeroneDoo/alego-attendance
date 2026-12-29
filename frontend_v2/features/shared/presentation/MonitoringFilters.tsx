@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { secondary } from "@/components/ui/Button";
+import { secondary } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";

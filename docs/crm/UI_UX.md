@@ -26,3 +26,19 @@ dnd-kit mengendalikan transform pembungkus luar. Motion hanya pada isi dalam, he
 Detail membuka Daftar Tugas dengan progres server, anggota, tab Aktivitas, Ringkasan dan Sampah. Riwayat global tersedia melalui aksi sekunder di daftar dan detail Target. Grup Belum Dimulai, Berjalan dan Selesai dapat dilipat. Pembuatan mengikuti status awal Belum Dimulai. Pencarian dan filter mencakup subtugas dengan induknya, pengurutan lokal berlaku pada tugas utama.
 
 Drawer menempatkan informasi dan satu timeline kontekstual berdampingan pada layar lebar. Di ponsel gunakan satu alur gulir dan pintasan Aktivitas. Subtugas memiliki akses kembali ke induk. Gunakan dialog bersama untuk perubahan dan bukti privat.
+
+### 5.5A.1 — Penyempurnaan ruang kerja
+Kode Target berada di Ringkasan. Gunakan Aktivitas Target untuk konteks lokal dan Semua Aktivitas untuk riwayat global. Filter daftar bertahan saat berpindah tab. Baris ringkas menyediakan penyuntingan langsung dan penanda bukti aktivitas. Avatar gagal menampilkan inisial. Drawer desktop membagi properti dan aktivitas 60/40 dengan gulir terpisah. Klik judul atau deskripsi untuk menyunting. Form aktivitas berada di bawah timeline.
+
+### 5.5B.1 — List dan Board
+Board menjadi tampilan awal. Preferensi List/Board tersimpan per akun dan Target di perangkat. Kedua tampilan berbagi filter, urutan, toolbar dan drawer. Tiga kolom tetap berisi tugas utama tanpa sampul. Subtugas tampil sebagai progres. Tambah cepat di Belum Dimulai. Jumlah aktivitas dan lampiran yang kosong atau belum tersedia disembunyikan.
+
+Keputusan interaksi 5.5B.2 — Seluruh kartu dapat diseret kecuali kontrol interaktif. Filter tetap mengizinkan perubahan status. Nonaktifkan pengurutan manual jika posisi ambigu. Subtugas belum selesai menghalangi penyelesaian induk. Bila hanya bukti yang kurang, buka formulir Aktivitas dengan penyelesaian atomik.
+
+### 5.5C — Pengurutan List
+Gunakan pegangan di kiri baris untuk menyeret. Pada layar sentuh, tekan lama pegangan. Dengan keyboard, gunakan Spasi untuk mengangkat dan meletakkan, panah atas/bawah untuk posisi, kiri/kanan untuk grup, dan Escape untuk batal. Grup terlipat terbuka setelah 400 ms saat dituju. Pembatalan mengembalikan lipatan.
+
+List dan Board berbagi urutan dan formulir Aktivitas untuk penyelesaian. Saat filter atau pengurutan lokal aktif, tugas utama hanya bisa berpindah status. Subtugas hanya bisa diurutkan dengan saudara berstatus sama tanpa filter atau pengurutan lokal. Perubahan hierarki tetap melalui menu.
+
+### 5.5D.2 — Metadata ruang kerja
+Board, List dan pratinjau seret memakai ikon aktivitas, lampiran dan rasio subtugas selesai dengan keterangan Indonesia. Indikator bukti tetap terpisah karena aktivitas anak dapat memenuhi syarat induk. Tenggat mengikuti WIB dan diperbarui saat tengah malam atau kembali ke tab. Tanpa tenggat memakai warna redup, mendatang abu kebiruan, hari ini amber, terlambat merah dan selesai dengan tenggat emerald.

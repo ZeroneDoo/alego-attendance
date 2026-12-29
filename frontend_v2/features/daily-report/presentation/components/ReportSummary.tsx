@@ -3,7 +3,8 @@ import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import StatCard from "@/features/dashboard/presentation/components/StatCard";
 import { LoadingRegion, Skeleton } from "@/components/ui/Skeleton";
-import { clock, dateLabel } from "@/features/attendance/presentation/attendance";
+import { reportClock } from "../monitoring";
+import { dateLabel } from "@/features/attendance/presentation/attendance";
 import type { ReportMonitoring } from "../../data/types/daily-report.type";
 import { percent } from "@/features/dashboard/presentation/attendanceDashboard";
 import { labels, summaryStatuses, totals } from "../monitoring";
@@ -22,7 +23,7 @@ export default function ReportSummary({ data }: { data?: ReportMonitoring }) {
   const values = data ? totals(data) : [];
   return <section aria-label="Ringkasan laporan" className="flex flex-col gap-3">
     {data ? <p className="text-sm text-slate-600">{dateLabel(data.date)} · {data.deadline_at
-      ? "Batas pengiriman " + clock(data.deadline_at) + " WIB" : "Batas waktu tidak diketahui"} · Wajib terkirim {data.metrics.required_submitted}/{data.metrics.required} ({percent(data.metrics.percentage)})</p> :
+      ? "Batas pengiriman " + reportClock(data.deadline_at) : "Batas waktu tidak diketahui"} · Wajib terkirim {data.metrics.required_submitted}/{data.metrics.required} ({percent(data.metrics.percentage)})</p> :
       <LoadingRegion label="Memuat ringkasan laporan" className="flex flex-wrap gap-x-2">
         <Skeleton className="h-5 w-36"/><Skeleton className="h-5 w-48"/><Skeleton className="h-5 w-52"/>
       </LoadingRegion>}

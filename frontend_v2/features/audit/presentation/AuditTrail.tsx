@@ -1,12 +1,14 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { NativeSelect as Select } from "@/components/ui/native-select";
 import { useContext, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { Eye, ScrollText } from "lucide-react";
 import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
-import { Button } from "@/components/ui/Button";
-import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/button";
+import { DetailDialog as Modal } from "@/components/ui/Modal";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { listAudit, type AuditFilters, type AuditItem } from "../data/audit";
 
@@ -47,17 +49,17 @@ export default function AuditTrail() {
           setFilters({ page: 1, search: String(form.get("search")).trim(), date: String(form.get("date")), module: String(form.get("module")), action: String(form.get("action")) });
         }}
         onReset={() => setFilters(initial)}>
-        <input name="search" className="field min-w-0 px-3" aria-label="Cari aktivitas atau pelaku" placeholder="Cari aktivitas atau pelaku" maxLength={100}/>
+        <Input name="search" className="field min-w-0 px-3" aria-label="Cari aktivitas atau pelaku" placeholder="Cari aktivitas atau pelaku" maxLength={100}/>
         <input name="date" className="field min-w-0 px-3" type="date" aria-label="Tanggal WIB"/>
-        <select className="field min-w-0 px-3" name="module" aria-label="Modul">
+        <Select className="field min-w-0 px-3" name="module" aria-label="Modul">
           <option value="">Semua modul</option>
           {(data?.modules ?? (filters.module ? [filters.module] : [])).map(name => <option key={name}>{name}</option>)}
-        </select>
-        <select className="field min-w-0 px-3" name="action" aria-label="Aksi">
+        </Select>
+        <Select className="field min-w-0 px-3" name="action" aria-label="Aksi">
           <option value="">Semua aksi</option>
           {Object.entries(data?.actions ?? (filters.action ? { [filters.action]: "Memuat aksi…" } : {}))
             .map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-        </select>
+        </Select>
         <Button type="submit">Terapkan</Button>
         <Button type="reset" variant="secondary">Reset</Button>
       </form>

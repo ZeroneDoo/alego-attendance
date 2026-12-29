@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { TableSkeleton } from "@/components/ui/Skeleton";
-import { clock, dateLabel } from "@/features/attendance/presentation/attendance";
+import { reportClock } from "../monitoring";
+import { dateLabel } from "@/features/attendance/presentation/attendance";
 import { useHistory } from "../hooks/useReports";
 
 export function Pagination({ page, last, setPage }: { page: number; last: number; setPage: (n: number) => void }) {
@@ -40,7 +41,7 @@ export default function ReportHistory({ open }: { open: (id: number) => void }) 
         {history.data.map(report => <li key={report.id}>
           <button className="relative flex w-full cursor-pointer flex-col gap-1 rounded-control py-3 pr-10 pl-2 text-left text-sm hover:bg-background"
             onClick={() => open(report.id)}>
-            <span className="text-xs text-muted">{dateLabel(report.report_date)} · {clock(report.submitted_at)} WIB</span>
+            <span className="text-xs text-muted">{dateLabel(report.report_date)} · {reportClock(report.submitted_at)}</span>
             <span className="min-w-0 flex-1 font-medium wrap-anywhere">{report.title}</span>
             <span className="absolute top-1/2 right-2 -translate-y-1/2 text-primary-dark"><Eye size={17} /><span className="sr-only">Lihat detail</span></span>
           </button>

@@ -1,12 +1,13 @@
 "use client";
 
+import { NativeSelect as Select } from "@/components/ui/native-select";
 import { Skeleton, LoadingRegion, TableSkeleton } from "@/components/ui/Skeleton";
 import Summary from "./components/AttendanceSummary";
 import { useState } from "react";
 import { LeaveBadge } from "@/features/leave/presentation/LeaveBadge";
 import { CalendarPlus, CalendarOff, LogIn, LogOut, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import MonitoringFilters, { field } from "@/features/shared/presentation/MonitoringFilters";
-import { primary } from "@/components/ui/Button";
+import { primary } from "@/components/ui/button";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
 import type { AttendanceMonitoring } from "../data/types/attendance.type";
@@ -135,9 +136,9 @@ function Monitoring({ today }: { today: string }) {
                 "Tidak ada karyawan sesuai filter."}</div>}
             <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-background p-3 text-xs">
               <span>{page.total} karyawan · Waktu WIB · — Tanpa catatan</span>
-              <label>Baris <select className={field} value={filters.per_page} onChange={e => filter({ per_page: Number(e.target.value) })}>
+              <label>Baris <Select className={field} value={filters.per_page} onChange={e => filter({ per_page: Number(e.target.value) })}>
                 {[10, 25, 50].map(n => <option key={n}>{n}</option>)}
-              </select></label>
+              </Select></label>
               <div className="flex items-center gap-2">
                 <button className={secondary} aria-label="Halaman sebelumnya" disabled={page.current_page <= 1}
                   onClick={() => filter({ page: page.current_page - 1 })}><ChevronLeft size={16}/></button>

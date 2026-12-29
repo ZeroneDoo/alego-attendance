@@ -1,3 +1,3 @@
-export { Modal as AttendanceDialog } from "@/components/ui/Modal";
-export { primary, secondary } from "@/components/ui/Button";
+export { DetailDialog as AttendanceDialog } from "@/components/ui/Modal";
+export { primary, secondary } from "@/components/ui/button";
 export { Failure } from "@/components/ui/Failure";

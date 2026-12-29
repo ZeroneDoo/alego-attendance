@@ -1,7 +1,8 @@
 
 "use client";
 
-import { secondary } from "@/components/ui/Button";
+import { secondary } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 import { DialogFrame } from "@/components/ui/Modal";
 import { X, Network, Calendar, CheckCircle2, XCircle } from "lucide-react";
 import type { Division } from "../../data/types/division.type";
@@ -31,15 +32,15 @@ export default function DivisionDetailModal({
 
   return (
     <DialogFrame close={onClose} className="max-w-md">
-      {(dismiss, titleId) => <div className="flex max-h-[90dvh] flex-col overflow-y-auto">
+      {(dismiss) => <div className="flex min-h-0 flex-col overflow-hidden [&>*:first-child]:shrink-0 [&>*:last-child:not(form)]:shrink-0">
         <div className="flex items-center justify-between px-4 sm:px-panel py-3 border-b border-border">
           <div className="flex items-center gap-2.5">
             <div className="p-2 bg-pale-green text-primary-dark rounded-control">
               <Network className="w-5 h-5" />
             </div>
-            <h2 id={titleId} className="font-semibold text-foreground text-section">
+            <DialogTitle className="font-semibold text-foreground text-section">
               Detail Divisi
-            </h2>
+            </DialogTitle>
           </div>
 
           <button
@@ -52,7 +53,7 @@ export default function DivisionDetailModal({
           </button>
         </div>
 
-        <div className="p-4 sm:p-panel flex flex-col gap-4 text-sm">
+        <div className="p-4 sm:p-panel flex min-h-0 flex-col gap-4 overflow-y-auto text-sm">
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted font-medium uppercase tracking-wide">
               Nama Divisi

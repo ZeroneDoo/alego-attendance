@@ -4,7 +4,7 @@ import { useId, useRef } from "react";
 import { motion } from "motion/react";
 import { Archive, CalendarDays, Ellipsis, Pencil, RotateCcw, Target as Goal } from "lucide-react";
 import { usePatterns } from "@/components/ui/motion";
-import { avatarPath } from "@/features/employee/data/avatar";
+import { avatarInitials, crmAvatar, rememberBrokenAvatar } from "@/features/employee/data/avatar";
 import { priorities, statuses, type Target, type Category, type Member } from "../data/types/target";
 import { icons, type Selection } from "./TargetDialog";
 
@@ -39,7 +39,7 @@ export function Actions({ item, manage, open }: {item: Selection; manage:boolean
   }
   return <>
     <motion.button {...press} ref={trigger} popoverTarget={id} aria-label={"Aksi "+label}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-card text-slate-600 hover:text-primary-dark"
+      className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-control border border-border bg-card text-slate-600 hover:text-primary-dark"
       onClick={event=>{
         const rect=event.currentTarget.getBoundingClientRect();
         if(menu.current) {
@@ -59,10 +59,13 @@ export function Actions({ item, manage, open }: {item: Selection; manage:boolean
 }
 
 export function Avatar({member}:{member:Member}) {
-  const src=avatarPath(member.avatar);
+  const src=crmAvatar(member.avatar);
   return <span title={member.name} aria-label={member.name} role="img"
-    className="inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-pale-green text-xs font-semibold text-primary-dark">
-    {src ? <Image unoptimized src={src} alt="" width={32} height={32} className="size-full object-cover"/> : member.name.slice(0,1).toUpperCase()}
+    className="relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-pale-green text-xs font-semibold text-primary-dark">
+    {avatarInitials(member.name)}
+    {src && <Image key={src} unoptimized src={src} alt="" width={32} height={32}
+      className="absolute inset-0 size-full rounded-full bg-pale-green object-cover"
+      onError={e=>{e.currentTarget.hidden=true; rememberBrokenAvatar(src);}}/>}
   </span>;
 }
 
@@ -97,7 +100,7 @@ export function Members({members}:{members:Member[]}) {
   </div> : <span className="text-muted">Belum ada anggota</span>;
 }
 
-function Deadline({row}:{row:Target}) {
+export function Deadline({row}:{row:Target}) {
   return <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><CalendarDays size={14}/>{row.end_date ? date(row.end_date) : "Tanpa tenggat"}</span>;
 }
 

@@ -31,7 +31,9 @@ final class ActivityRequest extends FormRequest
         ];
         if ($create) {
             return $rules + ['customer_id'=>'sometimes|integer|min:1','target_id'=>'sometimes|integer|min:1',
-                'task_id'=>'sometimes|integer|min:1','complete_task'=>'sometimes|boolean'];
+                'task_id'=>'sometimes|integer|min:1','complete_task'=>'sometimes|boolean',
+                'before_id'=>'sometimes|integer|min:1|prohibited_unless:complete_task,1,true',
+                'after_id'=>'sometimes|integer|min:1|prohibited_unless:complete_task,1,true'];
         }
         return $rules + ['remove_attachment_ids'=>'sometimes|array|list|max:5',
             'remove_attachment_ids.*'=>'integer|min:1|distinct'];

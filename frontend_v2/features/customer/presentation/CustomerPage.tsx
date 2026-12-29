@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Archive, Building2, Eye, MessageCircle, Pencil, Plus, RotateCcw, UserCheck, UserMinus, Users } from "lucide-react";
 import { ActivityTimeline } from "@/features/activity/presentation/ActivityTimeline";
 import { motion } from "motion/react";
-import { primary } from "@/components/ui/Button";
+import { primary } from "@/components/ui/button";
 import { Failure } from "@/components/ui/Failure";
 import { Skeleton, TableSkeleton } from "@/components/ui/Skeleton";
 import { usePatterns } from "@/components/ui/motion";

@@ -1,9 +1,11 @@
 "use client";
 
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/input";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/types/api-error";
 import { bffRequest } from "@/lib/api/bff-client";
 import { useLogout } from "../hooks/useLogout";
@@ -11,18 +13,17 @@ import { useLogout } from "../hooks/useLogout";
 function PasswordField({name,label}:{name:string;label:string}) {
   const [visible,toggle]=useState(false);
   const current=name==="current_password";
-  return <div className="space-y-1">
-    <label htmlFor={name} className="text-label font-medium">{label}</label>
-    <div className="relative">
-      <input id={name} name={name} className="field w-full pl-3 pr-12" required
+  return <FormField id={name} label={label} required>
+    {attributes => <div className="relative">
+      <Input {...attributes} name={name} className="pr-12"
         minLength={current?undefined:8} type={visible?"text":"password"}
         autoComplete={current?"current-password":"new-password"}/>
       <button type="button" aria-label={(visible?"Sembunyikan ":"Tampilkan ")+label}
         className="icon-control absolute right-1 top-1/2 -translate-y-1/2" onClick={()=>toggle(!visible)}>
         {visible?<EyeOff size={16}/>:<Eye size={16}/>}
       </button>
-    </div>
-  </div>;
+    </div>}
+  </FormField>;
 }
 
 export default function PasswordPage({requiredChange}:{requiredChange:boolean}) {

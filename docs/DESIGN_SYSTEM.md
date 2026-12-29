@@ -986,3 +986,109 @@ Gunakan Breadcrumb dari components/layout/Breadcrumb.tsx di baris aksi halaman. 
 ### Catatan laporan harian
 
 Pisahkan isi laporan dari bagian Catatan admin dengan ikon MessageSquareText. Formulir admin memakai bg-slate-100, border-slate-200, rounded-control dan p-4. Hubungkan label semibold berikon MessageSquarePlus dengan textarea putih min-h-28, tepi slate dan fokus emerald. Gunakan ikon Send untuk menambah catatan, aksi edit dan batal yang konsisten, serta status proses yang jelas. Karyawan hanya membaca catatan.
+
+## UI-S1 — Fondasi shadcn/ui
+
+Konfigurasi manual new-york untuk Tailwind 4 dan React 19. Dialog memakai @radix-ui/react-dialog 1.3.8, utilitas cn memakai clsx 2.1.1 dan tailwind-merge 3.7.3. Pertahankan tema terang, emerald, Lucide, Motion dan Button lama. Gunakan bg-muted-surface untuk latar netral agar text-muted lama tetap terbaca.
+
+FormDialog menjadi acuan buat/edit Aktivitas. Tempatkan bidang di badan yang bergulir, judul dan X di header, Batal dan Simpan di footer tetap. Hubungkan submit dengan ID formulir. Portal harus berada dalam dialog native aktif saat drawer terbuka. Uji fokus, Escape, validasi dan area aman ponsel setiap migrasi.
+
+| Klasifikasi | Inventaris dan pertimbangan |
+| --- | --- |
+| Siap migrasi | Skeleton, Input dan Select sederhana dengan atribut native dan label lama. |
+| Perlu wrapper | Button (varian dan Motion), Table, Failure, Modal, DialogFrame dan konfirmasi (asal animasi dan fokus). Termasuk dialog Employee, Division, kalender, izin, koreksi, catatan laporan, pelanggan, Target, Task, Audit Trail dan hapus Aktivitas. |
+| Pertahankan | EmployeePicker, pengambilan foto absensi, ReportDetail, pemilih lampiran privat, drawer Task, Board/List dan editor Aktivitas inline. Pertahankan logika bisnis serta pengelolaan state. |
+
+Urutan usulan, belum diimplementasikan. UI-S2 mencakup kontrol formulir dan tombol. UI-S3 menyiapkan adaptor dialog dan konfirmasi. UI-S4 memigrasikan Employee dan Division. UI-S5 mencakup absensi, izin, koreksi, laporan dan pengaturan. UI-S6 mencakup filter dan overlay CRM. UI-S7 mencakup monitoring, Audit Trail, pemeriksaan aksesibilitas dan penghapusan adaptor yang sudah tidak dipakai.
+
+## UI-S2 — Kontrol formulir dan tombol
+
+Adaptasi shadcn berbasis HTML native, cn dan token UI-S1. Tidak ada dependensi baru. Ref React 19, name, defaultValue, value dan onChange tetap diteruskan ke elemen asli.
+
+- Button menerima variant default/primary, secondary, outline, ghost, destructive atau link dan size sm, default, lg, icon atau icon-sm. Ukuran ikon membutuhkan aria-label. Tipe awal button, gunakan type="submit" untuk menyimpan. loading menonaktifkan tombol, mempertahankan nama dan menampilkan Spinner. Ekspor primary/secondary tetap tersedia untuk Motion.
+- Input dan Select memakai tinggi 40 px atau compact 36 px. Textarea mengikuti rows. Permukaan slate-50, border-input, rounded-control, ring emerald dan aria-invalid merah. Select memakai option native, null menjadi pilihan kosong dan undefined tetap uncontrolled. Konversi ID tetap di pemanggil. Tidak ada portal tambahan di dialog.
+- Field menerima label, required atau optional, description dan error. Teruskan atribut dari fungsi anak ke kontrol. Label mandiri memakai htmlFor. InputGroup menerima leading dekoratif dan trailing interaktif. SearchInput menerima label, value dan onChange. Pertahankan toggle sandi dari autentikasi.
+- Checkbox dan Switch memakai checked/onChange native. RadioGroup memakai fieldset dengan legend dari pemanggil dan RadioGroupItem bernama sama. RadioGroup tersedia untuk formulir yang sesuai.
+
+| Inventaris UI-S2 | Cakupan |
+| --- | --- |
+| Diadaptasi | Login, pengaturan sandi akun, pencarian dan formulir Divisi/Karyawan, ukuran halaman Absensi, formulir Laporan, Pelanggan, Target, dialog tugas/subtugas, Aktivitas, Audit Trail dan kalender pengaturan. FormDialog memakai loading. |
+| Dipertahankan | Tidak ditemukan formulir profil mandiri. Kontrol tanggal/jam, file, kamera, GPS, autocomplete, multi-select, drag, editor inline, kalender absensi dan interaksi CRM khusus tetap terpisah. |
+| Risiko tersisa | Verifikasi fokus, kontras dan ukuran di perangkat nyata, dropdown native dalam drawer, clear pencarian dan tombol kirim saat jaringan lambat. Layout modal tetap mengikuti UI-S1. |
+
+## UI-S2.1 — Penyelarasan registry resmi
+
+Bagian ini menggantikan API UI-S2 yang berubah. Konfigurasi new-york, Tailwind 4, slate dan Lucide tetap. CLI mendeteksi Next.js 16.4.5. Sumber dari https://ui.shadcn.com/r/styles/new-york-v4/{name}.json diperiksa di direktori temporer. Konten 14 berkas cocok persis dengan keluaran view sebelum penyesuaian. Skeleton dan Table juga dibandingkan tanpa dimigrasikan.
+
+| Komponen | Audit sebelum | Sesudah |
+| --- | --- | --- |
+| label | Pembungkus HTML | Registry, hanya alias cn lokal |
+| button, input, textarea, field, input-group, checkbox, radio-group, select, switch | Pembungkus HTML dan komposisi native | Registry disesuaikan dengan tema dan kontrak Alego |
+| spinner | Pembungkus ikon khusus | Registry dengan label Memuat dan reduced motion |
+| dialog | Adaptasi Radix UI-S1, asal lengkap belum terbukti | Root, trigger, portal dan close dari registry. Konten, header, footer, judul dan deskripsi tetap disesuaikan |
+| separator, native-select | Belum ada | Separator resmi dengan alias lokal dan NativeSelect disesuaikan |
+| SearchInput, FormDialog, Failure, Modal, Skeleton, motion | Khusus aplikasi | Dipertahankan. SearchInput memakai komposisi InputGroup resmi |
+| FormField | Sebelumnya API render prop Field | Adaptor Field, FieldLabel, FieldDescription dan FieldError untuk pengaturan sandi |
+| Table.tsx | Kosong, asal tidak diketahui | Tetap kosong |
+
+Primitif registry memakai nama kebab-case huruf kecil. Button memakai CVA dan Slot, default type button, varian primary dan ekspor primary/secondary untuk Motion. Gunakan loading pada tombol native dan beri aria-label untuk aksi ikon. Warna emerald, ring, radius-control dan tinggi 40/36 px mengikuti token lama. Dialog mempertahankan portal ke drawer native, pemulihan fokus, Motion, area aman dan badan bergulir.
+
+Select komposit memakai value string dan onValueChange. Untuk portal di dialog native, berikan container pada SelectContent. Formulir lama mengimpor NativeSelect sebagai Select agar option kosong, null, ID numerik, event dan FormData tetap berlaku. Gunakan size="sm" untuk versi ringkas. Checkbox dan Switch memakai onCheckedChange. RadioGroup memakai RadioGroupItem dan onValueChange. Kontrol khusus UI-S2 tetap native. Uji fokus dan validasi checkbox wajib, drawer, pencarian, serta dropdown pada perangkat nyata.
+
+Perintah yang dijalankan dari frontend_v2 (hasil view diarahkan ke berkas temporer).
+
+```sh
+npx --yes shadcn@latest info
+npx --yes shadcn@latest --version
+npx --yes shadcn@4.24.1 view button input textarea label field input-group checkbox radio-group select switch spinner dialog separator native-select
+npm install radix-ui class-variance-authority --ignore-scripts --no-audit --no-fund --fetch-retries=1
+npm uninstall @radix-ui/react-dialog --ignore-scripts --no-audit --no-fund
+```
+
+Versi terkunci radix-ui 1.10.1 dan class-variance-authority 0.7.1. Dialog modular kini transitif. Popper memerlukan rantai Floating UI yang memperbarui core dan dom ke 1.8.1 serta utils ke 0.2.13.
+
+Untuk penambahan berikutnya, jalankan info dan view versi CLI terverifikasi di direktori sementara dengan konfigurasi yang sama. Bandingkan sumber dan dependensi, gunakan add hanya di salinan terisolasi bila diperlukan, lalu gabungkan perubahan secara selektif. Hindari init dan overwrite di aplikasi. Periksa casing Git, TypeScript, lint dan tes konsumen.
+
+## UI-S3 — Dialog dan drawer
+
+Sumber resmi new-york dari `npx --yes shadcn@4.24.1 view alert-dialog sheet scroll-area` diperiksa di berkas temporer. Ketiganya memakai radix-ui, cn dan Button UI-S2.1 tanpa dependensi tambahan. Penyesuaian meliputi warna, radius, gerakan terbatas, area aman dan label Indonesia.
+
+| Penggunaan | Komponen dan batas |
+| --- | --- |
+| Formulir | FormDialog untuk Aktivitas, submit tertaut melalui formId. DialogFrame kini memakai Radix Dialog dan DialogTitle untuk layout Karyawan, Divisi, Pelanggan, Target, kategori dan kalender. Pertahankan validasi, draft dan aksi khusus. |
+| Detail | DetailDialog menyediakan X dan Tutup. Digunakan pada detail absensi, riwayat koreksi, laporan, anomali dan Audit Trail. Modal menyediakan isi bergulir, ukuran sm sampai 2xl dan footer opsional untuk izin, koreksi, kamera, pemilih dan tindakan tugas. |
+| Konfirmasi | ConfirmDialog memakai AlertDialogCancel untuk fokus awal. Aksi eksplisit menunggu pemanggil menutup setelah sukses. Dipakai untuk arsip/pulihkan profil, hapus divisi, catatan, aktivitas, hari libur dan label, arsip/pulihkan CRM, serta duplikasi, Sampah dan pemulihan tugas/subtugas. |
+| Drawer | AppSheet dan SheetTitle menggantikan dialog native Tugas. Panel desktop 60/40 dan tata letak seluler dipertahankan. ScrollArea untuk pilihan anggota dan label. Input inline, menu, antrean dan aturan bukti tetap di workspace. |
+| Media | ImagePreviewDialog untuk foto absensi dan gambar Aktivitas melalui BFF privat. PDF tetap di tab terpisah. Kamera, pratinjau lokal unggahan, unduhan izin dan bukti asli mempertahankan alur khusus. |
+
+Gunakan satu portal Radix per lapisan. Biarkan Radix mengatur Escape, penahanan fokus dan penguncian gulir. Pulihkan fokus hanya jika pemicu masih terhubung. Dialog memakai Motion, Sheet dan AlertDialog memakai animasi CSS saat gerakan diizinkan. Select lama tetap native. Hindari tombol kirim di luar formulir tanpa atribut form.
+
+Pengecualian terinventarisasi. Drawer navigasi seluler tetap native karena terkait breakpoint dan toggle sidebar. Tidak ditemukan alert/confirm browser pada aplikasi aktif atau dialog profil mandiri. AccountsPage lama tetap memakai adaptor Modal, tanpa perubahan akses. Pembatalan izin dan tinjauan koreksi tetap berupa formulir bertahap karena memerlukan data tambahan.
+
+QA manual tertunda. Uji Tab, Escape per lapisan, fokus kembali dan gulir setelah penutupan pada Tugas → Aktivitas → Select, laporan → hapus catatan, detail absensi → foto, dan Target → pemilih. Periksa kegagalan simpan, pembatalan, input tidak valid, keyboard ponsel, area aman, gerakan terbatas dan sinkronisasi Board/List.
+
+## UI-S4.1 — Fondasi Data Table
+
+Registry new-york diperiksa melalui `npx --yes shadcn@4.24.1 view table pagination dropdown-menu skeleton empty`. Table.tsx kosong dan tanpa pemanggil diganti lewat rename Git ke table.tsx. Table, Pagination, DropdownMenu dan Empty memakai sumber resmi dengan token Alego dan label Indonesia. Skeleton resmi diintegrasikan ke Skeleton.tsx agar kapitalisasi impor lama serta LoadingRegion, LoadingRows dan TableSkeleton tetap kompatibel. npm menambahkan @tanstack/react-table 8.21.3 dan @tanstack/table-core 8.21.3 (transitif).
+
+### Kontrak komponen
+
+- components/shared/data-table/DataTable (berkas data-table.tsx) menerima data T[], columns ColumnDef<T>[], getRowId, label, pagination, onPage dan retry. Gunakan ID entitas yang stabil. mobile opsional merender kartu di bawah md. Panel induk menyediakan radius dan batas luar. RowActions menampilkan detail, edit opsional, dan aksi sekunder terpisah lewat menu. Server tetap memeriksa izin.
+- Beri total termasuk nol untuk data server. TanStack memakai manualPagination dan manualSorting tanpa menyaring ulang. Tanpa total, berikan seluruh data untuk pemrosesan klien. Pasangkan sorting dengan onSortingChange. Kolom server harus mendeklarasikan enableSorting hanya jika API mendukungnya. visibility dan onVisibilityChange mengontrol kolom. Tidak ada seleksi baris.
+- Pagination TanStack berbasis nol. Laravel memakai page mulai 1, per_page, data[], current_page, last_page dan total. pageIndex + 1 hanya saat membangun permintaan. Perubahan ukuran atau filter kembali ke awal. Pilihan 10 (bawaan), 25, 50 dan 100 sesuai batas API pilot.
+- useTablePages dan tablePage menjembatani useInfiniteQuery lama. Gulir otomatis menampilkan halaman kumulatif dengan Muat lagi sebagai alternatif. Navigasi eksplisit menampilkan satu halaman, menggunakan halaman cache bila tersedia atau mengubah halaman awal pada kunci daftar yang sama cakupannya. Gulir otomatis dapat diaktifkan kembali. TanStack Query tetap satu-satunya pemilik data jaringan.
+- Skeleton mengikuti jumlah kolom terlihat. Saat penyegaran, data tetap terlihat. Bedakan data kosong, pencarian tanpa hasil, halaman tidak lagi tersedia dan kegagalan yang dapat dicoba ulang. React Compiler melewati optimasi useReactTable karena API mutabel. Jangan meneruskan objek tabel ke konsumen yang bergantung pada memoization otomatis.
+
+### Inventaris migrasi
+
+| Modul | Pemrosesan, filter dan presentasi | Status |
+| --- | --- | --- |
+| Karyawan | Laravel, pencarian, status, peran, divisi dan arsip. Avatar atau inisial, detail, edit, arsip/pulihkan. | Pilot, tabel desktop dan kartu seluler |
+| Divisi | Laravel, pencarian dan status. Detail, edit dan hapus. | Pilot, tabel desktop dan kartu seluler |
+| Pelanggan dan Target | Daftar server, pencarian dan filter domain. Kategori memakai filter klien dan potongan 10 atau 12 baris. | Tetap, termasuk grid Target |
+| Laporan Harian dan Absensi | Pagination server, periode, pencarian, divisi dan status. Matriks mingguan dan kalender memakai navigasi khusus. | Tetap |
+| Izin dan koreksi | Pagination server, karyawan, tanggal, divisi, jenis dan status bila tersedia. | Tetap |
+| Audit Trail | Pagination server, pencarian, tanggal, modul dan aksi. | Tetap |
+| Pengaturan | Kalender libur per tahun tanpa pagination lokal. | Tetap |
+
+Urutan Karyawan dan Divisi mengikuti server tanpa kontrol sort karena tidak ada parameter sort. Tabel lain mempertahankan overflow dan navigasi masing-masing. Board, List, timeline, analitik dan QA manual UI-S3 tetap di luar migrasi ini.

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Eye, RefreshCw, FileText } from "lucide-react";
 import { motion } from "motion/react";
 import { usePatterns } from "@/components/ui/motion";
-import { secondary } from "@/components/ui/Button";
+import { secondary } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { Failure } from "@/components/ui/Failure";
 import { TableSkeleton } from "@/components/ui/Skeleton";
@@ -14,7 +14,7 @@ import type { MonitoringParams } from "../data/types/daily-report.type";
 import { useReportMonitoring } from "./hooks/useReports";
 import { Origin } from "@/features/correction/presentation/CorrectionModal";
 import Obligation from "./components/Obligation";
-import { labels, statuses } from "./monitoring";
+import { labels, statuses, reportClock } from "./monitoring";
 import ReportDetail from "./components/ReportDetail";
 import ReportSummary from "./components/ReportSummary";
 import { Pagination } from "./components/ReportHistory";
@@ -77,7 +77,7 @@ export default function AdminDailyReportPage() {
                   <td className="lg:px-3 lg:py-2"><span className={"badge " + labels[row.status][1]}>
                     {row.status === "exempt" || row.status === "optional" ? "Belum dikirim" : labels[row.status][0]}</span>
                     <Obligation value={row.obligation}/><Origin record={row}/></td>
-                  <td className="lg:px-3 lg:py-2">{row.submitted_at ? row.submitted_at.slice(11, 16) + " WIB" : "—"}</td>
+                  <td className="lg:px-3 lg:py-2">{reportClock(row.submitted_at)}</td>
                   <td className="lg:px-3 lg:py-2">{row.title || "—"}</td>
                   <td className="max-lg:absolute max-lg:top-3 max-lg:right-3 lg:p-2">{row.report_id != null &&
                     <motion.button {...press} className="icon-control text-primary-dark" aria-label={"Detail laporan " + row.name}

@@ -7,7 +7,7 @@ import {Eye, Pencil, Plus, Shield, SlidersHorizontal, UserCheck, UserMinus, User
 import {toast} from "sonner";
 import {CurrentUser} from "@/features/auth/presentation/hooks/useMe";
 import {useDebounce} from "@/features/shared/presentation/hooks/useDebounce";
-import {Button,primary,secondary} from "@/components/ui/Button";
+import {Button,primary,secondary} from "@/components/ui/button";
 import {Modal} from "@/components/ui/Modal";
 import {Failure} from "@/components/ui/Failure";
 import {LoadingRows} from "@/components/ui/Skeleton";

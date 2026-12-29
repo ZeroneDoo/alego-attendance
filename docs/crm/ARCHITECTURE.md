@@ -47,3 +47,17 @@ sequenceDiagram
 ## Batas perluasan
 
 Pertahankan Target sebagai wadah kerja generik. Event Planning kelak dapat merujuk target_id melalui modul tersendiri jika dibutuhkan. Jangan menambah kolom acara, tabel polimorfik, layanan realtime atau kaitan Daily Report saat ini.
+
+### 5.5B.1 — Sinkronisasi ruang kerja
+List dan Board memakai satu pengamat tugas per akun, peran dan Target. Penyegaran 30 detik berhenti saat tab tersembunyi. Revisi lama diabaikan. Progres dan status mengikuti Laravel.
+
+### 5.5B.2 — Pemindahan kartu
+
+Board memakai keluarga klasik @dnd-kit/core 6.3.1, sortable 10.0.0 dan utilities 3.2.2. Overlay terpisah dari Motion kolom. Garis sisip menunjukkan tujuan tanpa mengubah cache saat drag. Saat drop, kirim move sekali dengan revisi dan tetangga stabil. Filter dan pengurutan lokal hanya mengizinkan perubahan status tanpa tetangga. Repositori menyatukan semua halaman pada revisi yang sama.
+
+List dan Board berbagi cache optimistis. Jeda polling dan penyegaran fokus selama drag atau mutasi. Jika gagal, pulihkan hanya entri optimistis yang belum diganti, lalu baca ulang data server tanpa mengulang mutasi. Bila bukti kurang, formulir Aktivitas memegang revisi dan tetangga hingga penyelesaian atomik. Batal tidak memindahkan kartu. Tidak ada perubahan skema.
+
+### 5.6A — Analitik bersama
+AnalyticsRequest memvalidasi permintaan dan AnalyticsFilter menetapkan satu kalender WIB. GetCrmAnalytics memakai CrmAnalyticsRepositoryInterface untuk lingkup yang dapat dipakai kembali saat ekspor. Filter tenaga kerja pada Target mengikuti keanggotaan aktif, pada tugas mengikuti penerima, pada pelanggan mengikuti relasi Target aktif dan pada Aktivitas mengikuti penulis. Tanpa filter relasi, pelanggan tanpa Target dan tugas tanpa penerima tetap masuk total. Aktivitas langsung pada pelanggan tidak masuk filter Target atau kategorinya.
+
+TargetRepository.visible dan eligible membatasi akses dan tenaga kerja. ActivityRepository.visible mempertahankan akses riwayat termasuk relasi lama melalui assignment. Penulis lama ditelusuri dari assignment bila created_by kosong. Produktivitas menggunakan profil Employee aktif dan lengkap saat ini. Statistik lama bukan snapshot pembagian divisi. Agregasi tugas dan penulis dipisahkan sebelum digabung untuk mencegah penggandaan. Progres menggunakan GetTargetProgressUseCase pada grafik tugas halaman yang diminta. Tanpa cache tambahan, migrasi atau pencatatan mutasi untuk pembacaan.

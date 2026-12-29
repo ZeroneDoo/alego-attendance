@@ -1,7 +1,8 @@
 "use client";
 
+import { SearchInput } from "@/components/ui/SearchInput";
 import React from "react";
-import { Search, SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
+import { SlidersHorizontal, ChevronDown, ChevronUp } from "lucide-react";
 
 interface DivisionSearchProps {
     searchQuery: string;
@@ -18,16 +19,7 @@ export default function DivisionSearch({
 }: DivisionSearchProps) {
     return (
         <div className="flex flex-col sm:flex-row items-center gap-2">
-            <div className="relative w-full flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                    type="search" aria-label="Cari divisi"
-                    placeholder="Cari divisi"
-                    value={searchQuery}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                    className="w-full pl-9 pr-3.5 py-2 field transition-colors placeholder:text-slate-400 shadow-xs"
-                />
-            </div>
+            <SearchInput label="Cari divisi" value={searchQuery} onChange={onSearchChange} />
 
             <button
                 aria-expanded={isFilterOpen}

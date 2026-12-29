@@ -91,3 +91,10 @@ Usulan berikut memerlukan persetujuan. Tolak aksi yang belum memiliki kebijakan 
 | Area | Rekomendasi |
 |---|---|
 | Label | Perubahan dan penghapusan label belum dibuka. |
+
+### 5.6A — Keputusan CRM Overview
+- Halaman khusus dengan bulan berjalan sebagai bawaan, preset dan rentang khusus. Penyegaran frontend 5.6B tiap 60 detik hanya ketika terlihat.
+- Persentase penyelesaian hanya tugas utama. Progres berbobot Target tetap terpisah. Produktivitas disajikan per indikator tanpa skor gabungan. Peringkat khusus Admin dan Super Admin.
+- Penugasan bersama menyumbang sekali per penerima dan sekali pada total perusahaan. Aktivitas dikreditkan kepada penulis.
+- Arsip keluar dari operasi aktif, riwayat Aktivitas yang masih berizin dipertahankan. Employee hanya melihat statistik pribadi dan progres Target yang diikuti. Operator tidak memiliki akses.
+- Tenggat dekat mencakup hari ini sampai tiga hari kalender berikutnya di WIB. Filter divisi, karyawan, Target dan kategori Target harus beririsan dengan hak akses.

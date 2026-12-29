@@ -5,7 +5,7 @@ import PasswordPage from "@/features/auth/presentation/components/PasswordPage";
 import AccountContent from "@/components/layout/account-content";
 import { Suspense, useEffect, useRef } from "react";
 import { useLogout } from "@/features/auth/presentation/hooks/useLogout";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { pageAccess } from "@/lib/navigation";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";

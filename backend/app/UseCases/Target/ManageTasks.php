@@ -168,6 +168,9 @@ class ManageTasks
             $graph = $this->tasks->graph($target);
             $children = $graph->where('parent_id', $task->id);
             $state = GetTargetProgressUseCase::describe($graph[$task->id], $children);
+            if ($children->isNotEmpty() && $state['completion_eligible'] && $status !== 'completed') {
+                $this->invalid('status', 'Buka kembali subtugas terlebih dahulu.');
+            }
             if ($status === 'completed' && ! $state['completion_eligible']) {
                 $this->invalid('status', 'Selesaikan semua subtugas dan tautkan minimal satu aktivitas.');
             }
