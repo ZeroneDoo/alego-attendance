@@ -16,3 +16,7 @@ Phase 5.3A mencakup backend saja. Fase berikutnya belum dimulai.
 | 5.8 QA integrasi terarah | 5.1–5.7 | Uji empat role, konkurensi MySQL terisolasi, pemetaan legacy, progres, audit, cache, berkas dan ekspor |
 
 Migrasi development 5.2 selesai. Migrasi 5.3A belum diterapkan ke development.
+
+## Koreksi DOC-02
+
+Baris 5.6B di atas adalah rencana lama. [Arah terkini](../product/ROADMAP.md) menempatkan ringkasan CRM pada dasbor tanpa halaman khusus atau peringkat.

@@ -6,7 +6,7 @@ import ts from "typescript";
 const source = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
 // Exercise the actual handlers without mounting browser portals.
-function overlay(name, props, file = name) {
+function overlay(name, props, file = name, dom = {}) {
   const code = ts.transpileModule(source("components/ui/" + file + ".tsx"), {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
@@ -16,9 +16,41 @@ function overlay(name, props, file = name) {
     jsx, jsxs: jsx, useRef: current => ({ current }), useId: () => "form-1",
     dialogSizes: { lg:"max-w-lg" }, useOverlayFocus: () => ({}),
   }, { get: (obj, key) => obj[key] ?? key });
-  new Function("require", "exports", code)(() => mocks, exports);
+  new Function("require", "exports", "document", "HTMLElement", code)(() => mocks, exports, dom.document, dom.HTMLElement);
   return exports[name](props);
 }
+
+test("Radix menutup drawer sebelum merekam fokus dan melewati pemicu yang tidak tersedia", () => {
+  let restored = 0;
+  class Trigger {
+    isConnected = true;
+    hidden = false;
+    closest() { return this.hidden ? this : null; }
+    focus() { restored++; }
+  }
+  const trigger = new Trigger();
+  const document = {
+    activeElement: null,
+    querySelector(selector) {
+      assert.equal(selector, 'dialog[data-slot="navigation-drawer"][open]');
+      return { close() { document.activeElement = trigger; } };
+    },
+  };
+  const focus = overlay("useOverlayFocus", {}, "dialog", { document, HTMLElement: Trigger });
+  focus.onOpenAutoFocus();
+  const event = new Event("close", { cancelable: true });
+  trigger.hidden = true;
+  focus.onCloseAutoFocus(event);
+  trigger.hidden = false;
+  trigger.isConnected = false;
+  focus.onCloseAutoFocus(event);
+  assert.equal(event.defaultPrevented, false);
+  trigger.isConnected = true;
+  focus.onCloseAutoFocus(event);
+  focus.onCloseAutoFocus(event);
+  assert.equal(restored, 1);
+  assert.equal(event.defaultPrevented, true);
+});
 function find(element, type) {
   if (element?.type === type) return element.props;
   for (const child of [element?.props?.children].flat()) {

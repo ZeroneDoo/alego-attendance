@@ -134,13 +134,8 @@ body {
   outline-offset: 2px;
 }
 
-/* A transformed native drawer would otherwise contain its fixed Radix portal. */
-dialog:has(> [data-slot="dialog-overlay"]) {
-  transform: none !important;
-}
-
 body:has([data-slot="dialog-overlay"]) main,
-body:has(dialog:modal), body:has(dialog:modal) main {
+body:has(dialog[open]), body:has(dialog[open]) main {
   overflow: hidden;
 }
 
@@ -155,6 +150,12 @@ body:has(dialog:modal), body:has(dialog:modal) main {
 /* UI-S3: konten overlay bergulir terpisah dari kanvas utama. */
 body:has(:is([data-slot="sheet-overlay"], [data-slot="alert-dialog-overlay"])) main {
   overflow: hidden;
+}
+
+@supports not (height: 100dvh) {
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+    max-height: calc(100vh - 1.5rem - 2 * max(env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  }
 }
 
 [data-slot="alert-dialog-content"] {

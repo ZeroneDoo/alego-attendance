@@ -131,3 +131,7 @@ Implementasi dan pengujian terisolasi selesai. Penerapan ke development memerluk
 ## 4.8C — Status akhir Phase 4
 
 Implementasi hingga 4.7F dan QA otomatis 4.8A/B selesai dalam cakupan terdokumentasi. [QA manual dan verifikasi produksi](qa/RELEASE_CHECKLIST.md) masih tertunda. Phase 5 CRM siap dimulai setelah persetujuan dan belum dikerjakan.
+
+## DOC-03 · Acuan terbaru
+
+Untuk prioritas terkini ikuti [roadmap produk](product/ROADMAP.md) dan [urutan implementasi usulan](development/BACKLOG.md). Bagian terdahulu dipertahankan sebagai riwayat.

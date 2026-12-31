@@ -728,3 +728,48 @@ A–B. Inventaris di DESIGN_SYSTEM.md. Table.tsx kosong diganti dengan table.tsx
 C–F. DataTable generik, mode server/klien, pemetaan halaman, visibilitas, sort opsional, aksi, skeleton, kosong dan retry.
 G–H. Karyawan dan Divisi memakai tabel bersama, kartu mobile dan gulir progresif. Navigasi halaman memakai ulang cache. Toolbar, kontrak API dan modul khusus tetap.
 I–J. 22/22 tes Node, TypeScript dan 239 impor UI/tabel lolos. ESLint tanpa error, satu peringatan React Compiler untuk useReactTable. Dokumentasi diperbarui. QA manual mencakup pergantian mode gulir/halaman, pencarian, filter arsip, menu dan fokus dialog, layar sempit serta daftar UI-S3 yang tertunda. Browser dan build tidak dijalankan.
+
+## 30 Desember 2026 — DOC-01 dan UI-HF-01
+
+- A. Audit rute, use case, model, migrasi, layanan UI, tes dan deployment. PRD, EXTENSION_PLAN dan dokumen CRM memuat keputusan lintas fase yang tumpang tindih. Riwayat dipertahankan. Berikutnya indeks kanonis.
+- B. Indeks, rujukan arsitektur, pengembangan, keputusan dan templat dibuat. Tautan modul menunggu C–J.
+- C. Fondasi, status, istilah dan batas roadmap dicatat. Berikutnya spesifikasi modul.
+- D. MOD-01–04 mencatat akun, RBAC, karyawan dan divisi. Pemetaan Admin lama belum diputuskan.
+- E. MOD-05–06 mencakup versi pengaturan dan kalender. Penyedia libur belum diverifikasi atau dipanggil.
+- F. MOD-07–09 mencakup batas malam, bukti koreksi dan transisi izin. Konflik tanggal tetap terbuka.
+- G1. MOD-10 membedakan kirim dan edit. Berikutnya batas kinerja dan kategori.
+- G2. MOD-11 tetap ON_HOLD dan MOD-12 mencatat transfer kategori. Berikutnya matriks bersama.
+- H. Hak per aksi, waktu, berkas dan dependensi dicatat. Hak detail aktivitas Admin masih perlu klarifikasi.
+- I. AGENTS.md dan DESIGN_SYSTEM.md mengatur shadcn resmi, pengecualian serta alur selektif. Berikutnya gap.
+- J. GAP-01–12 dan risiko migrasi dipetakan. Audit UI-HF-01 menyusul.
+- K. Audit UI-HF-01 menemukan host yang disimpan sekali dalam DialogContent, pemilih :modal tanpa guard dan risiko drawer tertutup saat breakpoint berubah. Belum ada reproduksi Safari.
+- L. Portal Radix dilepas dari drawer. Hook fokus bersama menutup navigasi aktif, menyaring pemicu tidak tersedia. Fallback vh dan regresi handler ditambahkan. Validasi menyusul.
+- M. DOC-01 dan UI-HF-01 selesai pada lingkup kode dan dokumen. Pemeriksaan 170 tautan lokal, 34 ID kebutuhan dan skenario, referensi modul, lima impor lokal, TypeScript, ESLint terarah, 21 tes Node UI dan git diff --check lulus. Tinjauan keputusan mempertahankan MOD-11 ON_HOLD. Safari macOS/iOS belum diuji, akar insiden belum terbukti. Lanjutkan QA_CHECKLIST.md di development sebelum menyatakan kompatibilitas.
+
+## 31 Desember 2026 — DOC-02
+
+- A. DOC-01 A–M, 12 modul, perubahan Git, pedoman UI dan riwayat CRM diperiksa. Rute 5.6A tersedia, rencana halaman khusus 5.6B bertentangan dengan arah dasbor. Berikutnya MOD-13–18.
+- B. MOD-13 Pelanggan terdokumentasi. ManageCustomers memakai PLG- dengan ULID dan created_by untuk akses E.
+- C. MOD-14 Target terdokumentasi. StoreTargetRequest menerima satu customer_id dan ManageTargets memeriksa created_by.
+- D. MOD-15 Tugas dan subtugas terdokumentasi. ManageTasks menangani hierarki dan revisi.
+- E. MOD-16 Aktivitas terdokumentasi. ActivityRequest mewajibkan title saat membuat dan memiliki sembilan jenis lama.
+- F. MOD-17 Tindak lanjut terdokumentasi. ActivityRequest menerima follow_up_date dan follow_up_notes opsional.
+- G. MOD-18 Analitik operasional CRM terdokumentasi. GetCrmAnalytics memuat tujuh operasi termasuk productivity.
+- H. Tata kelola responsif dan editor bersama ditambahkan. Tidak ada instalasi atau implementasi UI.
+- I. Indeks, roadmap, RBAC, dependensi dan aturan lintas modul diselaraskan. Hak setelah transfer dan pengecualian arsip belum diputuskan.
+- J. GAP-13–18 memuat sumber, risiko serta urutan usulan. Pertahankan antrean 5.5 dan kontrak 5.6A. Berikutnya validasi dokumen.
+- K. Validasi statis 75 dokumen, 313 tautan lokal termasuk 81 rujukan non-Markdown, 43 ID CRM, tujuh kontrak GET, dependensi dan git diff --check lulus. Tinjauan RBAC dan konflik mempertahankan pertanyaan NEEDS_CLARIFICATION serta MOD-11 ON_HOLD. Tes aplikasi, browser dan build tidak dijalankan. DOC-02 berakhir tanpa implementasi.
+
+## 31 Desember 2026 — DOC-03
+
+- A. Inventaris DOC-01–02 dan status Git dibandingkan. Lima berkas frontend berubah sebelum fase ini. Audit membaca rute, metadata instalasi, Compose dan scheduler. Berikutnya rekonsiliasi CRM.
+- B. DOC-02.1 menyelesaikan transfer, capaian, tautan pelanggan, pemilik nonaktif, pembukaan anak dan penangguhan jadwal arsip. Pemulihan pelanggan setelah transfer masih terbuka.
+- C. MOD-19 memisahkan empat cakupan peran dan alur checkout. Panel lintas modul masih target.
+- D. MOD-20 memetakan penerima, waktu dan pengecualian notifikasi. Jam pengingat harian belum ditetapkan.
+- E. Inventaris versi dan rancangan realtime, worker, Push serta PWA dicatat. Kapasitas VPS belum diukur.
+- F. MOD-21 menetapkan Operator hanya baca, ekspor aman dan retensi otomatis. Identitas historis belum lengkap.
+- G. MOD-22 memisahkan pratinjau dari ekspor lengkap. Legenda matriks belum ditemukan lengkap.
+- H. MOD-23 mencatat avatar manual, proteksi sesi dan Push. Hubungan perangkat dan sesi lama belum terverifikasi.
+- I. Hak, penerima, retensi dan dependensi diselaraskan. Koreksi laporan pada libur menggantikan rencana lama.
+- J. Gap CRM, MOD-19–23 dan realtime serta urutan usulan dicatat. QA aplikasi dan Safari belum dijalankan.
+- K. Validasi dokumentasi mencakup 84 berkas Markdown, 429 tautan lokal termasuk 112 rujukan non-Markdown, 23 modul dan 127 ID unik tanpa referensi putus. Rute DOC-03, RBAC, penerima, retensi dan status ditinjau. git diff --check lulus. Legenda matriks, cakupan riwayat ekspor dan kapasitas VPS masih terbuka. Tanpa tes aplikasi, browser, build atau deployment.

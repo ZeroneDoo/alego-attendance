@@ -1,0 +1,19 @@
+# Kontrak Laravel 5.6A saat audit
+
+[Route](../../../backend/routes/api.php) menggunakan GET, Sanctum dan peran admin, super_admin atau employee. Operator ditolak. Dua pengecualian lebih ketat di tabel. [AnalyticsRequest](../../../backend/app/Http/Requests/Target/AnalyticsRequest.php) membatasi employee_id serta division_id E ke miliknya. [AnalyticsFilter](../../../backend/app/UseCases/Crm/AnalyticsFilter.php) memaksakan ID karyawan sendiri. Target di luar visibilitas menghasilkan 404.
+
+[Controller](../../../backend/app/Http/Controllers/API/Target/AnalyticsController.php) memakai [ApiResponseClass](../../../backend/app/Classes/ApiResponseClass.php). Sukses HTTP 200 berisi success=true, message=Success, data. Semua data memuat today, period, start_date, end_date. Tanggal kalender WIB berformat YYYY-MM-DD. records merupakan paginator Laravel dengan baris di records.data serta total, current_page, per_page dan last_page.
+
+Parameter opsional period menerima today, last_7_days, last_30_days, this_month (bawaan), last_month, this_year atau custom. start_date dan end_date wajib untuk custom dan dilarang pada periode lain. Tanggal akhir boleh sama dengan tanggal awal. last_7_days berbeda dari minggu kalender. Filter tambahan employee_id, division_id, target_id, target_category_id. Untuk paginasi gunakan page dan per_page (1–50, bawaan 15).
+
+| GET | Isi tambahan data |
+|---|---|
+| /api/crm/analytics/overview | active_targets, activities, pending_follow_ups, overdue_follow_ups dan tasks berisi total, completed, in_progress, pending, overdue, completion_percentage (null bila kosong). active_customers hanya A dan SA |
+| /api/crm/analytics/trends | bucket berupa day hingga 31 hari, week hingga 93, selebihnya month. buckets berisi start, end, activities, completed berdasarkan activity_date dan completed_at |
+| /api/crm/analytics/targets | records berisi id, code, title, end_date, progress_percent dan status hasil [perhitungan lama](../../../backend/app/UseCases/Target/GetTargetProgressUseCase.php), diurutkan menurut id |
+| /api/crm/analytics/productivity | Hanya A dan SA. records berisi employee_id, name, avatar (nama berkas atau null), division, assigned, completed, overdue, activities, completion_percentage (null bila tanpa penugasan). sort menerima name, assigned, completed, overdue, activities atau completion_percentage. direction asc atau desc, bawaan completed desc. Jangan jadikan peringkat UI |
+| /api/crm/analytics/customers | Hanya A dan SA. categories berisi id, name, total pelanggan aktif per kategori, bukan status hubungan |
+| /api/crm/analytics/upcoming | kind dan records. tasks (bawaan) atau overdue_tasks berisi id, target_id, code, title, due_date, status untuk tugas belum selesai. targets memakai bentuk targets untuk target tanpa tugas atau dengan tugas belum selesai. follow_ups dan overdue_follow_ups memakai bentuk activities. Urut tanggal lalu id. Rentang hari ini hingga H+3 inklusif atau sebelum hari ini untuk overdue |
+| /api/crm/analytics/activities | records berisi id, title, type, target_id, customer_id, task_id, activity_date, activity_time, follow_up_date. Urut tanggal, waktu lalu id menurun |
+
+[Use case](../../../backend/app/UseCases/Crm/GetCrmAnalytics.php) dan [repository](../../../backend/app/Repositories/CrmAnalyticsRepository.php) membedakan periode aktivitas dari kondisi terkini. Target nonarsip disaring berdasarkan keanggotaan ketika filter karyawan atau divisi diterapkan. Tugas utama memakai whereHas atas penerima sehingga satu tugas tidak berganda. Jangan jumlahkan baris productivity untuk total perusahaan. Filter orang pada aktivitas mengikuti penulis. Pelanggan aktif nonarsip yang difilter melalui target memakai customer_id tunggal. Jadwal membaca follow_up_date tanpa status terminal dan menyaring konteks arsip. Kode dalam payload tetap internal. [Tes kontrak](../../../backend/tests/Feature/CrmAnalyticsTest.php) dibaca tanpa dijalankan.

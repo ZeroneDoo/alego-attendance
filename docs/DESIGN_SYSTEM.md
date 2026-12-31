@@ -1092,3 +1092,35 @@ Registry new-york diperiksa melalui `npx --yes shadcn@4.24.1 view table paginati
 | Pengaturan | Kalender libur per tahun tanpa pagination lokal. | Tetap |
 
 Urutan Karyawan dan Divisi mengikuti server tanpa kontrol sort karena tidak ada parameter sort. Tabel lain mempertahankan overflow dan navigasi masing-masing. Board, List, timeline, analitik dan QA manual UI-S3 tetap di luar migrasi ini.
+
+## DOC-01 · Tata kelola permanen
+
+Pondasi wajib untuk implementasi frontend baru adalah shadcn/ui resmi. Periksa komponen bersama dahulu dan gunakan ulang primitif resmi terpasang. Jika kurang, periksa registry resmi dan gunakan sumber resmi kompatibel dengan frontend_v2/components.json, new-york dan Radix. Jangan inisialisasi ulang, menimpa kustomisasi tanpa meninjau diff, meniru komponen resmi yang sesuai atau menambah pustaka UI pesaing.
+
+Pertahankan tema emerald Alego, variabel CSS semantik, tipografi, spasi, ikon Lucide, interaksi Motion yang sesuai, reduced motion, fokus aksesibel konsisten dan kapitalisasi impor Linux. Mode gelap hanya atas permintaan eksplisit. Gunakan TanStack Table bila sesuai dan pertahankan TanStack Query. Navigasi halaman cukup breadcrumb tanpa judul dan deskripsi berulang.
+
+Pertahankan komponen bisnis khusus dengan primitif resmi dan token Alego bila memungkinkan. Catat alasan pengecualian. Dialog memakai header tetap, isi bergulir mandiri, footer aksi tetap, tombol tutup aksesibel dan safe area seluler tanpa aksi berulang.
+
+Lihat [cakupan komponen dan pengecualian](design-system/COMPONENTS.md) serta [interaksi dialog](design-system/DIALOG_GUIDELINES.md).
+
+## DOC-02 · Interaksi responsif yang disetujui
+
+Pada desktop gunakan Popover untuk pilihan sederhana, Combobox atau Command untuk pencarian, Dialog untuk pilihan kompleks, DropdownMenu untuk aksi kontekstual, Calendar dalam Popover untuk tanggal dan Sheet kanan untuk detail tugas. Pada seluler gunakan Bottom Sheet untuk status, prioritas, pilihan sederhana, label dan aksi kontekstual, tambahkan pencarian untuk pilihan yang dapat dicari dan Calendar untuk tanggal. Detail tugas memakai Sheet layar penuh bertab Detail dan Aktivitas.
+
+Gunakan ulang komponen resmi registry shadcn/ui dengan token emerald Alego dan Radix. Pertahankan Lucide, Motion, TanStack Query, TanStack Table, dnd-kit dan mutasi optimistis. Bagikan logika bisnis antarukuran layar. Tampilkan pilihan kini, dukung keyboard, alternatif tooltip melalui sentuhan, safe area dan reduced motion. Jaga header dan footer formulir tetap, isi bergulir mandiri, lapisan bertingkat kompatibel Safari serta pemulihan fokus setelah tutup. Kontrol native hanya untuk pengecualian teknis atau aksesibilitas yang didokumentasikan.
+
+Catatan NativeSelect sebelumnya menjelaskan kondisi lama. Drawer navigasi native tetap pengecualian karena integrasi breakpoint dan sidebar. Uji urutan penutupan lapisan teratas serta fokus pemicu yang masih tersedia dengan [QA Safari](development/QA_CHECKLIST.md). Untuk grafik dasbor gunakan Chart resmi shadcn dengan Recharts yang ada.
+
+### Editor bersama
+
+Satu editor rich text digunakan untuk [laporan](modules/10-daily-report/README.md), [tugas](modules/15-task-subtask/README.md) dan [aktivitas](modules/16-activity/README.md). Sediakan tebal, miring, daftar bernomor dan berpoin melalui keyboard maupun sentuhan. Deskripsi wajib pada laporan dan aktivitas, opsional pada tugas. Pertahankan draf laporan terisolasi dan kontrol lampiran aktivitas terpisah. Format penyimpanan dan migrasi teks lama perlu keputusan teknis. [UI-S4.2](product/ROADMAP.md) masih rencana.
+
+## DOC-03 · Dasbor, notifikasi, audit, rekap dan profil
+
+Lanjutkan fondasi shadcn/ui resmi dan token semantik emerald, identitas halaman cukup breadcrumb. Gunakan ikon Lucide dengan nama aksesibel, keyboard, fokus terlihat, alternatif sentuh untuk tooltip serta reduced motion. Ikuti [pedoman responsif](design-system/RESPONSIVE.md) dan aturan DOC-02 untuk Popover sederhana atau Dialog kompleks di desktop dan Bottom Sheet sederhana di seluler. Tabel TanStack mengikuti [pedoman tabel](design-system/TABLE_GUIDELINES.md). Samakan ukuran skeleton dengan muatan akhir. Setiap panel memiliki keadaan kosong, galat dan retry sendiri.
+
+Kartu menuju hasil berfilter yang diizinkan. Gunakan Sonner untuk pesan singkat tanpa menggandakan notifikasi. AlertDialog untuk konfirmasi keluar. Pertahankan pembaruan optimistis dan posisi gulir ketika data lain berubah. Audit hanya menandai data baru sampai pengguna menyegarkan.
+
+### Safari macOS dan iOS
+
+Verifikasi tumpukan Sheet, Dialog dan konfirmasi. Klik dan sentuhan harus mencapai lapisan teratas, fokus kembali ke pemicu yang tersedia, latar baru aktif setelah lapisan terakhir tertutup. Header dan footer tetap, isi bergulir sendiri. Periksa tinggi viewport dinamis, fallback, safe area, lanskap dan keyboard virtual. [QA UI-HF-01](development/QA_CHECKLIST.md) masih NOT_VERIFIED di Safari.

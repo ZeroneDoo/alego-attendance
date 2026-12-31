@@ -1,0 +1,40 @@
+# QA UI-HF-01
+
+Status NOT_VERIFIED pada Safari macOS dan iOS. Ulangi tiap alur di kedua platform dan catat versi, hasil, elemen fokus dan lapisan teratas. Pemeriksaan sumber dan handler tidak menggantikan uji perangkat.
+
+| Alur | Pemeriksaan khusus |
+|---|---|
+| Tambah karyawan | Fokus input, ketik, pilih divisi, validasi dan simpan |
+| Edit karyawan | Nilai awal, ubah, batal dan buka ulang |
+| Divisi | Input, simpan sekali dan galat tetap dapat diedit |
+| Pelanggan | Pilih kategori dan pertahankan proteksi draf |
+| Target | Gulir isi panjang dan jangkau footer |
+| Sheet tugas → aktivitas | Tutup aktivitas dahulu, lanjutkan interaksi tugas |
+| Aktivitas → NativeSelect | Pilih jenis dengan sentuhan dan keyboard |
+| Detail absensi → foto | Tutup foto, kembali ke detail |
+| Koreksi | Form bertahap, alasan dan pembatalan |
+| Laporan harian | Detail, catatan dan konfirmasi bertingkat |
+| Konfirmasi | Fokus awal Batal, cegah aksi ganda saat sibuk |
+| Navigasi seluler | Buka drawer, navigasi, ubah orientasi dan buka dialog berulang |
+
+- [ ] Pada kontrol yang tersedia coba klik, ketik, Tab dan Shift+Tab, pilihan, Checkbox, Switch, gulir sentuh, simpan, batal, X, Escape dan klik luar sesuai kebijakan. Uji juga saat submit tertunda, gagal dan selesai.
+- [ ] Ulangi buka/tutup cepat, termasuk dari DropdownMenu dan popover bila tersedia. Pastikan fokus pulih, hanya lapisan teratas interaktif, latar kembali dapat diklik dan digulir sesudah lapisan terakhir ditutup.
+- [ ] Periksa layar kecil, lanskap, safe area, pembesaran input text-sm, keyboard virtual, footer, perubahan tinggi viewport dan reduced motion. Saat macet rekam elementFromPoint, pointer-events pada body dan konten, inert, aria-hidden serta urutan portal tanpa data pribadi.
+
+## Temuan statis
+
+[Dialog](../../frontend_v2/components/ui/dialog.tsx) memakai radix-ui 1.10.1, react-dialog 1.3.8, react-dismissable-layer 1.3.1, react-focus-scope 1.4.1 dan Motion 15.0.3 pada instalasi audit. Satu lokasi dismissable-layer pada lockfile. Radix mengelola pointer body, fokus, penyembunyian latar dan kunci gulir. CSS aplikasi membatasi gulir main. Dialog memakai fade Motion pada asChild. AlertDialog dan Sheet memakai animasi CSS. Urutan overlay lalu konten pada z-50 perlu diuji saat animasi keluar bertumpuk. Tidak ada bukti runtime bahwa Motion, Presence, pembatalan sentuhan, hidrasi atau status busy menyebabkan insiden.
+
+Host awal tersimpan dapat menunjuk ke drawer yang kemudian ditutup. Selector :modal juga berisiko gagal bila tidak dikenali. Drawer navigasi merupakan satu-satunya dialog native yang ditemukan. Portal kini menggunakan tujuan bawaan Radix dan hook fokus menutup drawer navigasi terbuka ketika lapisan mengambil fokus. Tidak ada perubahan global pada pointer atau aksesibilitas. Uji ulang urutan fokus setelah breakpoint berubah. Tinggi vh menjadi cadangan dvh, sedangkan perilaku keyboard virtual tetap perlu bukti perangkat.
+
+## DOC-03 · Skenario untuk fase implementasi
+
+NOT_VERIFIED. Daftar ini melengkapi TC di [modul](../README.md). Tidak dijalankan dalam fase dokumentasi.
+
+- [ ] CRM. Uji alih pemilik, anggota nonaktif, capaian 125%, buka ulang anak ketika ada drag tertunda, konflik revisi dan bukti sah. Arsip dan pulihkan tanpa mengirim pengingat pelanggan yang tidak terkait dua kali.
+- [ ] Dasbor. Bandingkan empat peran, izin, libur dan checkout lintas tanggal. Satu panel gagal, lainnya tetap interaktif. Filter historis tidak menyembunyikan perhatian kini.
+- [ ] Notifikasi. Uji jadwal WIB, pembatalan, H+1, pencabutan akses, 99+, retensi dan tautan kedaluwarsa. Simulasikan rollback transaksi, event ganda, urutan terbalik, kehilangan koneksi dan pergantian akun.
+- [ ] PWA. Gunakan web tanpa pemasangan, tolak Push, cabut satu perangkat, periksa layar terkunci, pembaruan aset dan cache offline tanpa data privat. Verifikasi panduan Layar Utama iOS/iPadOS.
+- [ ] Audit. Tolak peran non-O, periksa snapshot dan sanitasi, retensi tanpa hapus manual, ekspor CSV dan Excel serta indikator realtime tanpa pergantian halaman.
+- [ ] Rekap. Bandingkan seluruh hasil dengan pratinjau, periode maksimal, konteks historis, libur kosong, durasi dan jam pulang hilang. Uji retry worker, hak unduh dan kedaluwarsa menurut [retensi](../shared/FILE_STORAGE.md).
+- [ ] Profil. Uji avatar rusak atau diganti, login Google, pembatasan nama, sandi dan pencabutan akses API, kanal serta Push. Ulangi QA Safari di atas.

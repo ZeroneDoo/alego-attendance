@@ -21,7 +21,7 @@ export default function AdminLayout({ children, user }: { user: AuthUser; childr
       <div className="hidden lg:block">
         <Sidebar role={user.role} onExpand={() => setCollapsed(false)} collapsed={collapsed} />
       </div>
-      <dialog ref={drawer} aria-label="Navigasi"
+      <dialog ref={drawer} data-slot="navigation-drawer" aria-label="Navigasi"
         onClick={event => { if (event.target === event.currentTarget) drawer.current?.close(); }}
         className="m-0 h-dvh max-h-none bg-card text-foreground backdrop:bg-slate-900/40">
         <Sidebar role={user.role} collapsed={false} onClose={() => drawer.current?.close()} />

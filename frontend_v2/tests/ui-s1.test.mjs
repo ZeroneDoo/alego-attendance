@@ -29,14 +29,15 @@ test("form dialog contract keeps native submit and footer outside scroll body",(
   assert.match(form,/finally \{ submitting.current=false; \}/);
   assert.doesNotMatch(form,/noValidate/);
 });
-test("activity dialog preserves inline composer and native drawer portal",()=>{
+test("activity dialog preserves inline composer and uses a portal independent of the drawer",()=>{
   const activity=source("features/activity/presentation/ActivityForm.tsx");
   assert.match(activity,/if\(!inline&&!deleting\) return <FormDialog/);
   assert.match(activity,/submit=\{submit\} busy=\{busy\} disabled=\{blocked\|\|waiting\}/);
   assert.match(activity,/if\(inline\) return form/);
   const dialog=source("components/ui/dialog.tsx");
-  assert.match(dialog,/<DialogPortal container=\{host\}/);
+  assert.match(dialog,/<DialogPortal>/);
   assert.match(dialog,/<Primitive\.Portal data-slot="dialog-portal" \{\.\.\.props\}/);
-  assert.match(dialog,/dialog:modal/);
+  assert.doesNotMatch(dialog,/dialog:modal/);
+  assert.match(source("components/layout/admin-layout.tsx"), /data-slot="navigation-drawer"/);
   assert.match(dialog,/onCloseAutoFocus/);
 });

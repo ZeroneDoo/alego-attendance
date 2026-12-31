@@ -195,3 +195,7 @@ Relatif terhadap /api Laravel. Gunakan pasangan /api/bff eksplisit untuk UI, all
 - Sebelum C, setujui privasi pengunjung unik, retensi, ambang dan penerima peringatan.
 - Sebelum D/E, tetapkan penanganan tanggal lama tanpa kalender terverifikasi, pembatalan sebagian rentang berjalan, alasan pembatalan nonhistoris, retensi audit dan visibilitas alasan sensitif.
 - Sebelum F, sahkan populasi wajib termasuk yang belum check-in, aturan filter rasio dan penyajian revisi histori. Hari nonkerja, libur dan pembebasan izin sudah diputuskan.
+
+## Koreksi DOC-03
+
+Ketentuan lama tentang laporan opsional pada hari nonkerja telah digantikan. Masuk sukarela pada hari libur menimbulkan kewajiban laporan. Gunakan [aturan terkini](shared/BUSINESS_RULES.md).

@@ -195,3 +195,23 @@ Project architecture, testing and business requirements remain in force when usi
 - Preserve security, validation, authorization, transactions, concurrency protection and data integrity.
 - Prefer targeted tests for affected modules. Never reduce required coverage to save tokens.
 - No automatic commits.
+
+## Alur berbasis spesifikasi DOC-01
+
+Gunakan docs/README.md secara selektif. Identifikasi modul terdampak, baca spesifikasi terkait dan aturan bersama, periksa dependensi, bandingkan target disetujui dengan kode dan petakan dampak lintas modul. Implementasikan lingkup yang diminta, uji regresi terarah, perbarui dokumentasi terdampak, catat gap dan checkpoint. Rekomendasi tetap usulan. Pekerjaan rutin yang telah diotorisasi tidak memerlukan persetujuan ulang.
+
+Untuk UI saja baca spesifikasi tampilan terkait dan docs/DESIGN_SYSTEM.md serta pertahankan aturan bisnis lainnya. Untuk perubahan bisnis tinjau modul dependen, perbarui kebutuhan dan tes, jaga integritas historis. Untuk API atau basis data periksa kontrak dan konsumen, kompatibilitas serta kebutuhan migrasi.
+
+Pondasi wajib untuk implementasi frontend baru adalah shadcn/ui resmi. Periksa komponen bersama dahulu dan gunakan ulang primitif resmi terpasang. Jika kurang, periksa registry resmi dan gunakan sumber resmi kompatibel dengan frontend_v2/components.json, new-york dan Radix. Jangan inisialisasi ulang, menimpa kustomisasi tanpa meninjau diff, meniru komponen resmi yang sesuai atau menambah pustaka UI pesaing.
+
+Pertahankan tema emerald Alego, variabel CSS semantik, tipografi, spasi, ikon Lucide, interaksi Motion yang sesuai, reduced motion, fokus aksesibel konsisten dan kapitalisasi impor Linux. Mode gelap hanya atas permintaan eksplisit. Gunakan TanStack Table bila sesuai dan pertahankan TanStack Query. Navigasi halaman cukup breadcrumb tanpa judul dan deskripsi berulang.
+
+Pertahankan komponen bisnis khusus dengan primitif resmi dan token Alego bila memungkinkan. Catat alasan pengecualian. Dialog memakai header tetap, isi bergulir mandiri, footer aksi tetap, tombol tutup aksesibel dan safe area seluler tanpa aksi berulang.
+
+## DOC-02 · Interaksi responsif
+
+Pada desktop gunakan Popover untuk pilihan sederhana, Combobox atau Command untuk pencarian, Dialog untuk pilihan kompleks, DropdownMenu untuk aksi kontekstual, Calendar dalam Popover untuk tanggal dan Sheet kanan untuk detail tugas. Pada seluler gunakan Bottom Sheet untuk status, prioritas, pilihan sederhana, label dan aksi kontekstual, tambahkan pencarian untuk pilihan yang dapat dicari dan Calendar untuk tanggal. Detail tugas memakai Sheet layar penuh bertab Detail dan Aktivitas.
+
+Gunakan ulang komponen resmi registry shadcn/ui dengan token emerald Alego dan Radix. Pertahankan Lucide, Motion, TanStack Query, TanStack Table, dnd-kit dan mutasi optimistis. Bagikan logika bisnis antarukuran layar. Tampilkan pilihan kini, dukung keyboard, alternatif tooltip melalui sentuhan, safe area dan reduced motion. Jaga header dan footer formulir tetap, isi bergulir mandiri, lapisan bertingkat kompatibel Safari serta pemulihan fokus setelah tutup. Kontrol native hanya untuk pengecualian teknis atau aksesibilitas yang didokumentasikan.
+
+Ikuti kebutuhan editor bersama dan rencana UI-S4.2 di docs/DESIGN_SYSTEM.md serta docs/product/ROADMAP.md. Jangan menggandakan perilaku bisnis dalam adaptasi seluler.

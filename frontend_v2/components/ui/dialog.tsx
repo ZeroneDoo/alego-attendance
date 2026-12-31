@@ -5,7 +5,7 @@ import { Dialog as Primitive } from "radix-ui";
 import type * as React from "react";
 import { X } from "lucide-react";
 import { motion } from "motion/react";
-import { useRef, useState, type ComponentProps } from "react";
+import { useRef, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { usePatterns } from "./motion";
 
@@ -41,10 +41,13 @@ export function useOverlayFocus() {
   const trigger = useRef<HTMLElement | null>(null);
   return {
     onOpenAutoFocus() {
+      // Release the native top layer before Radix focuses its body portal.
+      document.querySelector<HTMLDialogElement>('dialog[data-slot="navigation-drawer"][open]')?.close();
       if (document.activeElement instanceof HTMLElement) trigger.current = document.activeElement;
     },
     onCloseAutoFocus(event: Event) {
-      if (!event.defaultPrevented && trigger.current?.isConnected) {
+      if (!event.defaultPrevented && trigger.current?.isConnected && trigger.current !== document.body &&
+          !trigger.current.closest("dialog:not([open]), [inert], [aria-hidden=true]")) {
         event.preventDefault();
         trigger.current.focus({ preventScroll: true });
       }
@@ -57,12 +60,8 @@ export function DialogContent({
 }: ComponentProps<typeof Primitive.Content>) {
   const { fade } = usePatterns();
   const focus = useOverlayFocus();
-  // A portal on body is inert behind a native showModal() drawer.
-  const [host] = useState(() => typeof document === "undefined" ? null :
-    document.activeElement?.closest<HTMLDialogElement>("dialog[open]") ??
-    Array.from(document.querySelectorAll<HTMLDialogElement>("dialog:modal")).at(-1));
   return (
-    <DialogPortal container={host}>
+    <DialogPortal>
       <Primitive.Overlay asChild>
         <motion.div {...fade} data-slot="dialog-overlay" className="fixed inset-0 z-50 bg-slate-900/40" />
       </Primitive.Overlay>
