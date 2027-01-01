@@ -79,7 +79,7 @@ Tes terkait [AttendanceTest.php](../../backend/tests/Feature/AttendanceTest.php)
 | ID | B F D X Σ | P / risiko | Gap | Saat audit | Target dan tindakan | Kompatibilitas produksi |
 |---|---|---|---|---|---|---|
 | ATT-FR-001 | P P I P P | 1 / M | GAP-07 | E saja, unik tanggal, kamera depan live dan GPS per aksi. Akurasi ditampilkan tanpa bukti peringatan rendah. Foto JPEG | Pertahankan histori dan matriks, validasi koordinat tanpa radius. Ikuti STO-FR-003 | Jaga koordinat 7 desimal dan bukti privat |
-| ATT-BR-001 | M M P M M | 0 / H | GAP-07 | RecordAttendanceUseCase memasok tanggal sekarang dan checkOut mengunci tanggal itu tanpa syarat laporan | Cari sesi tanggal masuk sampai 04.00 WIB. Buka form laporan dahulu lalu lanjut checkout | Jangan menebak sesi ganda atau waktu pulang. Uji retry dan batal |
+| ATT-BR-001 | M M P M M | 0 / H | GAP-07 | RecordAttendanceUseCase memasok tanggal sekarang dan checkOut mengunci tanggal itu tanpa syarat laporan | Pilih satu sesi aktif sebelum 04.00 WIB esok, lalu B untuk sesi lama tanpa pulang. Buka form laporan dahulu lalu lanjut checkout | Jangan menebak sesi ganda atau waktu pulang. Uji retry dan batal |
 
 ## [MOD-08 · Koreksi absensi](../modules/08-attendance-correction/README.md)
 
@@ -165,7 +165,7 @@ Tes terkait [CustomerTest.php](../../backend/tests/Feature/CustomerTest.php). De
 | CUS-BR-002 | P P P P P | 2 / M | GAP-13 | duplicates memakai name_key atau whatsapp serta konfirmasi | Tambahkan kemiripan, email, telepon dan kota | Hindari penyatuan otomatis |
 | CUS-BR-003 | P P I V P | 2 / M | GAP-13 | Arsip dan restore menyimpan rekaman, peringatan target aktif belum terverifikasi | Peringatkan, cegah pilihan baru dan biarkan target lama selesai | Uji akses detail aktivitas dan lampiran |
 | CUS-BR-004 | N N N N N | 1 / H | GAP-CRM-01 | Tidak ditemukan transfer pemilik terpisah | Transfer pelanggan oleh A saja, histori tetap dan tautan target independen | Pisahkan hak restorasi dari hak ubah |
-| CUS-BR-005 | V N N V V | 1 / H | GAP-031C | Restore mengubah penanda arsip. Reaktivasi setelah transfer belum dapat dinilai tanpa model pemilik | Pertahankan pemilik sah terkini dan beri peringatan nonaktif | Jangan kembalikan pemilik lama otomatis |
+| CUS-BR-005 | V N N V V | 1 / H | GAP-031C | Restore mengubah penanda arsip. Reaktivasi setelah transfer belum dapat dinilai tanpa model pemilik | Restore oleh Admin atau pemilik sah aktif berizin, pertahankan pemilik terakhir dan peringatan nonaktif | Jangan kembalikan pemilik lama otomatis |
 
 ## [MOD-14 · Target](../modules/14-target/README.md)
 

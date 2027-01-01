@@ -1,5 +1,7 @@
 # Dependensi
 
+Lihat [graf implementasi DOC-05B](../development/MODULE_DEPENDENCIES.md) untuk urutan kerja dan pemisahan dependensi timbal balik.
+
 Panah menunjukkan masukan ke proses berikutnya. Nomor mengikuti [indeks](../README.md). Hubungan balik laporan dan absensi adalah syarat checkout normal.
 
 ```mermaid

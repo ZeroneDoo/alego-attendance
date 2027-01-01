@@ -24,19 +24,16 @@ This is a brownfield project. Continue and improve the existing implementation r
 
 Do not modify the legacy frontend unless explicitly requested.
 
-## Required Documentation
+## Titik masuk DOC-05C
 
-Before implementing a feature, read the relevant documentation:
+Baca [posisi tunggal](docs/development/CURRENT_PHASE.md), instruksi direktori terkait dan [alur Codex](docs/development/CODEX_WORKFLOW.md). Ikuti [peta konteks](docs/development/MODULE_CONTEXT_MAP.md) dari kartu fase, FR/BR, GAP, TC dan checkpoint ke modul serta konsumen langsung. Buka hanya bagian relevan dari indeks docs/README.md, PRD, ARCHITECTURE, DATABASE, API, ROADMAP dan PROGRESS. Untuk frontend baca docs/DESIGN_SYSTEM.md sebelum merencanakan UI.
 
-- `docs/PRD.md`: Product requirements and business rules.
-- `docs/ARCHITECTURE.md`: Application architecture.
-- `docs/DATABASE.md`: Database structure and relationships.
-- `docs/API.md`: API contracts.
-- `docs/ROADMAP.md`: Development priorities.
-- `docs/PROGRESS.md`: Implementation progress.
-- `docs/DESIGN_SYSTEM.md`: Frontend designsystem, UI/UX guidelines, visual consistency, component reuse, and interaction patterns.
+Kerjakan satu subfase yang diminta. Jaga perubahan pengguna. Berhenti pada batas fase atau hambatan nyata, catat bukti dan jangan menjalankan fase berikut otomatis.
 
-For every task involving frontend development, read DESIGN_SYSTEM.md before planning or implementing UI changes.
+- Git dikelola pengguna. Inspeksi saja kecuali ada instruksi khusus untuk tindakan tertentu. Deployment manual dan operasi produksi memerlukan izin eksplisit.
+- Definisi migrasi boleh dalam lingkup. Uji hanya setelah isolasi DB terbukti. Migrasi development manual kecuali diizinkan khusus. Jangan reset DB aplikasi atau memakai development dan produksi untuk tes.
+- Instal hanya dependensi yang disetujui eksplisit di roadmap pada fase terkait setelah memeriksa kebutuhan, kompatibilitas, duplikasi, package manager dan lockfile. Usulan dan tambahan lain memerlukan konfirmasi.
+- Ikuti [validasi](docs/development/VALIDATION_MATRIX.md), [DoD](docs/development/DEFINITION_OF_DONE.md) dan [serah terima](docs/development/SESSION_HANDOFF.md). Catat checkpoint di docs/PROGRESS.md dan perbarui posisi tunggal. Laporan ringkas memuat status, ID, perubahan, bukti, dampak, QA, keterbatasan dan usulan berikutnya.
 
 ## Design Standards
 
@@ -74,22 +71,6 @@ Before completing an implementation:
 
 Avoid unrelated cleanup or refactoring.
 
-## Development Workflow
-
-1. Understand the requested task and relevant requirements.
-2. Inspect the existing implementation.
-3. Identify missing or incomplete functionality.
-4. Prepare an implementation plan.
-5. Implement changes using existing architectural conventions.
-6. Validate and test the implementation.
-7. Record concise checkpoints in `docs/PROGRESS.md`. Update API or database documentation only when the corresponding contract changes. Leave unchanged documentation alone.
-
-### Checkpoint Management
-
-- Save meaningful checkpoints in `docs/PROGRESS.md` with completed work, remaining tasks and blockers.
-- Before resuming interrupted work, compare the latest checkpoint with actual Git status, relevant diffs and untracked files. Preserve existing changes.
-- Resume at the first incomplete step. Record only new progress or corrections.
-
 ## General Rules
 
 - Reuse existing components, services, repositories, and utilities.
@@ -99,7 +80,7 @@ Avoid unrelated cleanup or refactoring.
 - Do not introduce unnecessary dependencies.
 - Preserve existing working functionality.
 - Never expose credentials, secrets, or authentication tokens.
-- Do not perform destructive database operations without approval.
+- Jangan reset database aplikasi. Operasi destruktif lain memerlukan persetujuan eksplisit.
 - Do not assume that a feature is complete based only on its file structure.
 - Surface unresolved conflicts between requirements, documentation and implementation.
 
@@ -180,7 +161,7 @@ Project architecture, testing and business requirements remain in force when usi
 ### Default validation scope
 
 - Run only applicable TypeScript checks, ESLint on changed files, PHP syntax checks, targeted unit and integration tests, and `git diff --check`. Include authorization and data integrity tests whenever affected.
-- Unless explicitly requested, do not launch browsers or browser automation (including Playwright, Puppeteer and headless Chrome), capture or analyze screenshots, automate visual regression, test exhaustive viewport matrices, run full regression suites or production builds, or start unnecessary background services.
+- Gunakan browser terarah untuk masalah interaksi nyata dan penutupan milestone yang relevan. Patuhi batas tugas aktif. Screenshot, regresi visual otomatis, matriks viewport menyeluruh dan suite penuh hanya atas permintaan eksplisit. Build produksi hanya bila diwajibkan fase atau diminta. Hindari layanan latar yang tidak diperlukan.
 - Preserve security and correctness. Report coverage gaps explicitly and never treat skipped checks as passing.
 
 ## Implementation Constraints

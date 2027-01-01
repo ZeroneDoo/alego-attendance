@@ -23,7 +23,7 @@ Isi data → periksa duplikat → konfirmasi bila perlu → tetapkan pemilik →
 |---|---|
 | Super Admin | Pantau seluruh pelanggan |
 | Admin | Kelola seluruh pelanggan, transfer dan pulihkan |
-| Employee | Baca direktori dan ringkasan aktivitas berizin. Buat dan kelola milik saat ini. Pemilik atau anggota target terkait yang berizin dapat mencatat aktivitas. Pemulihan mengikuti aturan pembuat berizin DOC-01 sambil menunggu keputusan transfer |
+| Employee | Baca direktori dan ringkasan aktivitas berizin. Buat dan kelola milik saat ini. Pemilik atau anggota target terkait yang berizin dapat mencatat aktivitas. Pulihkan hanya sebagai pemilik sah aktif sesuai izin |
 | Operator | Tanpa akses |
 
 ## Antarmuka
@@ -40,7 +40,7 @@ Dependensi · MOD-02, MOD-03, MOD-12, MOD-14, MOD-16. Lihat [aturan bersama](../
 
 ## Penerimaan dan regresi
 
-- CUS-TC-001 — Transfer dari E1 ke E2. E1 tetap pembuat dan kehilangan edit atas dasar kepemilikan, E2 dapat mengedit. Arsip E2 tidak menghapus kontak.
+- CUS-TC-001 — Transfer dari E1 ke E2. E1 tetap pembuat dan kehilangan edit atas dasar kepemilikan, E2 dapat mengedit. Uji restore arsip dan Sampah oleh Admin dan E2 aktif. Tolak E1 meski aktif kembali, E lain, SA dan O melalui URL langsung. Saat E2 nonaktif hanya Admin boleh memulihkan. Periksa pembuat, pemilik terakhir, transfer, kontak, relasi dan audit tetap utuh.
 - CUS-TC-002 — Uji email sama, nama serupa dan konfirmasi berizin. Ganti PIC utama tanpa dua utama. Pengguna direktori tanpa izin detail tidak dapat mengunduh berkas.
 - CUS-TC-003 — Arsipkan pelanggan bertarget aktif. Target lama tetap dapat selesai, target baru menolak pelanggan tersebut. Pemulihan menjaga kode.
 
@@ -50,8 +50,8 @@ CUS-BR-004 — Hanya Admin boleh mengalihkan pemilik pelanggan. Pertahankan pemb
 
 ## NEEDS_CLARIFICATION
 
-Siapa yang dapat memulihkan setelah transfer, pembuat atau pemilik? Bagaimana menyajikan riwayat pemilik dan mempertahankan kode lama? Apakah PIC pertama wajib?
+Bagaimana menyajikan riwayat pemilik dan mempertahankan kode lama? Apakah PIC pertama wajib?
 
 ## DOC-03.1 · APPROVED
 
-CUS-BR-005 — Aktivasi kembali karyawan tidak mengembalikan kepemilikan yang telah dialihkan. Saat memulihkan pelanggan dari arsip atau Sampah, pertahankan pemilik sah terakhir dan sejarah kepemilikan. Peringatkan bila pemilik nonaktif. Admin boleh menunjuk pemilik baru. Hak memulai pemulihan setelah transfer tetap pertanyaan terpisah.
+CUS-BR-005 — Aktivasi kembali karyawan tidak mengembalikan kepemilikan yang telah dialihkan. Saat memulihkan pelanggan dari arsip atau Sampah, pertahankan pemilik sah terakhir dan sejarah kepemilikan. Peringatkan bila pemilik nonaktif. Admin boleh menunjuk pemilik baru. Admin dapat memulihkan pelanggan yang memenuhi syarat. Employee hanya bila pemilik sah aktif dan berizin. Pembuat lama kehilangan hak setelah transfer kecuali memiliki otorisasi sah tersendiri. Jika pemilik nonaktif, hanya Admin menangani pemulihan dan penunjukan ulang bila perlu. Tolak Employee lain, Super Admin (pantau sesuai izin) dan Operator. Jaga relasi bisnis dan jejak audit.

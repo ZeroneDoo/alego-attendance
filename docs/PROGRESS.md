@@ -794,3 +794,27 @@ I–J. 22/22 tes Node, TypeScript dan 239 impor UI/tabel lolos. ESLint tanpa err
 
 - [Audit statis](development/IMPLEMENTATION_AUDIT.md) mencakup 27 modul, 114 FR/BR, 57 TC dan 35 gap. [Checkpoint A–R](development/DOC_05A_CHECKPOINT.md) mencatat baseline dan validasi dokumentasi.
 - Verifikasi runtime, pemulihan data di lingkungan terisolasi dan keputusan bisnis masih terbuka. Pekerjaan berhenti di DOC-05A tanpa perubahan aplikasi.
+
+## 1 Januari 2027 — DOC-05B
+
+- [Roadmap induk](development/MASTER_ROADMAP.md) dan [jejak](development/PHASE_TRACEABILITY.md) menghubungkan 25 milestone dan 63 subfase dengan 114 kebutuhan, 57 TC dan 35 gap. Agenda tetap terpisah. MOD-11 ditahan.
+- [Checkpoint](development/DOC_05B_CHECKPOINT.md) mencatat keputusan dan validasi. Hanya dokumentasi. Belum ada implementasi, latihan pemulihan atau verifikasi runtime. Berhenti setelah DOC-05B.
+
+
+## 1 Januari 2027 — DOC-05C
+
+[Checkpoint](development/DOC_05C_CHECKPOINT.md) mencatat tata kerja, keputusan restore pelanggan dan sesi absensi. [Posisi](development/CURRENT_PHASE.md) IMP-00A NOT_STARTED. Persiapan dokumentasi saja, verifikasi isolasi dan runtime belum dilakukan.
+
+<a id="imp-00a"></a>
+
+## IMP-00A — Baseline isolasi · NOT_STARTED · 1 Januari 2027 20.53 WIB
+
+- [Kartu](development/IMPLEMENTATION_PHASES.md) I, MOD-26. Inventaris sebelum READY oleh Codex. Tanpa FR/BR atau TC langsung. GAP-26, BKP-BR-001 dan BKP-FR-003 tetap milik 00B.
+- Awal upgrade-next-16.5.1 pada 76d136a. RTK Git status, log dan diff menunjukkan 22 Markdown berubah (+69/−51), 18 baru, staged kosong. Semua dipertahankan. Hanya PROGRESS dan [posisi](development/CURRENT_PHASE.md) diperbarui. Tanpa perubahan aplikasi, dependensi, migrasi atau akses DB dan produksi.
+- Windows lokal, versi CLI PHP 8.3.35, Node 26.13.1, npm 11.20.0, MySQL client 8.0.30, Docker 29.3.1, Compose 5.1.1. Lockfile Laravel 12.77.0 dan Next 16.4.5. PowerShell dan CIM menunjukkan 12 CPU logis, RAM bebas 4,21 dari 15,25 Gio, D bebas 97,75 Gio. Sampel sesaat, puncak, I/O, PID dan margin Docker belum terukur.
+- Hambatan awal. docker version tanpa konfigurasi pengguna pada dua pipe lokal docker_engine dan dockerDesktopLinuxEngine gagal karena pipe tidak ditemukan. com.docker.service berhenti. Tidak menyalakan stack yang mungkin memakai volume lama.
+- docker-compose.yml mendefinisikan MySQL 8.4, volume mysql dan uploads serta jaringan outbound. Tidak ada bukti proyek uji khusus. backend/phpunit.xml mengomentari SQLite memori, php -m hanya menunjukkan pdo_mysql sebagai driver PDO. Tidak ada .env.testing atau cache konfigurasi standar. config/database.php menerima DB_URL. Target efektif belum diketahui, koneksi dihentikan sebelum dibuka.
+- PHPUnit menetapkan mail array dan antrean sync. Ini belum membuktikan tujuan efektif. Pencarian pengirim di backend/app dan Push di TypeScript frontend_v2 belum menemukan penampung Push. Tidak membuka berkas rahasia atau mengirim pesan.
+- L1 dokumentasi dan pemeriksaan I. Statis PASS untuk tautan, ID dan git diff --check. Otomatis NOT_VERIFIED karena isolasi belum terbukti. Browser dan fisik N/A tanpa UI. Staging dan produksi NOT_VERIFIED di luar lingkup. Tidak ada regresi baru teramati pada dokumentasi. RTK 1.3.0 di luar sandbox setelah akses ditolak, gain global 6,1 ribu token (5,3 %). PowerShell native untuk metadata, XML dan tautan, Docker langsung untuk diagnostik lokal.
+- [ ] Pemilik lingkungan lokal menyediakan engine dan proyek uji tersendiri. Cocokkan ulang Git dan [strategi isolasi](development/RELEASE_STRATEGY.md), buktikan DSN efektif, volume, jaringan, storage, identitas, cookie, callback, antrean dan rahasia terpisah tanpa mencatat nilai.
+- [ ] Verifikasi blokir keluar, penampung email dan Push sintetis, kapasitas, health, retry serta pelepasan koneksi uji. Bila ragu putuskan koneksi. Lanjutkan hanya 00A setelah prasyarat tersedia. 00B belum dimulai.

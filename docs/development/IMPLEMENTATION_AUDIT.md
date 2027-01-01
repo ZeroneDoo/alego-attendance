@@ -59,4 +59,4 @@ Setiap ID dihitung sekali. Kebutuhan gabungan tetap parsial bila hanya sebagian 
 
 ## Batas keputusan
 
-Masih perlu keputusan bisnis untuk hak memulai restore pelanggan setelah transfer, PIC pertama, pelepasan pelanggan yang masih dirujuk, otoritas pengaturan bukti, sesi kerja bertumpuk, jam keterlambatan tindak lanjut tanpa waktu, prioritas dashboard, tenggat saat maintenance, pemegang kunci dan kebijakan penghapusan bukti. Keputusan DOC-03.1 tentang pemilik sah terakhir, legenda dan riwayat privat sudah berlaku. Penyedia libur, kapasitas VPS, Drive, Restic, batas worker dan RPO/RTO memerlukan verifikasi teknis tersendiri.
+DOC-05C menetapkan hak restore dan batas sesi absensi. Masih perlu keputusan bisnis untuk PIC pertama, pelepasan pelanggan yang masih dirujuk, otoritas pengaturan bukti, jam keterlambatan tindak lanjut tanpa waktu, prioritas dashboard, tenggat saat maintenance, pemegang kunci dan kebijakan penghapusan bukti. Keputusan DOC-03.1 tentang pemilik sah terakhir, legenda dan riwayat privat sudah berlaku. Penyedia libur, kapasitas VPS, Drive, Restic, batas worker dan RPO/RTO memerlukan verifikasi teknis tersendiri.

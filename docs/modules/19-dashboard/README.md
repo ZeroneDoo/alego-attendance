@@ -31,7 +31,7 @@ flowchart TD
  F -->|Batal| G[Laporan tetap ada]
 ```
 
-DSH-BR-002 — Gunakan tanggal masuk hingga 04.00 WIB hari berikutnya. Masuk sukarela pada libur mewajibkan laporan. Izin disetujui memblokir aksi yang bertentangan. Periksa ulang di server sebelum simpan. Lihat [absensi](../07-attendance/README.md) dan [laporan](../10-daily-report/README.md).
+DSH-BR-002 — Gunakan tanggal masuk untuk satu sesi aktif sebelum 04.00 WIB hari berikutnya. Masuk sukarela pada libur mewajibkan laporan. Izin disetujui memblokir aksi yang bertentangan. Periksa ulang di server sebelum simpan. Lihat [absensi](../07-attendance/README.md) dan [laporan](../10-daily-report/README.md).
 
 ## UI, data dan kondisi saat audit
 
@@ -44,7 +44,7 @@ PROPOSED — Gabungkan pembacaan melalui BFF per panel berisi cakupan, periode, 
 ## Penerimaan dan regresi
 
 - DSH-TC-001 — Buka empat peran, cek pintasan Admin dan tolak navigasi langsung E ke agenda. Ubah periode, pertahankan perhatian kini. Gagal satu panel tidak memblokir yang lain.
-- DSH-TC-002 — Uji masuk libur, izin aktif, laporan belum ada, batal setelah kirim, tepat 04.00 dan lewat batas. Pastikan drawer membuka target sah saja.
+- DSH-TC-002 — Uji masuk libur, izin aktif, laporan belum ada, batal setelah kirim, 03.59 dan penolakan pulang sesi lama mulai 04.00 WIB tanpa memblokir masuk baru yang sah. Pastikan drawer membuka target sah saja.
 
 Dependensi tambahan MOD-09, MOD-15, MOD-17, MOD-21 dan MOD-24–27. NEEDS_CLARIFICATION untuk urutan target prioritas yang memiliki tenggat sama.
 

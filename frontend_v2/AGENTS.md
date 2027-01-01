@@ -304,6 +304,6 @@ For React and Next.js development, consult `../docs/skills/nextjs-react-lint-fix
 
 Inspect `package.json` before running project commands.
 
-Follow the root validation scope. Run applicable TypeScript checks, ESLint on changed files and targeted tests for affected loading states, error handling, API integration and role-specific behavior. Reserve browser work, screenshots, full suites and production builds for explicit requests.
+Follow the root validation scope. Run applicable TypeScript checks, ESLint on changed files and targeted tests for affected loading states, error handling, API integration and role-specific behavior. Ikuti aturan browser, screenshot, suite penuh dan build di AGENTS.md akar. Git tetap dikelola pengguna termasuk untuk blok otomatis Next.js.
 
 Report any checks that cannot be executed and their reasons.

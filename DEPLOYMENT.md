@@ -1,5 +1,7 @@
 # Alego Attendance deployment
 
+Rencana DOC-05B mencatat [isolasi, latihan dan persetujuan rilis](docs/development/RELEASE_STRATEGY.md). Kesiapan staging dan kemampuan pemulihan masih perlu dibuktikan.
+
 Run from the repository root using Bash, a current Docker Engine with volume subpath support and Compose v2.35+ or v5. The default project is alego-attendance. Host Nginx forwards to loopback port 3100. Next.js calls backend over Docker DNS. Existing handlers append /api to LARAVEL_API_URL, yielding http://backend/api. Only PHP and its scheduler share the MySQL network with db. The scheduler runs the existing midnight Asia/Jakarta snapshot. Keep one replica. Jobs run synchronously.
 
 ## First installation

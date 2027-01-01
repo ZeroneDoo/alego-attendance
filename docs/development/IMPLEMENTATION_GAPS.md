@@ -1,5 +1,7 @@
 # Selisih implementasi DOC-01
 
+Gunakan [koordinator DOC-05B](PHASE_TRACEABILITY.md) dan [kartu validasi](IMPLEMENTATION_PHASES.md) untuk eksekusi. Prioritas historis di bawah mengikuti konteks audit masing-masing. GAP-031C menjaga pemilik sah terakhir termasuk setelah transfer, reaktivasi dan pemulihan dari Sampah. [Keputusan DOC-05C](BACKLOG.md) menetapkan restore oleh Admin atau pemilik sah aktif berizin. GAP-07 memerlukan satu sesi aktif, B mulai 04.00 WIB esok, kewajiban laporan tetap dan rekonsiliasi data lama.
+
 Audit statis per paket kebutuhan. Baca FR dan BR lengkap di modul terkait untuk rincian target. Kolom dampak dan urutan adalah usulan teknis, belum diimplementasikan. Hal yang perlu diverifikasi belum tentu cacat.
 
 | Gap | Modul | Kebutuhan | Saat ini | Target atau pemeriksaan | Frontend | Backend | Basis data | Dependensi | Risiko | Prioritas / fase |

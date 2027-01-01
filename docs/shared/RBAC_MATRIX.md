@@ -36,13 +36,13 @@ SA = super_admin, A = admin, E = employee, O = operator. Cakupan SA dan A seluru
 | Arsip dan pembersihan | — | — | — | Metadata dan pekerjaan terotorisasi tanpa akses isi |
 | Pemulihan foto arsip | Minta dengan alasan | Minta dengan alasan | — | Proses atau tolak beralasan tanpa melihat foto |
 | Pulihkan master | Sesuai hak kelola | Sesuai hak kelola | — | — |
-| Pulihkan pelanggan | — | Ya | Pembuat berizin. Setelah transfer perlu klarifikasi | — |
+| Pulihkan pelanggan | — | Ya | Pemilik sah aktif berizin | — |
 | Pulihkan target | — | Ya | Pemilik berizin | — |
 | Pulihkan tugas atau subtugas | — | Ya | Pembuat berizin | — |
 | Tindak lanjut | Pantau | Alihkan kepada E berwenang | Penanggung jawab berizin mencatat hasil | — |
 | Analitik operasional | Perusahaan | Perusahaan | Pribadi dan penugasan berizin | — |
 
-Pemulihan pelanggan setelah transfer NEEDS_CLARIFICATION. Bedakan pemilik yang mengedit dari pembuat asli. Keanggotaan lama tidak memberi akses tugas. Lihat [batas hak aktivitas](../modules/16-activity/README.md) dan [akses analitik aktual](../modules/18-crm-analytics/API.md).
+Setelah transfer, pembuat lama tidak memiliki hak restore dari status pembuat. Hanya Admin menangani pemilik nonaktif. Lihat [CUS-BR-005](../modules/13-customer/README.md). Keanggotaan lama tidak memberi akses tugas. Lihat [batas hak aktivitas](../modules/16-activity/README.md) dan [akses analitik aktual](../modules/18-crm-analytics/API.md).
 
 Tetap empat peran. Tepat satu SA melalui bootstrap [MOD-01](../modules/01-authentication/README.md). SA dan A tidak memiliki kewajiban absensi atau laporan pribadi dan tidak menerima penugasan Employee. O tidak mengelola operasi bisnis. Lihat [penerima per kejadian](../modules/20-notifications/README.md), [audit pusat](../modules/21-audit-trail/README.md) dan [ekspor bisnis](../modules/22-recap-export/README.md).
 

@@ -93,7 +93,7 @@ Do not introduce a parallel repository or dependency injection system.
 - Use transactions for related database operations.
 - Enforce uniqueness and integrity at the database level where appropriate.
 - Review foreign key dependencies before modifying tables.
-- Never run destructive migrations, database resets, or production seeders without approval.
+- Jangan reset database aplikasi. Migrasi development manual kecuali diizinkan khusus. Uji hanya pada database terisolasi terverifikasi. Migrasi destruktif dan operasi produksi termasuk seeder memerlukan persetujuan eksplisit.
 
 ## File Uploads
 

@@ -1,5 +1,9 @@
 # Dokumentasi Alego
 
+Mulai dari [posisi kerja](development/CURRENT_PHASE.md) dan [panduan pengembangan](development/PROGRESS.md).
+
+[Roadmap induk DOC-05B](development/MASTER_ROADMAP.md) · [Kartu fase](development/IMPLEMENTATION_PHASES.md) · [Jejak kebutuhan dan tes](development/PHASE_TRACEABILITY.md) · [Checkpoint](development/DOC_05B_CHECKPOINT.md)
+
 [Audit statis DOC-05A](development/IMPLEMENTATION_AUDIT.md) · [Matriks kebutuhan](development/IMPLEMENTATION_MATRIX.md) · [Checkpoint audit](development/DOC_05A_CHECKPOINT.md)
 
 Mulai dari [produk](product/OVERVIEW.md), [PRD DOC-01](product/PRD.md), [istilah](product/GLOSSARY.md) dan [arah pengembangan](product/ROADMAP.md). Untuk perubahan visual gunakan [panduan](design-system/OVERVIEW.md). Baca hanya bagian terkait.

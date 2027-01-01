@@ -1,5 +1,7 @@
 # Alego — ARCHITECTURE
 
+Untuk perubahan bertahap ikuti [dependensi implementasi](development/MODULE_DEPENDENCIES.md) dan [strategi migrasi](development/MIGRATION_STRATEGY.md). Status saat ini mengikuti [audit arsitektur](development/ARCHITECTURE_AUDIT.md).
+
 ## 4.7C.1 · Pengumpulan dan operasi
 
 MeasureApi mencatat sekali pada terminasi Laravel, dari awal middleware sampai terminasi termasuk pengiriman respons sesuai server. Satu upsert atomik per permintaan yang dihitung. Kegagalan pencatatan dilewati tanpa retry. Tidak ada data mentah, parameter URL, header, IP mentah, isi respons atau payload autentikasi di tabel monitoring. Pola router Laravel menggantikan parameter dinamis. Rute tak dikenal masuk unmatched. Probe, aset statis, monitoring, telemetri, login Credentials dan pertukaran internal dikecualikan. Panggilan API latar belakang tetap dihitung sebagai permintaan API. Sukses berarti 2xx, persentase galat adalah (4xx + 5xx) / total × 100. Redirect masuk total. p95 memakai batas atas bucket pertama pada peringkat ceil(0,95 × n). Batas dalam ms adalah 50, 100, 250, 500, 750, 1000, 1500, 2000, 3000, 5000 dan 10000. Di atas itu p95_ms null dan p95_overflow true.

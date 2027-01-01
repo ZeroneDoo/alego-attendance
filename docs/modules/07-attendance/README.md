@@ -7,7 +7,7 @@ Rekam kehadiran pribadi tanpa radius, pelacakan kontinu atau klasifikasi terlamb
 ## Target
 
 - ATT-FR-001 — Satu masuk dan satu pulang per tanggal kerja. Gunakan kamera depan langsung tanpa galeri. Ambil GPS wajib hanya saat masuk dan pulang. Peringatkan akurasi rendah tetapi terima koordinat valid. Pertahankan presisi asli dan alamat Indonesia terstruktur dari geocoding balik dengan koordinat sebagai cadangan.
-- ATT-BR-001 — Pulang normal sampai 04.00 WIB hari berikutnya tetap terkait tanggal masuk. Wajib laporan. Setelah laporan berhasil lanjut otomatis ke proses pulang. Pembatalan pulang mempertahankan laporan. Jika terlewat gunakan koreksi Admin tanpa jam otomatis.
+- ATT-BR-001 — Maksimal satu sesi absensi aktif per karyawan. Sesi aktif sudah masuk, belum pulang dan masih sebelum 04.00 WIB esok. Checkout hanya pada sesi aktif yang sah, memakai tanggal masuk dan laporan wajib. Lanjut otomatis setelah laporan berhasil. Batal pulang tetap menyimpan laporan. Sesi selesai memiliki waktu pulang sah. Tepat atau setelah batas, sesi sebelumnya yang belum ditutup menjadi tidak lengkap (B), tetap terlihat tanpa jam pulang rekaan dan tidak menghalangi masuk berikut yang memenuhi syarat. Kewajiban laporan asal tetap ada. Admin dapat mengoreksi sesuai MOD-08.
 
 ## Alur dan akses
 
@@ -42,8 +42,8 @@ Dependensi · MOD-03, MOD-05, MOD-06, MOD-08, MOD-09, MOD-10. [Aturan bersama](.
 
 [GAP-07](../../development/IMPLEMENTATION_GAPS.md) · Hubungkan laporan dan checkout lintas tanggal. Verifikasi kamera, ukuran, akurasi dan konflik sesi.
 
-Jika kemarin belum ditutup dan hari ini sudah masuk, bagaimana memilih sesi dan membatasi tumpang tindih?
+Keputusan DOC-05C berlaku independen dari sesi autentikasi. Periksa kembali sesi dan batas waktu saat simpan. Inventaris data lama yang memiliki beberapa catatan terbuka per karyawan, cocokkan tanggal, laporan dan koreksi. Pisahkan konflik ambigu untuk pemeriksaan berwenang, jangan memilih sembarang atau menimpa histori. Verifikasi jumlah dan relasi sebelum dan sesudah rekonsiliasi. Tiga kondisi bisnis tidak mewajibkan kolom baru.
 
 ## Penerimaan dan kasus batas
 
-ATT-TC-001 menguji ATT-FR-001 dan ATT-BR-001. Uji mulai sebelum tengah malam lalu pulang pukul 00.01 dan tepat 04.00 pada kasus terpisah. Tanggal asal tetap. Lewat batas arahkan koreksi. Uji klik ganda, GPS tidak tersedia, batal setelah laporan dan dua sesi terbuka tanpa menimpa rekaman.
+ATT-TC-001 menguji ATT-FR-001 dan ATT-BR-001. Uji 00.01 dan 03.59 WIB dengan tanggal asal. Tepat 04.00 dan sesudahnya tolak pulang sesi lama, tampilkan B tanpa jam, pertahankan laporan dan izinkan masuk baru yang sah. Uji formulir melewati batas, dua klik masuk bersamaan, GPS gagal, batal setelah laporan, koreksi Admin, dan data lama ganda tanpa menimpa histori.

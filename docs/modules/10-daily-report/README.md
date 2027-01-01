@@ -7,7 +7,7 @@ Catat pekerjaan per tanggal masuk tanpa lampiran laporan atau kebutuhan AI.
 ## Target
 
 - RPT-FR-001 — Satu laporan per E per tanggal kerja setelah masuk. Judul dan deskripsi wajib. Referensi Activity CRM opsional, aktivitas terpilih dapat mengisi deskripsi. A dapat membuka kembali akses pengiriman yang terlewat dengan alasan wajib, tenggat tambahan eksplisit dan jejak audit. A tidak boleh mengirim mewakili E.
-- RPT-BR-001 — Pengiriman pertama setelah tenggat tetap diizinkan dalam periode absensi. Edit terkunci saat tenggat atau pulang, mana yang lebih dulu. Tanpa label terlambat. Simpan draf lokal otomatis per akun dan tanggal kerja, hapus setelah sukses atau logout, isolasi saat berganti akun.
+- RPT-BR-001 — Pengiriman pertama setelah tenggat tetap diizinkan dalam periode absensi. Sesi tidak lengkap tidak menghapus kewajiban tanggal asal atau memperpanjang jendela pengiriman. Edit terkunci saat tenggat atau pulang, mana yang lebih dulu. Tanpa label terlambat. Simpan draf lokal otomatis per akun dan tanggal kerja, hapus setelah sukses atau logout, isolasi saat berganti akun.
 
 ## Alur dan akses
 

@@ -1,0 +1,8 @@
+# Serah terima sesi
+
+[CURRENT_PHASE](CURRENT_PHASE.md) satu-satunya posisi aktif. Dokumen ini prosedur. Simpan catatan pindah sesi pada [checkpoint](CHECKPOINT_TEMPLATE.md) di PROGRESS dan tautkan dari posisi itu.
+
+- Saat token menipis atau konteks hampir habis, hentikan pada batas aman. Catat subfase persis, tindakan terakhir selesai, sisa, berkas diperiksa dan diubah, tes dijalankan, kegagalan, keputusan terbuka, langkah berizin berikut dan referensi checkpoint. Jangan menandai selesai karena sesi terputus.
+- Jika terputus mendadak, konteks diganti atau percakapan baru dimulai, periksa instruksi dan posisi, baca catatan tersebut lalu cocokkan branch, HEAD, status, diff, staged dan berkas baru. Pastikan hasil sebelumnya masih ada. Jika berbeda, telusuri perubahan relevan, pertahankan pekerjaan pengguna dan rekonstruksi dari bukti. Lanjut hanya pada langkah pertama yang belum selesai dan masih diizinkan.
+- Jika QA manual tersisa, simpan capaian IMPLEMENTED dan status fase PENDING_QA serta perangkat dan uji tersisa. Bila prasyarat keras gagal, catat BLOCKED dan bukti pembuka. Pekerjaan independen hanya setelah diminta dan dependensi memungkinkan. Pertahankan checkpoint lama saat mengganti posisi aktif.
+- Saat selesai, arsipkan hasil dalam progres, sinkronkan jejak dan sebutkan satu usulan selanjutnya. Jangan memulai atau mengaktifkan fase tersebut otomatis.

@@ -1,5 +1,7 @@
 # Arah produk
 
+Urutan teknis lintas modul mengikuti [roadmap induk DOC-05B](../development/MASTER_ROADMAP.md). [Pemetaan UI](../development/MIGRATION_STRATEGY.md) mengaitkan tahapan desain dengan perubahan bisnis.
+
 MOD-01–27 mengikuti [indeks](../README.md). Dahulukan rekap absensi dan laporan harian sebelum analitik. MOD-13–18 mengikuti DOC-02 dan pembaruan DOC-02.1. MOD-19–23 mengikuti DOC-03. DOC-03.1 memperbarui aturan lintas modul. MOD-24–27 mengikuti DOC-04. MOD-11 tetap ON_HOLD.
 
 | ID | Modul dan batas |
