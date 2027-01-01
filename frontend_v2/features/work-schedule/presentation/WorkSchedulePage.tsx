@@ -20,7 +20,7 @@ const grid = "grid gap-4 sm:grid-cols-2";
 export default function WorkSchedulePage() {
   const { press } = usePatterns();
   const user = useContext(CurrentUser);
-  const allowed = user?.is_active && user.role === "super_admin";
+  const allowed = user?.is_active && (user.role === "super_admin" || user.role === "admin");
   const [tab, setTab] = useState("Jam Kerja");
   const queryKey = ["work-schedule", user?.id];
   const cache = useQueryClient();

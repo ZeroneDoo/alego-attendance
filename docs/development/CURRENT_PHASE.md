@@ -1,9 +1,7 @@
 # Posisi kerja tunggal
 
-**IMP-01 · Identitas akun**
+**IMP-02A · Batas izin awal · COMPLETED**
 
-IMP-01B · Proteksi siklus akun · **COMPLETED**
-
-- [Checkpoint dan handoff](../PROGRESS.md#imp-01b-lifecycle) mencatat pengujian AUTH-BR-001, GAP-01 dan regresi 01A. Tidak ada subfase aktif.
-- [Migrasi users](../architecture/DATABASE.md) belum diterapkan ke development atau produksi. Tinjau identitas lama sebelum migrasi manual. Isolasi otomatis hanya untuk tes identitas dan worker terkait.
-- Kandidat berikut [IMP-02A · Batas izin awal](IMPLEMENTATION_PHASES.md), RBAC-FR-001, RBAC-BR-001, RBAC-TC-001 dan GAP-02. Tunggu instruksi baru untuk otorisasi per objek serta menu dan aksi per peran.
+- [Checkpoint dan handoff](../PROGRESS.md#imp-02a-final) setelah [pemulihan](../PROGRESS.md#imp-02a-recovery). RBAC-FR-001, RBAC-BR-001, RBAC-TC-001, GAP-02. Tidak ada fase aktif.
+- Pengujian lokal tidak mencakup browser langsung atau produksi. Migrasi IMP-01B masih manual. Periksa [dependensi izin](IMPLEMENTATION_GAPS.md) sebelum mengaktifkan aksi lanjutan.
+- Kandidat [IMP-03A · Identitas saat kejadian](IMPLEMENTATION_PHASES.md) menunggu instruksi tersendiri. AUD-FR-002, AUD-BR-002 dan AUD-BR-003 mencakup identitas pelaku dan hasil audit tersanitasi tanpa mengarang histori lama.

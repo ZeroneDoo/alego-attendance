@@ -264,3 +264,7 @@ Rekonsiliasi DOC-05A menghasilkan 27 modul, 114 FR/BR (1 pertahankan, 45 lengkap
 ## Bukti lokal IMP-01B
 
 [AUTH-BR-001 dan GAP-01](../PROGRESS.md#imp-01b-lifecycle) · SA ganda, perubahan SA, dua sesi E dan pemulihan administratif diperiksa. AUTH-TC-001 tetap dikoordinasikan oleh IMP-01C, termasuk integrasi siklus karyawan. IMP-02B memeriksa pencabutan lintas kanal.
+
+## Bukti lokal IMP-02A
+
+[RBAC-FR-001, RBAC-BR-001 dan GAP-02](../PROGRESS.md#imp-02a-final) · RBAC-TC-001 mencakup penolakan SA ke audit, O menulis pelanggan serta E memulihkan pelanggan lain. Bukti tambahan mencakup foto lintas akun, keanggotaan aktif, penerima dan pembatasan mutasi. Pengujian navigasi dan BFF menggunakan fungsi izin. Browser dan sesi NextAuth langsung belum diverifikasi.

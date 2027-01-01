@@ -56,7 +56,9 @@ final class ManageActivity
                         throw ValidationException::withMessages(['customer_id'=>'Pelanggan tidak sesuai dengan Target.']);
                     }
                 } else {
-                    Customer::whereNull('archived_at')->lockForUpdate()->findOrFail($customerId);
+                    Customer::whereNull('archived_at')
+                        ->activityContext($user)
+                        ->lockForUpdate()->findOrFail($customerId);
                 }
                 $task = $taskId ? $target->tasks()->lockForUpdate()->findOrFail($taskId) : null;
                 $activity = $id ? $this->activities->visible($user)->lockForUpdate()->findOrFail($id) : new Activity();
@@ -65,7 +67,7 @@ final class ManageActivity
                     $activity->customer_id = $target ? null : $customerId;
                     $activity->target_id = $target?->id;
                     $activity->task_id = $task?->id;
-                } elseif ($user->role === 'employee') {
+                } else {
                     abort_unless(($activity->created_by ?? $activity->assignment?->employee?->user_id) == $user->id, 403);
                 }
 

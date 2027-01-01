@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { validateHours } from "../features/work-schedule/data/types/work-schedule.type.ts";
 import { pageAccess } from "../lib/navigation.ts";
 
-test("Settings remains exclusive to Super Admin", () => {
+test("Settings allows both schedule managers", () => {
   assert.equal(pageAccess("/settings", "super_admin"), "available");
-  for (const role of ["admin", "employee", ""]) assert.equal(pageAccess("/settings", role), "denied");
+  assert.equal(pageAccess("/settings", "admin"), "available");
+  for (const role of ["operator", "employee", ""]) assert.equal(pageAccess("/settings", role), "denied");
 });
 
 test("schedule requires two ordered same-day HH:mm values", () => {

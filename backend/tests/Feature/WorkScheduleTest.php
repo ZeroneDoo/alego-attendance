@@ -66,27 +66,30 @@ class WorkScheduleTest extends TestCase
         return $user;
     }
 
-    public function test_active_roles_read_defaults_and_only_super_admin_can_write(): void
+    public function test_schedule_access_is_limited_to_management(): void
     {
         foreach (self::ROLES as $role) {
             $user = $this->login($role);
             if ($role === 'employee') {
                 $user->employee()->create(['position'=>'QA','join_date'=>'2026-01-01','employee_code'=>'EMP'.$user->id,'division_id'=>Division::create(['name'=>uniqid()])->id]);
+                $this->getJson(self::API)->assertForbidden();
+                $this->putJson(self::API, self::HOURS)->assertForbidden();
+                continue;
             }
             $this->getJson(self::API)->assertOk()->assertExactJson(['success' => true, 'message' => 'Jadwal kerja.',
                 'data' => self::DEFAULTS + ['id' => 1, 'timezone' => 'Asia/Jakarta']]);
-            if ($role !== 'super_admin') {
-                $this->putJson(self::API, self::HOURS)->assertForbidden();
+            if ($role === 'admin') {
+                $this->putJson(self::API, self::HOURS)->assertOk();
             }
         }
-        $this->assertSame(self::DEFAULTS, WorkSchedule::sole()->hours());
+        $this->assertSame(self::HOURS, WorkSchedule::sole()->hours());
     }
 
     public function test_guests_and_inactive_accounts_are_denied(): void
     {
         $this->get(self::API)->assertUnauthorized()->assertJsonPath('success', false);
         $this->putJson(self::API, self::HOURS)->assertUnauthorized();
-        foreach (self::ROLES as $role) {
+        foreach (['admin', 'employee', 'operator'] as $role) {
             $this->login($role, false);
             $this->getJson(self::API)->assertForbidden();
             $this->putJson(self::API, self::HOURS)->assertForbidden();
@@ -173,13 +176,13 @@ class WorkScheduleTest extends TestCase
         Carbon::setTestNow('2031-12-31 08:00:00');
         $weekly = '/api/work-calendar/weekly';
         $holidays = '/api/work-calendar/holidays';
-        foreach (['operator', 'admin', 'employee'] as $role) {
+        foreach (['operator', 'employee'] as $role) {
             $this->login($role);
             $this->getJson($weekly)->assertForbidden();
             $this->putJson($weekly, ['days' => [1]])->assertForbidden();
             $this->postJson($holidays)->assertForbidden();
         }
-        $this->login();
+        $this->login('admin');
         $resolver = app(\App\Services\WorkCalendar::class);
         $this->getJson($weekly)->assertOk()->assertJsonPath('data.days', range(1, 5));
         $this->assertFalse($resolver->resolve('2032-01-04')['effective_working_day']);

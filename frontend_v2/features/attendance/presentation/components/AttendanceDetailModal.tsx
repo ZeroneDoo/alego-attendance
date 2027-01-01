@@ -50,7 +50,7 @@ export default function AttendanceDetailModal({ id, close, admin = false }: {
         </div>
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold">Informasi absensi</h3>
-          {admin && administrative.data && <Button variant="secondary" className="min-h-9! border-emerald-200! bg-pale-green! px-3! py-1.5! text-xs! text-primary-dark! hover:bg-emerald-100!"
+          {admin && user?.role === "admin" && administrative.data && <Button variant="secondary" className="min-h-9! border-emerald-200! bg-pale-green! px-3! py-1.5! text-xs! text-primary-dark! hover:bg-emerald-100!"
             onClick={()=>setEditing(true)}><SquarePen size={15}/>Koreksi Absensi</Button>}
         </header>
         {record.duration_seconds != null && record.duration_seconds >= 0 && record.check_out_at && record.check_in_at &&
@@ -76,7 +76,7 @@ export default function AttendanceDetailModal({ id, close, admin = false }: {
           <Origin record={record}/>
           <Original record={record}/>
         </div>}
-        {editing && administrative.data && <CorrectionModal record={administrative.data.data} close={()=>setEditing(false)}/>}
+        {editing && user?.role === "admin" && administrative.data && <CorrectionModal record={administrative.data.data} close={()=>setEditing(false)}/>}
         <section className="border-t border-border pt-4">
           <h3 className="mb-3 flex items-center gap-2 font-semibold text-primary-dark"><Images size={17} />Dokumentasi</h3>
           <div className="grid gap-3 sm:grid-cols-2">

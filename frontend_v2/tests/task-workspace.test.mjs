@@ -8,13 +8,13 @@ const employee={id:12,role:"employee",employee:{id:2}};
 const row={id:8,parent_id:null,created_by:13,assignees:[{id:2}]};
 
 test("employees use Employee IDs for assignments and User IDs for ownership",()=>{
-  assert.deepEqual(taskAccess(target,row,employee),{write:true,edit:false,remove:false,move:true});
+  assert.deepEqual(taskAccess(target,row,employee),{write:true,edit:true,remove:false,move:true});
   assert.equal(taskAccess(target,row,{...employee,id:11}).edit,true);
   assert.equal(taskAccess(target,row,{...employee,id:11}).remove,false);
   assert.equal(taskAccess(target,row,{...employee,id:13}).remove,true);
   assert.equal(taskAccess(target,row,{...employee,id:13,employee:{id:4}}).write,false);
   for(const role of ["admin","super_admin"]) {
-    assert.equal(taskAccess(target,row,{id:10,role}).remove,true);
+    assert.equal(taskAccess(target,row,{id:10,role}).remove,role==="admin");
     assert.equal(taskAccess({...target,archived_at:"2026-12-01"},row,{id:10,role}).write,false);
   }
   assert.equal(taskAccess(target,row,{...employee,role:"operator"}).move,false);

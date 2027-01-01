@@ -30,7 +30,7 @@ class ManageTasks
                 $label = $operation === 'label' ? $target->labels()->make()
                     : $target->labels()->lockForUpdate()->findOrFail($itemId);
                 if ($label->exists) {
-                    abort_unless(in_array($actor->role, ['admin', 'super_admin'], true)
+                    abort_unless($actor->role === 'admin'
                         || $target->created_by == $actor->id || $label->created_by == $actor->id, 403);
                 } else {
                     $label->created_by = $actor->id;
@@ -133,15 +133,14 @@ class ManageTasks
 
     private function authorize(User $actor, Target $target, Task $task, string $operation): void
     {
-        if (in_array($actor->role, ['admin', 'super_admin'], true)) {
+        if ($actor->role === 'admin') {
             return;
         }
         $creator = $task->created_by == $actor->id;
-        $editor = $creator || $target->created_by == $actor->id;
+        $editor = $creator || $target->created_by == $actor->id || $task->assignees()->whereKey($actor->employee->id)->exists();
         $permitted = match ($operation) {
-            'create','duplicate','assign' => true,
-            'update','hierarchy' => $editor,
-            'move' => $editor || $task->assignees()->whereKey($actor->employee->id)->exists(),
+            'create','duplicate' => true,
+            'assign','update','hierarchy','move' => $editor,
             'delete','restore' => $creator,
             default => false,
         };

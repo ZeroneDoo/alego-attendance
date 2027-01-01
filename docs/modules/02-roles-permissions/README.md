@@ -39,3 +39,9 @@ Bagaimana akses pemulihan ketika pembuat sudah diarsipkan selain jalur Admin?
 ## Penerimaan dan kasus batas
 
 RBAC-TC-001 menguji RBAC-FR-001 dan RBAC-BR-001. Uji akses langsung SA ke audit dan aksi tulis O pada pelanggan, keduanya ditolak. Uji pemulihan pelanggan milik E lain harus ditolak.
+
+## Batas yang diterapkan di IMP-02A
+
+SA dapat memantau CRM, koreksi dan izin tanpa mutasi. Hak menulis catatan laporan milik sendiri tetap berlaku. A dan SA mengelola jadwal serta kalender. Operator memiliki audit dan pemantauan teknis tanpa akses bisnis. E perlu profil lengkap aktif serta relasi yang sesuai untuk setiap objek. URL foto diverifikasi ulang oleh server.
+
+Penulis aktivitas hanya dapat mengubah karyanya selama konteks masih mengizinkan. Penerima tugas dapat mengedit tugasnya dalam keanggotaan aktif. Sebelum pemilik pelanggan terpisah dari pembuat, hanya A dapat memulihkan pelanggan. Hapus karya E oleh A tetap ditolak sampai ada pemeriksaan alasan dan bukti terakhir. [Bukti dan dependensi](../../PROGRESS.md#imp-02a-final).

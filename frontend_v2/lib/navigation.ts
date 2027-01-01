@@ -18,8 +18,28 @@ const permissions: Record<string, string[]> = {
   "/target-categories": allRoles,
   "/activities": allRoles,
   "/reports": management,
-  "/settings": ["super_admin"],
+  "/settings": management,
 };
+
+// Laravel checks the current account and object again after session resolution.
+export function canForward(role: string, endpoint: string, method: string) {
+  const [, resource, action] = endpoint.split("/");
+  if (resource === "monitoring" || resource === "audit-trail") return role === "operator" && method === "GET";
+  if (resource === "my") return role === "employee";
+  if (resource === "daily-reports") return management.includes(role);
+  if (resource === "attendances") {
+    if (["check-in", "check-out", "my-attendance"].includes(action)) return role === "employee";
+    return method === "GET" && (management.includes(role) ||
+      (role === "employee" && /^api\/attendances\/[1-9]\d*\/photos\/(check-in|check-out)$/.test(endpoint)));
+  }
+  if (["work-schedule", "work-calendar", "employees", "divisions"].includes(resource)) return management.includes(role);
+  if (resource === "leaves" && action === "preview") return role === "admin";
+  if (resource === "customers" && endpoint.endsWith("/restore")) return role === "admin";
+  if (!["targets", "target-categories", "target-members", "customers", "customer-categories",
+    "activities", "attendance-corrections", "leaves"].includes(resource)) return true;
+  if (method === "GET") return allRoles.includes(role);
+  return role === "admin" || (role === "employee" && ["targets", "customers", "activities"].includes(resource));
+}
 
 export function pageAccess(path: string, role: string) {
   if (/^\/crm\/targets\/[1-9]\d*$/.test(path)) path = "/crm/targets";

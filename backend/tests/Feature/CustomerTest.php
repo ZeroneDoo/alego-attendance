@@ -57,12 +57,18 @@ class CustomerTest extends TestCase
         $this->postJson('/api/customers/1/archive')->assertForbidden();
         Sanctum::actingAs($this->owner);
         $this->postJson('/api/customers/1/archive')->assertOk();
+        $this->login('employee');
+        $this->postJson('/api/customers/1/restore')->assertForbidden();
+        Sanctum::actingAs($this->owner);
         $this->getJson('/api/customers/1')->assertNotFound();
         $this->postJson('/api/customers/1/restore')->assertForbidden();
         $this->login('admin');
         $this->postJson('/api/customers/1/restore')->assertOk();
-        $this->login('super_admin');
+
         $this->putJson('/api/customers/1', $this->input + ['status' => 'active'])->assertOk();
+        $this->login('super_admin');
+        $this->putJson('/api/customers/1', $this->input)->assertForbidden();
+        $this->postJson('/api/customers/1/restore')->assertForbidden();
         $this->getJson('/api/customers?status=active')->assertJsonPath('data.summary.active', 1);
         $this->login('operator');
         foreach (['customers', 'customers/1', 'customers/1/logo', 'customer-categories'] as $url) {
@@ -89,6 +95,8 @@ class CustomerTest extends TestCase
         Sanctum::actingAs($this->owner);
         $this->getJson('/api/customer-categories')->assertJsonCount(9, 'data');
         $this->login('super_admin');
+        $this->postJson('/api/customer-categories/1/restore')->assertForbidden();
+        $this->login('admin');
         $this->postJson('/api/customer-categories/1/restore')->assertOk();
         $this->assertNull(CustomerCategory::find(1)->archived_at);
         $this->putJson('/api/customer-categories/1', ['name' => 'Uji'])->assertOk();
@@ -118,7 +126,7 @@ class CustomerTest extends TestCase
 
     public function test_summary_filters_and_audit_privacy(): void
     {
-        $this->login('super_admin');
+        $this->login('admin');
         foreach (range(1, 11) as $n) {
             $this->postJson('/api/customers', [
                 'name' => 'Organisasi '.$n, 'pic' => 'Kontak QA', 'source' => 'Referral',

@@ -437,3 +437,9 @@ GET daftar menerima search, division_id, date (tanggal absensi), action (manual,
 - GET /api/attendances/monitoring memperluas summary per tanggal dengan population, required, effective_working_day, percentage, voluntary dan leave_counts (permission, sick, leave). checked_in dan checked_out tetap jumlah aktual. required null bila kalender tidak diketahui. GET /api/attendances/my-attendance/today menambahkan calendar dan active_leave (kategori dan rentang tanggal).
 - GET /api/daily-reports/monitoring memisahkan summary status dari metrics (required, required_submitted, optional, optional_submitted, exempt, percentage). Persentase memakai pembilang wajib, skala 0–100, presisi dua desimal, null bila penyebut nol. Semua filter aktif diterapkan sebelum paginasi.
 - Baris monitoring, laporan pribadi hari ini dan detail memakai obligation required, optional, exempt, not_checked_in atau legacy. Status submitted tetap dipertahankan. Waktu WIB dan aturan perubahan laporan tetap berlaku.
+
+## IMP-02A
+
+GET /api/customers/{id} menambahkan can_record_activity untuk aksi pencatatan langsung dari detail pelanggan. Nilai true memerlukan pelanggan aktif serta A atau E dengan relasi pembuat lama atau keanggotaan aktif target terkait yang tidak diarsipkan. Laravel memeriksa kembali izin saat mutasi dan unduhan. Flag ini tidak memberi hak memulihkan pelanggan. Daftar pelanggan tetap direktori dengan cakupan sesuai peran.
+
+Mutasi CRM, koreksi dan izin menolak SA. Kategori CRM ditulis A. GET dan PUT /api/work-schedule serta kalender kerja untuk SA dan A. Akses E ke data absensi pribadi tetap melalui jalur pribadi. Lihat [matriks](shared/RBAC_MATRIX.md) dan [batas implementasi](modules/02-roles-permissions/README.md).

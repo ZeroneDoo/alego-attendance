@@ -30,7 +30,7 @@ export default function LeavePage({ actor }: { actor: Access }) {
   return <motion.div {...fadeUp} className="min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-muted">{manage ? "Catatan terkonfirmasi berdasarkan hari kerja efektif." : "Lihat tanggal efektif dan status izin Anda."}</p>
-      {manage && <motion.button {...press} className={primary} onClick={() => open({ kind:"create" })}><Plus size={16}/>Tambah izin</motion.button>}
+      {actor.role === "admin" && <motion.button {...press} className={primary} onClick={() => open({ kind:"create" })}><Plus size={16}/>Tambah izin</motion.button>}
     </div>
     {manage && <div className="grid gap-3 sm:grid-cols-3">{types.map(type => {
       const { name, icon, tone } = categories[type];
@@ -68,7 +68,7 @@ export default function LeavePage({ actor }: { actor: Access }) {
               <td className="p-3"><span className={"badge " + (row.cancelled_at ? "bg-slate-100 text-muted" : "bg-pale-green text-primary-dark")}>{row.cancelled_at ? "Dibatalkan" : "Aktif"}</span></td>
               <td className="whitespace-nowrap p-2 text-right">
                 <motion.button {...press} className={icon} aria-label={"Detail izin " + row.name} onClick={() => open({kind:"detail",row})}><Eye size={16}/></motion.button>
-                {manage && !row.cancelled_at && <>
+                {actor.role === "admin" && !row.cancelled_at && <>
                   <motion.button {...press} className={icon} aria-label={"Ubah izin " + row.name} onClick={() => open({kind:"edit",row})}><Pencil size={16}/></motion.button>
                   <motion.button {...press} className={icon + " text-rose-700"} aria-label={"Batalkan izin " + row.name} onClick={() => open({kind:"cancel",row})}><Ban size={16}/></motion.button>
                 </>}

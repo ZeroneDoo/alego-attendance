@@ -368,3 +368,7 @@ AUTH-FR-001 · GAP-01 · [Bukti backend dan pengujian](../PROGRESS.md#imp-01a-id
 ## Delta IMP-01B
 
 AUTH-BR-001 · GAP-01 · [Bukti lokal](../PROGRESS.md#imp-01b-lifecycle). Indeks unik dan trigger users melindungi SA setelah bootstrap. IdentityMode menolak token akun nonaktif termasuk mode lama. Pencabutan lewat pembaruan profil teruji pada dua sesi. Validasi lintas kanal masih milik 02B.
+
+## Delta IMP-02A
+
+[Validasi lokal](../PROGRESS.md#imp-02a-final) · RBAC-FR-001 menyelaraskan navigasi pengaturan, aksi, BFF dan Laravel untuk jalur yang tersedia. RBAC-BR-001 membatasi audit ke Operator, memeriksa berkas privat per objek dan menolak penerima administratif atau arsip. Bukti ini melengkapi audit awal. Pengelolaan Operator, transfer kepemilikan dan penghapusan dengan alasan tetap pada kartu masing-masing.

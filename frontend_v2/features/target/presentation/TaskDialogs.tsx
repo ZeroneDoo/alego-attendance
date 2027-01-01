@@ -109,7 +109,7 @@ export function TaskDialog({workspace:w,task:t,panel,labels,close,children}:Dial
   const subs=w.tree.get(t.id)??[];
   const formId=useId();
   const picking=panel==="assign"||panel==="labels";
-  const canSelect=panel==="assign"||taskAccess(w.target,t,w.user).edit;
+  const canSelect=taskAccess(w.target,t,w.user).edit;
   const [labelId,selectLabel]=useState(0);
   const [confirming,confirmDelete]=useState(false);
   const manageable=labels.data?.labels.filter(l=>canManageLabel(w.target,l,w.user))??[];

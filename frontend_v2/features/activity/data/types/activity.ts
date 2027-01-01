@@ -14,7 +14,7 @@ export const followUps = {
   overdue:["Terlewat","bg-rose-50 text-rose-700"],
 } as const;
 
-export type Context = {kind:"global"} | {kind:"customer";id:number;archived:boolean}
+export type Context = {kind:"global"} | {kind:"customer";id:number;archived:boolean;canRecord:boolean}
   | {kind:"target";target:Target;task?:Task;trash?:boolean};
 export type Attachment = {id:number;mime:string;size:number};
 export type Activity = {
@@ -42,8 +42,7 @@ export function writable(ctx:Context) {
   return ctx.kind==="target" ? !ctx.target.archived_at&&!ctx.trash : ctx.kind==="customer"&&!ctx.archived;
 }
 export function mayEdit(user:Actor,row:Activity) {
-  return !row.read_only && (["admin","super_admin"].includes(user.role) ||
-    (user.role==="employee" && user.id===row.created_by));
+  return !row.read_only && (user.role==="admin" || user.role==="employee") && user.id===row.created_by;
 }
 export function timelinePath(ctx:Context){
   if(ctx.kind==="global") return "activities";

@@ -25,5 +25,5 @@ export function useTargets(user:Actor, filters?: Filters, id?: number) {
     mutationFn: targets.change, retry: false, gcTime: 0, networkMode: "always",
     onSettled: () => client.invalidateQueries({ queryKey: key }),
   });
-  return { user, manage: ["admin","super_admin"].includes(user.role), categories, list, detail, save };
+  return { user, manage: user.role === "admin", categories, list, detail, save };
 }

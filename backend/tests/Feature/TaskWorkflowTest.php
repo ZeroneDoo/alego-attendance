@@ -128,6 +128,8 @@ class TaskWorkflowTest extends TestCase
         $this->patchJson("$url/$id", $this->rev() + ['color' => '#123456'] + $fields)->assertOk();
         $this->assertDatabaseHas('labels', ['id' => $id, 'created_by' => $this->owner->id, 'color' => '#123456']);
         Sanctum::actingAs($this->account('super_admin'));
+        $this->deleteJson("$url/$id", $this->rev())->assertForbidden();
+        Sanctum::actingAs($this->admin);
         $this->deleteJson("$url/$id", $this->rev())->assertOk();
         $this->assertDatabaseMissing('task_labels', ['label_id' => $id]);
         $this->assertDatabaseMissing('labels', ['id' => $id]);
@@ -136,6 +138,25 @@ class TaskWorkflowTest extends TestCase
         foreach (['label.created', 'label.updated', 'label.deleted'] as $event) {
             $this->assertDatabaseHas('activity_logs', ['event' => $event, 'subject_id' => $id]);
         }
+    }
+
+    public function test_admin_and_archived_profiles_cannot_receive_targets_or_tasks(): void
+    {
+        $legacy = $this->admin->employee()->create([
+            'employee_code' => 'LEGACY', 'position' => 'QA', 'join_date' => '2026-01-01',
+            'division_id' => $this->owner->employee->division_id,
+        ]);
+        $this->other->employee->update(['archived_at' => now()]);
+        $id = $this->makeTask();
+        foreach ([$legacy, $this->other->employee] as $profile) {
+            $this->postJson('/api/targets', ['title' => 'QA', 'employee_ids' => [$profile->id]])->assertUnprocessable();
+            $this->action($id, 'assign', ['assignee_ids' => [$profile->id]])->assertUnprocessable();
+        }
+        $this->member->employee->update(['archived_at' => now()]);
+        $this->action($id, 'assign', ['assignee_ids' => [$this->member->employee->id]])->assertUnprocessable();
+        $this->assertSame(0, Task::findOrFail($id)->assignees()->count());
+        Sanctum::actingAs($this->member);
+        $this->getJson($this->url.'/tasks/'.$id)->assertForbidden();
     }
 
     public function test_roles_membership_and_labels(): void
@@ -153,10 +174,14 @@ class TaskWorkflowTest extends TestCase
         $this->getJson($url)->assertOk()->assertJsonCount(1, 'data.task.labels');
         $this->patchJson($url, $this->rev() + ['title' => 'Gagal'])->assertForbidden();
         $this->action($id, 'move', ['status' => 'in_progress'])->assertForbidden();
+        $this->action($id, 'assign', ['assignee_ids' => [$this->member->employee->id]])->assertForbidden();
+        Sanctum::actingAs($this->owner);
         $this->action($id, 'assign', ['assignee_ids' => [$this->other->employee->id]])->assertUnprocessable();
         $member = $this->member->employee->id;
         $this->action($id, 'assign', ['assignee_ids' => [$member, $member]])->assertUnprocessable();
         $this->action($id, 'assign', ['assignee_ids' => [$member]])->assertOk();
+        Sanctum::actingAs($this->member);
+        $this->patchJson($url, $this->rev() + ['title' => 'Penerima'])->assertOk();
         $this->action($id, 'assign', ['assignee_ids' => [$member]])->assertOk();
         $this->assertSame(1, DB::table('activity_logs')->where('event', 'task.assign')->where('subject_id', $id)->count());
         $this->action($id, 'move', ['status' => 'in_progress'])->assertOk();
@@ -175,6 +200,9 @@ class TaskWorkflowTest extends TestCase
         Sanctum::actingAs($this->admin);
         $this->deleteTask($id);
         Sanctum::actingAs($this->account('super_admin'));
+        $this->action($id, 'restore')->assertForbidden();
+        $this->postJson($this->url.'/archive', $this->rev())->assertForbidden();
+        Sanctum::actingAs($this->admin);
         $this->action($id, 'restore')->assertOk();
         $this->postJson($this->url.'/archive', $this->rev())->assertOk();
         $this->action($id, 'move', ['status' => 'todo'])->assertConflict();
@@ -345,27 +373,35 @@ class TaskWorkflowTest extends TestCase
         $this->target->forceFill(['customer_id'=>$cid])->save();
         $timeline = "/api/customers/$cid/activities";
         Sanctum::actingAs($this->owner);
+        $this->getJson("/api/customers/$cid")->assertJsonPath('data.can_record_activity', true);
         $this->postJson($timeline, $this->interaction())->assertCreated();
         $id = $this->postJson($this->url.'/activities', $this->rev()+$this->interaction())->assertCreated()->json('data.activity_id');
         $url = "/api/activities/$id";
         $this->getJson($timeline.'?from=2022-03-01&to=2022-03-01&type=meeting&per_page=1&created_by='.$this->owner->id)
             ->assertOk()->assertJsonPath('data.total', 2)->assertJsonCount(1, 'data.data');
         Sanctum::actingAs($this->other);
-        $this->getJson($timeline)->assertJsonPath('data.total', 1);
+        $this->getJson("/api/customers/$cid")->assertJsonPath('data.can_record_activity', false);
+        $this->getJson($timeline)->assertJsonPath('data.total', 0);
+        $this->postJson($timeline, $this->interaction())->assertNotFound();
+
         $this->getJson($url)->assertNotFound();
         Sanctum::actingAs($this->member);
         $this->patchJson($url, $this->rev()+['title'=>'X'])->assertForbidden();
         $this->deleteJson($url, $this->rev())->assertForbidden();
         Sanctum::actingAs($this->admin);
+        $this->patchJson($url, $this->rev()+['outcome'=>'Selesai'])->assertForbidden();
+        Sanctum::actingAs($this->owner);
         $this->patchJson($url, $this->rev()+['outcome'=>'Selesai'])->assertOk();
         $detail = $this->getJson($url)->assertOk()->assertJsonPath('data.created_by', $this->owner->id)
-            ->assertJsonPath('data.updated_by', $this->admin->id)->assertJsonPath('data.customer_id', $cid)
+            ->assertJsonPath('data.updated_by', $this->owner->id)->assertJsonPath('data.customer_id', $cid)
             ->assertJsonPath('data.follow_up_status', 'due_today')->assertJsonPath('data.activity_date','2022-03-01');
         $this->assertNotSame('2022-03-01', substr($detail->json('data.created_at'), 0, 10));
         Sanctum::actingAs($this->account('operator'));
         $this->getJson($timeline)->assertForbidden();
         $this->postJson('/api/activities', $this->interaction())->assertForbidden();
         Sanctum::actingAs($this->account('super_admin'));
+        $this->deleteJson($url, $this->rev())->assertForbidden();
+        Sanctum::actingAs($this->owner);
         $this->deleteJson($url, $this->rev())->assertOk();
         $this->assertSoftDeleted('activities', ['id'=>$id]);
         $this->getJson($url)->assertNotFound();

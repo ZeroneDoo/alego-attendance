@@ -33,7 +33,7 @@ export async function handleBffRequest(
 ) {
     try {
         // 1. Ambil token Sanctum dari session NextAuth
-        const token = await getLaravelToken(request);
+        const token = await getLaravelToken(request, options);
 
         if (!token) {
             return NextResponse.json(

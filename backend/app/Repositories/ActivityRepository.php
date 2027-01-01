@@ -26,7 +26,7 @@ class ActivityRepository implements ActivityRepositoryInterface
         $query = Activity::with(['target:id,customer_id,revision,archived_at', 'assignment.target:id,customer_id,revision,archived_at',
             'assignment.employee:id,user_id,avatar', 'assignment.employee.user:id,name', 'attachments',
             'creator:id,name', 'creator.employee:id,user_id,avatar', 'task:id,deleted_at', 'customer:id,archived_at',
-        ])->where(function ($q) use ($target, $filters, $employee) {
+        ])->where(function ($q) use ($target, $filters, $actor) {
             $q->whereHas('target', $target)
                 ->orWhere(fn ($legacy) => $legacy->whereNull('target_id')
                     ->whereHas('assignment', fn ($assignment) => $assignment->whereHas('target', $target)
@@ -37,7 +37,7 @@ class ActivityRepository implements ActivityRepositoryInterface
             if (!isset($filters['target_id']) && !isset($filters['task_id'])) {
                 $q->orWhere(fn ($direct) => $direct->whereNull('target_id')->whereNull('target_assignment_id')->whereNull('task_id')
                     ->whereIn('customer_id', \App\Models\Customer::select('id')
-                        ->when($employee, fn ($c) => $c->whereNull('archived_at'))
+                        ->activityContext($actor)
                         ->when($filters['customer_id'] ?? null, fn ($c, $id) => $c->whereKey($id))));
             }
         });

@@ -28,16 +28,16 @@ export type Command =
 
 export function canCreateTask(target:Target, user?:TaskActor|null) {
   if (!user || !Number.isSafeInteger(user.id) || user.id<=0 || target.archived_at) return false;
-  return ["admin","super_admin"].includes(user.role) ||
+  return user.role === "admin" ||
     (user.role==="employee" && !!user.employee?.id && target.members.some(m=>m.id===user.employee?.id));
 }
 
 export function taskAccess(target:Target, task:Task, user?:TaskActor|null) {
   if (!user || !canCreateTask(target,user)) return {write:false,remove:false,edit:false,move:false};
-  const admin = ["admin","super_admin"].includes(user.role);
+  const admin = user.role === "admin";
   const remove = admin || task.created_by===user.id;
-  const edit = remove || target.created_by===user.id;
-  return {write:true, remove, edit, move:edit || task.assignees.some(a=>a.id===user.employee?.id)};
+  const edit = remove || target.created_by===user.id || task.assignees.some(a=>a.id===user.employee?.id);
+  return {write:true, remove, edit, move:edit};
 }
 
 export function canManageLabel(target:Target, label:LabelDefinition, user:TaskActor|null|undefined){

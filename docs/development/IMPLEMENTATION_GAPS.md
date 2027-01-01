@@ -137,3 +137,7 @@ Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit p
 ## GAP-01 setelah IMP-01B
 
 [Proteksi siklus akun](../PROGRESS.md#imp-01b-lifecycle) lulus untuk lingkup backend dan DB lokal. Migrasi wajib sebelum mengandalkan proteksi SQL. Tahan instalasi lama berisi akun tanpa tepat satu identitas SA kanonis. Jangan memilih atau menggabungkan akun secara otomatis. GAP tetap terbuka untuk sesi lintas kanal 02B dan pengelolaan akun 01D.
+
+## GAP-02 setelah IMP-02A
+
+[Gerbang awal](../PROGRESS.md#imp-02a-final) lulus lokal. Mutasi CRM, koreksi dan izin oleh SA ditolak. A mengelola jadwal dan kalender. Akses teknis tidak membuka berkas bisnis. Pembatasan sementara tetap berlaku saat izin belum dapat dibuktikan. Uji ulang pengelolaan O di 01D, pemulihan pelanggan oleh pemilik di 11A, akses setelah alih target di 12A serta penghapusan karya E dengan alasan dan perlindungan bukti di 13B. Jangan membuka aksi melalui klien lama sebelum pemeriksaan server tersedia.

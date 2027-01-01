@@ -47,7 +47,8 @@ function Timeline({user,context}:{user:Actor;context:Context}){
   const data=list.data;
   const drawer=context.kind==="target"&&!!context.task;
   const [composer,reset]=useState(0);
-  const allowed=writable(context);
+  const allowed=writable(context) && (user.role==="admin" || (user.role==="employee" &&
+    (context.kind!=="customer" || context.canRecord)));
   const revision=context.kind==="target"?context.target.revision:undefined;
   return <section className={drawer?"flex min-w-0 flex-col gap-3 text-sm lg:h-full":"min-w-0 space-y-3 rounded-control border border-border bg-card p-3 text-sm sm:p-4"}>
     <div className={drawer?"min-h-0 flex-1 space-y-3 lg:overflow-y-auto lg:overscroll-contain lg:pr-1":"space-y-3"}>

@@ -6,3 +6,7 @@
 - Jika terputus mendadak, konteks diganti atau percakapan baru dimulai, periksa instruksi dan posisi, baca catatan tersebut lalu cocokkan branch, HEAD, status, diff, staged dan berkas baru. Pastikan hasil sebelumnya masih ada. Jika berbeda, telusuri perubahan relevan, pertahankan pekerjaan pengguna dan rekonstruksi dari bukti. Lanjut hanya pada langkah pertama yang belum selesai dan masih diizinkan.
 - Jika QA manual tersisa, simpan capaian IMPLEMENTED dan status fase PENDING_QA serta perangkat dan uji tersisa. Bila prasyarat keras gagal, catat BLOCKED dan bukti pembuka. Pekerjaan independen hanya setelah diminta dan dependensi memungkinkan. Pertahankan checkpoint lama saat mengganti posisi aktif.
 - Saat selesai, arsipkan hasil dalam progres, sinkronkan jejak dan sebutkan satu usulan selanjutnya. Jangan memulai atau mengaktifkan fase tersebut otomatis.
+
+## Referensi pemulihan IMP-02A
+
+[Rekonstruksi](../PROGRESS.md#imp-02a-recovery) dan [hasil akhir](../PROGRESS.md#imp-02a-final) memisahkan bukti sebelum dan setelah sesi terputus. Untuk regresi SQLite yang memakai Tests\TestCase, tetapkan ALEGO_TEST_SQLITE=1 hanya di proses uji dan aktifkan pdo_sqlite. Pastikan tidak ada override MySQL atau QA53. Periksa setup kelas turunan sebelum menjalankan tes lain.

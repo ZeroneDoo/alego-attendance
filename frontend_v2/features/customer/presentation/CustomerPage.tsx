@@ -65,7 +65,8 @@ export default function CustomerPage({ category = false, id }: { category?: bool
   const { user, categories, list, detail, save } = useCustomers(!id && !category ? { ...filters, search } : undefined, id);
   const { fadeUp, press } = usePatterns();
   const router = useRouter();
-  const manage = user.role === "admin" || user.role === "super_admin";
+  const manage = user.role === "admin";
+  const employee = user.role === "employee";
   const update = (patch: Partial<Filters>) => set(prev => ({ ...prev, page: 1, ...patch }));
   const records = list.data?.records;
   const summary = list.data?.summary;
@@ -87,7 +88,7 @@ export default function CustomerPage({ category = false, id }: { category?: bool
   function actions(item: Selection) {
     const row = item.row;
     if (!row) return null;
-    const editable = manage || ("created_by" in row && row.created_by === user.id);
+    const editable = manage || (employee && "created_by" in row && row.created_by === user.id);
     return <div className="flex items-center gap-1">
       {!id && !category && <Link className={icon} aria-label={"Detail " + row.name} href={"/customers/" + row.id}><Eye size={16}/></Link>}
       {editable && !row.archived_at && <motion.button {...press} className={icon} aria-label={"Edit " + row.name}
@@ -102,7 +103,7 @@ export default function CustomerPage({ category = false, id }: { category?: bool
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Breadcrumb icon={Building2} group="Data Master" title={id ? detail.data?.name || title : title}
         parent={id ? {label:"Pelanggan", href:"/customers"} : undefined} />
-      {id ? detail.data && actions({kind:"customers",row:detail.data}) : (!category || manage) &&
+      {id ? detail.data && actions({kind:"customers",row:detail.data}) : (manage || (!category && employee)) &&
         <motion.button {...press} className={primary} disabled={!category && !options.some(c => !c.archived_at)}
           onClick={() => open(category ? {kind:"customer-categories"} : {kind:"customers"})}>
           <Plus size={16}/>Tambah {category ? "kategori" : "pelanggan"}</motion.button>}
@@ -110,7 +111,7 @@ export default function CustomerPage({ category = false, id }: { category?: bool
     {categories.error && <Failure error={categories.error} retry={() => void categories.refetch()}/>}
     {id ? detail.error ? <Failure error={detail.error} retry={() => void detail.refetch()}/> :
       detail.data ? <><Overview row={detail.data}/>
-        <ActivityTimeline key={user.id+":"+id} context={{kind:"customer",id,archived:!!detail.data.archived_at}}/>
+        <ActivityTimeline key={user.id+":"+id} context={{kind:"customer",id,archived:!!detail.data.archived_at,canRecord:detail.data.can_record_activity===true}}/>
       </> : <Skeleton className="h-64 w-full"/> :
     <>
       {!category && <>
@@ -137,7 +138,7 @@ export default function CustomerPage({ category = false, id }: { category?: bool
               <option value="">Semua sumber</option>{sources.map(s=><option key={s}>{s}</option>)}
             </select>
           </>}
-          {manage && <select aria-label="Arsip" className={field} onChange={e=>update({archived:Number(e.target.value)})}>
+          {!employee && <select aria-label="Arsip" className={field} onChange={e=>update({archived:Number(e.target.value)})}>
             <option value="0">Nonarsip</option><option value="1">Diarsipkan</option>
           </select>}
         </div>

@@ -218,6 +218,10 @@ class AttendanceTest extends TestCase
         $this->getJson($photo)->assertNotFound();
         Sanctum::actingAs($this->account('employee', false));
         $this->getJson($photo)->assertForbidden();
+        Sanctum::actingAs($this->account('operator'));
+        $this->getJson($photo)->assertForbidden();
+        Sanctum::actingAs($this->owner);
+        $this->getJson($photo)->assertOk();
         foreach (['admin', 'super_admin'] as $role) {
             Sanctum::actingAs($this->account($role));
             $this->submit()->assertForbidden();
@@ -423,6 +427,9 @@ class AttendanceTest extends TestCase
         Sanctum::actingAs($sa);
         $this->postJson('/api/work-calendar/holidays',['name'=>'QA','date'=>'2031-01-13'])->assertUnprocessable();
         $this->putJson('/api/work-calendar/weekly',['days'=>[1,2,3,4,5,6]])->assertUnprocessable();
+        $this->putJson($path, $fields)->assertForbidden();
+        $this->postJson($path.'/cancel', ['version'=>1])->assertForbidden();
+        Sanctum::actingAs($admin);
         unset($fields['employee_id']);
         $this->putJson($path,$fields+['version'=>1])->assertUnprocessable();
         $this->putJson($path,['version'=>1,'category'=>'leave','change_reason'=>'QA']+$fields)->assertOk();
@@ -557,6 +564,9 @@ class AttendanceTest extends TestCase
         $this->postJson($base,$fields)->assertForbidden();
         $this->patchJson("$base/$id",$patch)->assertForbidden();
         Sanctum::actingAs($this->account('super_admin'));
+        $this->patchJson("$base/$id",$patch)->assertForbidden();
+        $this->postJson($base,$fields)->assertForbidden();
+        Sanctum::actingAs($admin);
         $this->patchJson("$base/$id",$patch)->assertConflict();
         $this->patchJson("$base/$id",['version'=>2]+$patch)->assertUnprocessable();
         $this->patchJson("$base/$id",['version'=>2,'check_in'=>'09:00:00','check_out'=>'09:30:00','reason'=>'QA private'])

@@ -30,7 +30,7 @@ export function Actions({ item, manage, open }: {item: Selection; manage:boolean
   const menu = useRef<HTMLDivElement>(null);
   const { press } = usePatterns();
   const row = item.row;
-  if (!row || (row.archived_at && !manage)) return null;
+  if (!row || (row.archived_at && !manage && item.kind !== "targets")) return null;
   const label = "title" in row ? row.title : row.name;
   function select(selection:Selection) {
     menu.current?.hidePopover();
@@ -69,7 +69,7 @@ export function Avatar({member}:{member:Member}) {
   </span>;
 }
 
-type ViewProps = {manage:boolean; userId:number; open:(item:Selection)=>void};
+type ViewProps = {manage:boolean; userId?:number; open:(item:Selection)=>void};
 
 function Cover({row, size}:{row:Target; size:"thumb"|"card"|"detail"}) {
   const hue=row.category?.color ?? "#059669";
@@ -135,7 +135,7 @@ export function TargetTable({rows,manage,userId,open}:ViewProps & {rows:Target[]
           <td className="max-lg:col-start-1"><Members members={row.members}/></td>
           <td className="text-muted max-lg:col-start-2"><Deadline row={row}/></td>
           <td className="max-lg:col-start-2 max-lg:row-start-1 max-lg:justify-self-end">
-            {(manage || userId===row.created_by) && <Actions item={{kind:"targets",row}} manage={manage} open={open}/>}
+            {(manage || (!!userId && userId===row.created_by)) && <Actions item={{kind:"targets",row}} manage={manage} open={open}/>}
           </td>
         </motion.tr>)}
       </motion.tbody>
@@ -144,7 +144,7 @@ export function TargetTable({rows,manage,userId,open}:ViewProps & {rows:Target[]
 }
 
 export function TargetView({row, detail, manage, userId, open}:ViewProps & {row:Target;detail?:boolean}) {
-  const canEdit=manage || userId===row.created_by;
+  const canEdit=manage || (!!userId && userId===row.created_by);
   const members=row.members;
   return <article className={"panel flex min-w-0 flex-col "+(detail?"":"h-full motion-safe:transition-colors motion-safe:duration-200 hover:border-emerald-300")}>
     <Cover row={row} size={detail?"detail":"card"}/>

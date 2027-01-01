@@ -3,7 +3,8 @@
 import { NativeSelect as Select } from "@/components/ui/native-select";
 import { Skeleton, LoadingRegion, TableSkeleton } from "@/components/ui/Skeleton";
 import Summary from "./components/AttendanceSummary";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { CurrentUser } from "@/features/auth/presentation/hooks/useMe";
 import { LeaveBadge } from "@/features/leave/presentation/LeaveBadge";
 import { CalendarPlus, CalendarOff, LogIn, LogOut, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import MonitoringFilters, { field } from "@/features/shared/presentation/MonitoringFilters";
@@ -24,7 +25,7 @@ const card = "panel";
 const weekdays = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 
 function Matrix({ data, selected, select, open, manual }: {
-  data: AttendanceMonitoring; selected: string; select: (date: string) => void; manual: (employee:{id:number;user:{name:string}},date:string)=>void; open: (id: number) => void;
+  data: AttendanceMonitoring; selected: string; select: (date: string) => void; manual?: (employee:{id:number;user:{name:string}},date:string)=>void; open: (id: number) => void;
 }) {
   return <div tabIndex={0} role="region" aria-label="Matriks absensi mingguan" className="relative overflow-x-auto border-t border-border">
     <table className="w-full min-w-[990px] table-fixed text-left text-xs">
@@ -65,8 +66,8 @@ function Matrix({ data, selected, select, open, manual }: {
                 <span className="flex items-center gap-1 text-emerald-700"><LogIn size={13}/>Masuk {clock(record.check_in_at)}</span>
                 {record.check_out_at ? <span className="flex items-center gap-1 text-blue-700"><LogOut size={13}/>Keluar {clock(record.check_out_at)}</span> : <span>Belum keluar</span>}
                 <Origin record={record}/>
-              </button> : <button type="button" disabled={future || !employee.user.is_active}
-                aria-label={"Catat manual "+employee.user.name+" "+date} onClick={()=>manual(employee,date)}
+              </button> : <button type="button" disabled={!manual || future || !employee.user.is_active}
+                aria-label={manual ? "Catat manual "+employee.user.name+" "+date : undefined} onClick={()=>manual?.(employee,date)}
                 className="w-full rounded-control py-2 enabled:cursor-pointer enabled:hover:bg-pale-green">{holiday ? <span title={holiday} className="flex items-center gap-1 rounded-control bg-gray-100 p-2 text-gray-700"><CalendarOff size={14}/>Hari libur</span> :
                 <span className="flex items-center gap-1 px-1 text-slate-500"><Clock size={13}/>{future ? "Mendatang" : effective_working_day === false ? "Nonkerja" : effective_working_day == null ? "Tanpa catatan" : "Belum check-in"}</span>}</button>}
             </td>;
@@ -84,6 +85,7 @@ function SummaryLoading() {
 }
 
 function Monitoring({ today }: { today: string }) {
+  const canCorrect = useContext(CurrentUser)?.role === "admin";
   const { press } = usePatterns();
   const [selected, setSelected] = useState("");
   const date = selected || today;
@@ -122,15 +124,15 @@ function Monitoring({ today }: { today: string }) {
             onClick={() => select(shiftDate(date, 7))}><ChevronRight size={16}/></button>
         </div>
         <span className="text-xs font-medium sm:text-sm">{dateLabel(first)} – {dateLabel(shiftDate(first, 6))}</span>
-        <motion.button {...press} className={primary+" max-sm:w-full"} onClick={()=>setManual({date})}>
+        {canCorrect && <motion.button {...press} className={primary+" max-sm:w-full"} onClick={()=>setManual({date})}>
           <CalendarPlus size={16}/>Catat Manual
-        </motion.button>
+        </motion.button>}
       </div>
       {query.isError ? <Failure error={query.error} retry={() => void query.refetch()}/> :
         query.isLoading ? <TableSkeleton columns={8} label="Memuat absensi…" /> :
         !data || !page || !day || data.summary.length !== 7 ? <p role="alert">Data mingguan tidak tersedia.</p> :
           <>
-            {page.data.length ? <Matrix data={data} selected={date} select={select} manual={(employee,date)=>setManual({employee,date})} open={setDetail}/> :
+            {page.data.length ? <Matrix data={data} selected={date} select={select} manual={canCorrect ? (employee,date)=>setManual({employee,date}) : undefined} open={setDetail}/> :
               <div role="status" className="p-5 text-sm">{page.current_page > page.last_page ?
                 <button className={secondary} onClick={() => filter({})}>Kembali ke halaman pertama</button> :
                 "Tidak ada karyawan sesuai filter."}</div>}
@@ -149,7 +151,7 @@ function Monitoring({ today }: { today: string }) {
             </footer>
           </>}
     </section>
-    {manual && <CorrectionModal {...manual} close={()=>setManual(undefined)}/>}
+    {canCorrect && manual && <CorrectionModal {...manual} close={()=>setManual(undefined)}/>}
     {detail && <AttendanceDetailModal admin id={detail} close={() => setDetail(undefined)}/>}
   </>;
 }

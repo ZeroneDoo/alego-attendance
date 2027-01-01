@@ -141,7 +141,7 @@ export function InlineFields({task:t,workspace:w,board=false,drawer=false,expand
     </select>
   </label>;
   const names=t.assignees.map(m=>m.name).join(", ")||"Belum ditugaskan";
-  const people=<button className="flex min-w-0 items-center gap-2 rounded-control hover:bg-background" disabled={w.trash||!a.write||w.busy}
+  const people=<button className="flex min-w-0 items-center gap-2 rounded-control hover:bg-background" disabled={w.trash||!a.edit||w.busy}
     title={names} onClick={()=>w.open(t,"assign")} aria-label={"Penugasan "+t.code+": "+names}>
     <span className="flex shrink-0 -space-x-3">
       {!t.assignees.length && <Users className="m-2 text-muted" size={15}/>}
@@ -150,7 +150,7 @@ export function InlineFields({task:t,workspace:w,board=false,drawer=false,expand
     {t.assignees.length>3 && <span className="text-xs">+{t.assignees.length-3}</span>}
     {drawer && <span className="min-w-0 text-left text-xs wrap-anywhere">{names}</span>}
   </button>;
-  const labels=<button disabled={!a.write||w.busy||w.trash} onClick={()=>w.open(t,"labels")} aria-label={"Label "+t.code}
+  const labels=<button disabled={!a.edit||w.busy||w.trash} onClick={()=>w.open(t,"labels")} aria-label={"Label "+t.code}
     className="flex max-w-full flex-wrap items-center gap-1 rounded-control p-1 text-xs hover:bg-background">
     {!t.labels.length && (drawer?"Belum ada label":<Tag size={14} className="text-muted"/>)}
     {t.labels.map(l=><span key={l.id} className="max-w-full rounded px-1.5 py-0.5 text-left wrap-anywhere" style={{backgroundColor:l.color+"22",borderLeft:"3px solid "+l.color}}>{l.name}</span>)}

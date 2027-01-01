@@ -118,8 +118,8 @@ class ManageTargets
         return DB::transaction(function () use ($actor, $id, $action, $revision) {
             $category = $revision === null;
             $restore = $action === 'restore';
-            if ($restore || $category) {
-                abort_unless(in_array($actor->role, ['admin', 'super_admin'], true), 403);
+            if ($category) {
+                abort_unless($actor->role === 'admin', 403);
             }
             $record = $category ? $this->repo->category($id) : $this->locked($actor, $id, $revision);
             if ((bool) $record->archived_at === $restore) {

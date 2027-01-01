@@ -29,7 +29,12 @@ class CustomerController extends Controller
 
     public function show(Request $request, int $id)
     {
-        return Api::sendResponse($this->repo->customer($id, $request->user()));
+        $actor = $request->user();
+        $customer = $this->repo->customer($id, $actor);
+        $customer->can_record_activity = !$customer->archived_at && ($actor->role === 'admin'
+            || ($actor->role === 'employee' && $customer->newQuery()->activityContext($actor)->whereKey($id)->exists()));
+
+        return Api::sendResponse($customer);
     }
 
     public function logo(Request $request, int $id)

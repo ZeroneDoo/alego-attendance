@@ -20,7 +20,7 @@ class ManageCustomers
 
     private function editable(Customer $customer, User $actor): void
     {
-        abort_unless(in_array($actor->role, ['admin', 'super_admin'], true) ||
+        abort_unless($actor->role === 'admin' ||
             ($actor->role === 'employee' && (int) $customer->created_by === $actor->id), 403);
     }
 
@@ -111,7 +111,7 @@ class ManageCustomers
         return DB::transaction(function () use ($actor, $id, $action, $category) {
             $restore = $action === 'restore';
             if ($category || $restore) {
-                abort_unless(in_array($actor->role, ['admin', 'super_admin'], true), 403);
+                abort_unless($actor->role === 'admin', 403);
             }
             $record = $category ? $this->repo->category($id) : $this->repo->customer($id, $actor, true);
             if (! $category) {

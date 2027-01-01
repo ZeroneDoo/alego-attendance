@@ -52,7 +52,7 @@ function TargetContent({id,category=false,user}:PageProps & {user:Actor}) {
   const visible=filtered.slice((filters.page-1)*12,filters.page*12);
   const rows=list.data?.data ?? [];
   const last=category ? Math.ceil(filtered.length/12) : list.data?.last_page;
-  const viewProps={manage,userId:user.id,open};
+  const viewProps={manage,userId:user.role === "employee" ? user.id : undefined,open};
   const tableLoading = category || (!id && asList);
   const query=id ? detail : category ? categories : list;
   const changeMember=(choice?:Choice)=>{setMember(choice);update({employee_id:choice?.id});};
@@ -71,7 +71,7 @@ function TargetContent({id,category=false,user}:PageProps & {user:Actor}) {
         {!category && <Link href="/activities" className="ml-auto inline-flex items-center gap-1.5 py-2 text-sm font-medium text-primary-dark hover:underline">
           <History size={16}/>Semua Aktivitas
         </Link>}
-        {!id && (!category || manage) && <motion.button {...press} className={primary}
+        {!id && (manage || (!category && user.role === "employee")) && <motion.button {...press} className={primary}
           onClick={()=>open(category ? {kind:"target-categories"} : {kind:"targets"})}><Plus size={16}/>Tambah {category?"kategori":"Target"}</motion.button>}
       </header>
       {!id && <div className="flex flex-wrap items-center gap-2">

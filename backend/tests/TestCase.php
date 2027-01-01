@@ -6,6 +6,18 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    public function createApplication()
+    {
+        if (getenv('ALEGO_TEST_SQLITE') !== '1') {
+            return parent::createApplication();
+        }
+        if (getenv('ALEGO_TEST_MYSQL') === '1' || getenv('QA53')) {
+            throw new \RuntimeException('Conflicting test database overrides.');
+        }
+
+        return Support\IdentityEnvironment::boot(\Illuminate\Contracts\Console\Kernel::class);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

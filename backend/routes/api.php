@@ -24,17 +24,17 @@ Route::middleware(['auth:sanctum', 'role:admin,super_admin,employee'])
     ->prefix('targets/{target}')->controller(TaskController::class)
     ->where(['target' => '[1-9][0-9]*', 'task' => '[1-9][0-9]*'])->group(function () {
         Route::get('labels', 'labels');
-        Route::post('labels', 'mutate');
-        Route::patch('labels/{label}', 'mutate')->where('label', '[1-9][0-9]*');
-        Route::delete('labels/{label}', 'mutate')->where('label', '[1-9][0-9]*');
+        Route::post('labels', 'mutate')->middleware('role:admin,employee');
+        Route::patch('labels/{label}', 'mutate')->where('label', '[1-9][0-9]*')->middleware('role:admin,employee');
+        Route::delete('labels/{label}', 'mutate')->where('label', '[1-9][0-9]*')->middleware('role:admin,employee');
         Route::get('tasks', 'read');
         Route::get('tasks/{task}', 'read');
         Route::get('trash', 'read')->name('tasks.trash.index');
         Route::get('trash/{task}', 'read')->name('tasks.trash.show');
-        Route::post('tasks', 'mutate');
-        Route::patch('tasks/{task}', 'mutate');
-        Route::delete('tasks/{task}', 'mutate');
-        Route::post('tasks/{task}/{operation}', 'mutate')
+        Route::post('tasks', 'mutate')->middleware('role:admin,employee');
+        Route::patch('tasks/{task}', 'mutate')->middleware('role:admin,employee');
+        Route::delete('tasks/{task}', 'mutate')->middleware('role:admin,employee');
+        Route::post('tasks/{task}/{operation}', 'mutate')->middleware('role:admin,employee')
             ->whereIn('operation', ['assign', 'move', 'hierarchy', 'duplicate', 'restore']);
     });
 
@@ -43,12 +43,12 @@ Route::middleware(['auth:sanctum','role:admin,super_admin,employee'])
         Route::get('targets','index');
         Route::get('targets/{id}','show');
         Route::get('targets/{id}/cover','cover');
-        Route::post('targets','store');
-        Route::put('targets/{id}','update');
-        Route::post('targets/{id}/{action}','lifecycle')->whereIn('action',['archive','restore']);
+        Route::post('targets','store')->middleware('role:admin,employee');
+        Route::put('targets/{id}','update')->middleware('role:admin,employee');
+        Route::post('targets/{id}/{action}','lifecycle')->middleware('role:admin,employee')->whereIn('action',['archive','restore']);
         Route::get('target-members','candidates');
         Route::get('target-categories','categories');
-        Route::middleware('role:admin,super_admin')->group(function () {
+        Route::middleware('role:admin')->group(function () {
             Route::post('target-categories','saveCategory');
             Route::put('target-categories/{id}','saveCategory');
             Route::post('target-categories/{id}/{action}','categoryLifecycle')->whereIn('action',['archive','restore']);
@@ -60,11 +60,11 @@ Route::middleware(['auth:sanctum','role:admin,super_admin,employee'])
         Route::get('customers','index');
         Route::get('customers/{id}','show');
         Route::get('customers/{id}/logo','logo');
-        Route::post('customers','save');
-        Route::put('customers/{id}','save');
-        Route::post('customers/{id}/{action}','lifecycle')->whereIn('action',['archive','restore']);
+        Route::post('customers','save')->middleware('role:admin,employee');
+        Route::put('customers/{id}','save')->middleware('role:admin,employee');
+        Route::post('customers/{id}/{action}','lifecycle')->middleware('role:admin,employee')->whereIn('action',['archive','restore']);
         Route::get('customer-categories','categories');
-        Route::middleware('role:admin,super_admin')->group(function () {
+        Route::middleware('role:admin')->group(function () {
             Route::post('customer-categories','saveCategory');
             Route::put('customer-categories/{id}','saveCategory');
             Route::post('customer-categories/{id}/{action}','lifecycle')->whereIn('action',['archive','restore']);
@@ -122,7 +122,7 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('attendance-corrections')->controller(CorrectionController::class)->group(function () {
-        Route::middleware('role:admin,super_admin')->group(function () {
+        Route::middleware('role:admin')->group(function () {
             Route::post('/', 'save');
             Route::patch('{id}', 'save')->whereNumber('id');
         });
@@ -139,7 +139,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('{id}', 'show')->whereNumber('id');
             Route::get('{id}/attachment', 'attachment')->whereNumber('id');
         });
-        Route::middleware('role:admin,super_admin')->group(function () {
+        Route::middleware('role:admin')->group(function () {
             Route::get('preview', 'preview');
             Route::post('/', 'save');
             Route::put('{id}', 'save')->whereNumber('id');
@@ -147,7 +147,7 @@ Route::middleware('auth:sanctum')->group(function () {
         });
     });
 
-    Route::middleware('role:super_admin')->prefix('work-calendar')->controller(CalendarController::class)->group(function () {
+    Route::middleware('role:super_admin,admin')->prefix('work-calendar')->controller(CalendarController::class)->group(function () {
         Route::match(['get', 'put'], 'weekly', 'weekly');
         Route::get('holidays', 'index');
         Route::post('holidays', 'save');
@@ -156,9 +156,9 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('work-schedule', [WorkScheduleController::class, 'show'])
-        ->middleware('role:super_admin,admin,employee');
+        ->middleware('role:super_admin,admin');
     Route::put('work-schedule', [WorkScheduleController::class, 'update'])
-        ->middleware('role:super_admin');
+        ->middleware('role:super_admin,admin');
 
     Route::middleware('role:admin,super_admin')->group(function () {
         Route::apiResource('divisions', DivisionController::class);
@@ -173,10 +173,10 @@ Route::middleware('auth:sanctum')->group(function () {
             foreach (['activities', 'customers/{customer}/activities', 'targets/{target}/activities',
                 'targets/{target}/tasks/{task}/activities'] as $path) {
                 Route::get($path, 'index');
-                Route::post($path, 'store');
+                Route::post($path, 'store')->middleware('role:admin,employee');
             }
             Route::get('activities/{id}', 'show');
-            Route::match(['put','patch','delete'], 'activities/{id}', 'mutate');
+            Route::match(['put','patch','delete'], 'activities/{id}', 'mutate')->middleware('role:admin,employee');
             Route::get('activities/{id}/attachments/{attachment}', 'attachment');
         });
 

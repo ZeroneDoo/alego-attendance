@@ -11,6 +11,18 @@ class Customer extends Model
 
     protected $appends = ['has_logo'];
 
+    public function scopeActivityContext($query, User $actor)
+    {
+        if ($actor->role === 'employee') {
+            return $query->whereNull('archived_at')->where(fn ($q) => $q
+                ->where('created_by', $actor->id)
+                ->orWhereIn('id', Target::select('customer_id')->whereNull('archived_at')
+                    ->whereHas('members', fn ($m) => $m->where('employee_id', $actor->employee->id))));
+        }
+
+        return $query;
+    }
+
     public static function phone(string $value): string
     {
         $digits = preg_replace('/\D/', '', $value);

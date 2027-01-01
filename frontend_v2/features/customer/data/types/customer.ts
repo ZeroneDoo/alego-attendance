@@ -4,7 +4,7 @@ export type Category = { id: number; name: string; description?: string | null; 
 export type Customer = {
   id: number; code: string; name: string; category_id: number; category: Category;
   status: keyof typeof statuses; source: typeof sources[number] | null;
-  has_logo: boolean; created_by: number; creator: { id: number; name: string };
+  can_record_activity?: boolean; has_logo: boolean; created_by: number; creator: { id: number; name: string };
   created_at: string; updated_at: string; archived_at: string | null;
 } & Record<"pic" | "whatsapp" | "email" | "instagram" | "tiktok" | "facebook" | "website" |
   "province" | "city" | "address" | "maps_url" | "notes", string | null>;

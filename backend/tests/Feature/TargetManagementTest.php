@@ -105,9 +105,9 @@ class TargetManagementTest extends TestCase
         $this->assertDatabaseCount('target_assignments', 2);
         Sanctum::actingAs($this->owner);
         $this->postJson('/api/targets/1/archive', ['revision' => 3])->assertOk();
-        $this->postJson('/api/targets/1/restore', ['revision' => 4])->assertForbidden();
-        Sanctum::actingAs($this->super);
         $this->postJson('/api/targets/1/restore', ['revision' => 4])->assertOk();
+        Sanctum::actingAs($this->super);
+        $this->postJson('/api/targets/1/restore', ['revision' => 4])->assertForbidden();
         $this->deleteJson('/api/targets/1')->assertStatus(405);
         $this->assertDatabaseHas('activity_logs', ['event' => 'target.restored']);
     }
@@ -134,6 +134,9 @@ class TargetManagementTest extends TestCase
         Sanctum::actingAs($this->owner);
         $this->getJson('/api/target-categories')->assertJsonCount(0, 'data');
         Sanctum::actingAs($this->super);
+        $this->postJson('/api/target-categories/1/restore')->assertForbidden();
+        $this->postJson('/api/targets', ['title' => 'Lain'])->assertForbidden();
+        Sanctum::actingAs($this->admin);
         $this->postJson('/api/target-categories/1/restore')->assertOk();
         $this->postJson('/api/targets', ['title' => 'Lain'])->assertCreated();
         $this->assertSame(2, Target::distinct()->count('code'));
@@ -155,6 +158,8 @@ class TargetManagementTest extends TestCase
         Sanctum::actingAs($this->member);
         $this->getJson('/api/targets/1/cover')->assertNotFound();
         Sanctum::actingAs($this->super);
+        $this->getJson('/api/targets/1/cover')->assertOk();
+        Sanctum::actingAs($this->admin);
         $this->putJson('/api/targets/1', ['title' => 'Ubah', 'revision' => 1, 'cover' => UploadedFile::fake()->image('b.jpg')])->assertOk();
         Storage::disk('local')->assertMissing($old);
         $path = Target::first()->cover_path;

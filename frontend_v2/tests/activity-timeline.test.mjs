@@ -52,8 +52,8 @@ test("operator denied, employee ownership, read-only and completion permissions"
   assert.equal(mayEdit({...actor,role:"operator"},row),false);
   for(const role of ["employee","admin","super_admin"]){
     assert.equal(pageAccess("/activities",role),"available");
-    assert.equal(mayEdit({...actor,role},row),true);
-    assert.equal(mayEdit({...actor,role},{created_by:22}),role!=="employee");
+    assert.equal(mayEdit({...actor,role},row),role!=="super_admin");
+    assert.equal(mayEdit({...actor,role},{created_by:22}),false);
     assert.equal(mayEdit({...actor,role},{...row,read_only:true}),false);
   }
   assert.equal(taskAccess(target,task,actor).move,true);
