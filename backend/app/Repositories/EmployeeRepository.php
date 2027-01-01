@@ -4,15 +4,21 @@ namespace App\Repositories;
 
 use App\Interfaces\EmployeeRepositoryInterface;
 use App\Models\Employee;
+use Illuminate\Database\Eloquent\Builder;
 
 class EmployeeRepository implements EmployeeRepositoryInterface
 {
+    private function visibleProfiles(): Builder
+    {
+        return Employee::whereHas('user', fn ($user) => $user
+            ->where('role', 'employee')->whereIn('role', auth()->user()->managedRoles()));
+    }
+
     public function index(array $params = [])
     {
-        return Employee::query()
-            ->whereHas('user', fn ($user) => $user->whereIn('role', auth()->user()->managedRoles()))
+        return $this->visibleProfiles()
             ->when(($params['archived'] ?? '0') === '1', fn ($q) => $q->whereNotNull('archived_at'), fn ($q) => $q->whereNull('archived_at'))
-            ->when(($params['operational'] ?? '0') === '1', fn ($q) => $q->complete()->whereHas('user', fn ($u) => $u->where('role', 'employee')->where('is_active', true)))
+            ->when(($params['operational'] ?? '0') === '1', fn ($q) => $q->complete()->whereHas('user', fn ($u) => $u->where('is_active', true)))
             ->with(['user', 'division'])
 
             // Keyword Search
@@ -72,7 +78,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
 
     public function getById(string $id, array|string $relations = ['user', 'division'])
     {
-        return Employee::with($relations)->whereHas('user', fn ($user) => $user->whereIn('role', auth()->user()->managedRoles()))->findOrFail($id);
+        return $this->visibleProfiles()->with($relations)->findOrFail($id);
     }
 
     public function getByUserId(string $userId, array $relations = ['user', 'division'])

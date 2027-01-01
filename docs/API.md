@@ -20,6 +20,10 @@ GET /api/audit-trail melalui GET /api/bff/audit-trail hanya untuk Operator. Para
 
 POST /api/auth/password mewajibkan sandi saat ini, konfirmasi dan sandi baru berbeda, minimal 8 karakter dan maksimal 72 byte tanpa NUL. Semua sesi akun dicabut saat berhasil.
 
+## IMP-01A
+
+Pembaruan atas kontrak 4.7B.2.3 di bawah. POST /api/employees untuk Employee tetap membuat akun dan profil. Untuk Admin oleh SA, respons 201 hanya memuat data.user_id dan data.user (id, name, email, role, is_active). Tidak ada data.id profil, kode karyawan atau penyimpanan avatar. Kirim hanya bidang akun. GET daftar dan detail, edit, arsip dan pemulihan profil hanya untuk Employee. Perubahan role ke Admin melalui edit profil menghasilkan 422. Profil administratif lama tidak ditampilkan di /api/auth/me. Tidak ada rute baru.
+
 ## 4.7B.2.3 · Pengelolaan karyawan terpadu
 
 POST /api/employees membuat akun dan profil. PUT atau PATCH /api/employees/{id} memperbarui identitas dan profil. Kirim name, email dan role. Khusus Employee wajib menyertakan division_id, position dan join_date, dengan phone, avatar dan is_active opsional. Jangan kirim user_id atau password. Konflik email terdaftar menghasilkan 409. GET daftar dan detail mengikuti cakupan aktor. POST /api/employees/{id}/archive dan /restore menjaga riwayat. BFF memakai prefiks /api/bff/employees. Seluruh rute /api/accounts, /api/bff/accounts dan pemilih employees/eligible-accounts lama dinonaktifkan. Kontrak lama di bawah hanya riwayat.

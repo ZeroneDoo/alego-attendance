@@ -22,6 +22,16 @@ class StoreEmployeeUseCase
     {
         $data = $request->validated();
 
+        if ($data['role'] === 'admin') {
+            $user = DB::transaction(fn () => $this->accounts->registerProfile($request->user(), $data));
+
+            return ApiResponseClass::sendResponse(
+                ['user_id' => $user->id, 'user' => $user->only(['id', 'name', 'email', 'role', 'is_active'])],
+                'Akun Admin berhasil ditambahkan',
+                201
+            );
+        }
+
         if ($request->hasFile('avatar')) {
             $data['avatar'] = $request->file('avatar')
                 ->store('avatars', 'public');

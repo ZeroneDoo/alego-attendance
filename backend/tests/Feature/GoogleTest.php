@@ -8,9 +8,9 @@ use Firebase\JWT\JWT;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\Process\Process;
-use Tests\TestCase;
+use Tests\IdentityTestCase;
 
-class GoogleTest extends TestCase
+class GoogleTest extends IdentityTestCase
 {
     private const START = '/api/internal/auth/google/start';
 
@@ -24,36 +24,15 @@ class GoogleTest extends TestCase
 
     private $key;
 
-    private bool $mysql;
-
     protected function setUp(): void
     {
         parent::setUp();
-        $this->assertTrue(app()->environment('testing'));
-        config(['services.attendance_geocoding.url' => null, 'cache.default' => 'array']);
-        $this->mysql = getenv('ALEGO_TEST_MYSQL') === '1';
-        if ($this->mysql) {
-            $this->assertSame('mysql', DB::getDriverName());
-            $this->assertMatchesRegularExpression('/^alego_attendance_test_[a-f0-9]{12}$/', DB::getDatabaseName());
-            $this->assertSame('127.0.0.1', DB::connection()->getConfig('host'));
-            $this->assertSame('19361', (string) DB::connection()->getConfig('port'));
-            $active = DB::selectOne('SELECT DATABASE() AS db, @@port AS port, VERSION() AS version');
-            $this->assertSame(DB::getDatabaseName(), $active->db);
-            $this->assertSame(19361, (int) $active->port);
-            $this->assertStringStartsWith('8.', $active->version);
-        } else {
-            config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
-                'database.connections.sqlite.url' => null]);
-            DB::purge('sqlite');
-        }
         config(['identity.mode' => 'dual', 'identity.client' => self::CLIENT]);
         $this->withHeaders(['X-Alego-Mode' => 'dual', 'X-Alego-Client' => self::CLIENT]);
         $this->key = $this->newKey();
         $rsa = openssl_pkey_get_details($this->key)['rsa'];
         $this->jwks = ['keys' => [['kid' => 'qa', 'alg' => 'RS256', 'kty' => 'RSA', 'use' => 'sig', 'n' => JWT::urlsafeB64Encode($rsa['n']), 'e' => JWT::urlsafeB64Encode($rsa['e'])]]];
-        Http::preventStrayRequests();
         Http::fake([GoogleIdentity::JWKS => Http::response($this->jwks, 200, ['Cache-Control' => 'max-age=300'])]);
-        $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
     }
 
     private function account(string $role, bool $active = true): User
@@ -205,11 +184,13 @@ class GoogleTest extends TestCase
                     usleep(10000);
                 }
                 touch($path.'/1');
-                $this->putJson('/api/employees/'.$user->employee->id, $fields)->assertOk();
+                $response = $this->putJson('/api/employees/'.$user->employee->id, $fields);
+                $action === 'role' ? $response->assertUnprocessable() : $response->assertOk();
             });
             $this->assertSame(0, $process->wait());
-            $this->assertSame(401, (int) $process->getOutput());
-            $this->assertSame(0, $user->tokens()->count());
+            $this->assertSame($action === 'role' ? 200 : 401, (int) $process->getOutput());
+            $this->assertSame('employee', $user->fresh()->role);
+            $this->assertSame($action === 'role' ? 1 : 0, $user->tokens()->count());
         }
     }
 
@@ -230,6 +211,43 @@ class GoogleTest extends TestCase
         $this->postJson($path.'/identity',['confirm'=>true,'email'=>'other@example.test'])->assertNotFound();
         $this->postJson(self::SESSION,['sid'=>$first])->assertOk();
         $this->getJson($path)->assertNotFound();
+    }
+
+    public function test_linked_administrative_accounts_keep_their_identity_without_an_employee(): void
+    {
+        config(['identity.mode' => 'hybrid']);
+        $this->withHeader('X-Alego-Mode', 'hybrid');
+        foreach (['admin', 'operator'] as $role) {
+            $user = $this->account($role);
+            $subject = bin2hex(random_bytes(12));
+            $user->update(['google_subject' => $subject]);
+            $this->exchange(['sub' => $subject] + $this->claims($user))->assertOk()
+                ->assertJsonPath('data.user.id', $user->id)->assertJsonPath('data.user.profile_ready', true);
+            $this->assertNull($user->fresh()->employee);
+            $this->assertSame($subject, $user->fresh()->google_subject);
+            if ($role === 'admin') {
+                $legacy = $user->employee()->create(['employee_code' => 'LEG'.$user->id]);
+                $this->exchange(['sub' => $subject] + $this->claims($user))->assertOk()
+                    ->assertJsonPath('data.user.id', $user->id);
+                $this->assertSame($legacy->id, $user->fresh()->employee->id);
+                $legacy->update(['archived_at' => now()]);
+                $this->exchange(['sub' => $subject] + $this->claims($user))->assertUnauthorized();
+            }
+        }
+    }
+
+    public function test_ambiguous_email_does_not_link_or_start_a_session(): void
+    {
+        $user = $this->account('admin');
+        $user->update(['password' => $password = bin2hex(random_bytes(12))]);
+        $other = $this->account('operator');
+        $other->update(['email' => ' '.$user->email]);
+        $this->exchange($this->claims($user))->assertUnauthorized();
+        $this->postJson('/api/auth/login', ['email' => $user->email, 'password' => $password])->assertUnauthorized();
+        foreach ([$user, $other] as $account) {
+            $this->assertNull($account->fresh()->google_subject);
+            $this->assertFalse($account->tokens()->exists());
+        }
     }
 
     public function test_case_sensitive_subjects_and_normalized_email(): void
@@ -401,13 +419,12 @@ class GoogleTest extends TestCase
     {
         if (!$this->mysql) $this->markTestSkipped('Requires MySQL');
         $this->hybridAdmin();
-        $user=$this->account('admin');
+        $user=$this->account('employee');
         $c=$this->claims($user);
-        $action='role';
         $fields=['email'=>bin2hex(random_bytes(10)).'@example.test']+$this->profileFields($user);
         $path=sys_get_temp_dir().'/oauth-'.bin2hex(random_bytes(8));
         mkdir($path);
-            DB::transaction(function () use ($path, $c, $action, $user, $fields, &$process) {
+            DB::transaction(function () use ($path, $c, $user, $fields, &$process) {
                 DB::table('account_locks')->where('id', 1)->lockForUpdate()->first();
                 $process = $this->worker($path, 0, $c);
                 $end = microtime(true) + 12;

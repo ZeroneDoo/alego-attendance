@@ -18,7 +18,8 @@ class AuthRepository implements AuthRepositoryInterface
     public function login(array $credentials)
     {
         return DB::transaction(function () use ($credentials) {
-            $user = User::lockForUpdate()->whereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($credentials['email']))])->first();
+            $matches = User::lockForUpdate()->whereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($credentials['email']))])->limit(2)->get();
+            $user = $matches->count() === 1 ? $matches->first() : null;
 
             $password = $credentials['password'];
             $hash = $user?->password;
@@ -49,7 +50,13 @@ class AuthRepository implements AuthRepositoryInterface
             return $user->only(['id', 'name', 'email', 'role', 'is_active']) + ['profile_ready' => $ready];
         }
 
-        $data = $user->load('employee.division')->toArray() + ['profile_ready' => $ready];
+        $identity = $user->withoutRelations();
+        if ($user->role === 'employee') {
+            $identity->load('employee.division');
+        } else {
+            $identity->setRelation('employee', null);
+        }
+        $data = $identity->toArray() + ['profile_ready' => $ready];
         if ($user->role === 'super_admin' && array_key_exists('must_change_password', $user->getAttributes())) {
             $data['can_change_password'] = in_array($user->currentAccessToken()?->name, ['credentials', 'hybrid:credentials'], true);
         }

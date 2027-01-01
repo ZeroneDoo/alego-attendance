@@ -67,8 +67,13 @@ class User extends Authenticatable
 
     public function profileReady(): bool
     {
-        if ($this->role === 'admin') return !$this->employee()->whereNotNull('archived_at')->exists();
-        return $this->role !== 'employee' || $this->employee()->complete()->exists();
+        return match ($this->role) {
+            'super_admin', 'operator' => true,
+            // A legacy archive may be the only record of an access suspension.
+            'admin' => !$this->employee()->whereNotNull('archived_at')->exists(),
+            'employee' => $this->employee()->complete()->exists(),
+            default => false,
+        };
     }
 
     public function employee(): HasOne

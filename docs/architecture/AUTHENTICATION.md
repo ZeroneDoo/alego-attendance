@@ -7,3 +7,7 @@ Implementasi saat audit menggunakan NextAuth, BFF dan Sanctum. [IdentityMode](..
 Pisahkan [profil dan sesi pribadi](../modules/23-profile-preferences/README.md) dari [audit pusat](../modules/21-audit-trail/README.md). Pencabutan perangkat harus mencakup [kanal privat](REALTIME.md) dan [Push](PWA_PUSH.md). Integrasi lintas kanal merupakan target.
 
 [NextAuth](../../frontend_v2/lib/auth.ts) memakai strategy jwt. [ApplicationSessions](../../backend/app/Services/ApplicationSessions.php) memiliki jalur penghapusan token kini dan semua token. Penghapusan token server saja belum membuktikan pencabutan JWT, koneksi dan cache pada seluruh perangkat. ApplicationSessions sudah memiliki resolve berbasis referensi sesi. PROPOSED — Gunakan ulang pemetaan tersebut untuk pencabutan per perangkat. BFF memeriksa validitasnya sebelum akses dan saat koneksi ulang. Ikuti [matriks sesi](../modules/23-profile-preferences/README.md).
+
+## Delta IMP-01A
+
+Pemetaan lama di atas merupakan baseline. Login kredensial dan Google memerlukan satu kecocokan email setelah trim dan normalisasi huruf. Admin aktif tanpa Employee dapat masuk. Arsip Admin lama tetap menahan akses agar pemisahan tidak mengaktifkan ulang akun yang mungkin ditangguhkan. Periksa ID, status, subject dan histori sebelum keputusan pemulihan manual. Jangan membuat profil atau menghapus relasi untuk menuntaskan konflik. [Bukti](../PROGRESS.md#imp-01a-identity).

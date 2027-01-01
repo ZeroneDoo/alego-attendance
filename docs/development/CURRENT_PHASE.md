@@ -1,9 +1,9 @@
 # Posisi kerja tunggal
 
-**IMP-00 · Baseline dan perlindungan**
+**IMP-01 · Identitas akun**
 
-IMP-00B · Backup dan verifikasi pemulihan · **COMPLETED**
+IMP-01A · Identitas akun · **COMPLETED**
 
-- [Checkpoint dan handoff](../PROGRESS.md#imp-00b-local) memuat bukti simulasi lokal MOD-26. [Isolasi 00A](../PROGRESS.md#imp-00a-runtime) tetap berlaku dalam batas probe. Tidak ada fase aktif.
-- [Jejak](PHASE_TRACEABILITY.md) GAP-26, BKP-BR-001 dan BKP-FR-003 masih memerlukan integrasi serta verifikasi operasional. Latihan ini tidak membuktikan pemulihan produksi.
-- IMP-01A memenuhi dependensi 00B dan menunggu instruksi tersendiri. Sebelum regresi PHPUnit, siapkan isolasi otomatis dan buktikan target efektif setiap proses termasuk worker. Jangan memakai hasil probe 00A sebagai pengganti.
+- [Checkpoint dan handoff](../PROGRESS.md#imp-01a-identity) mencatat pemisahan backend, kompatibilitas profil lama serta hasil SQLite dan MySQL. Tidak ada fase aktif.
+- [Jejak](PHASE_TRACEABILITY.md) AUTH-FR-001 dan GAP-01 masih terbuka untuk pekerjaan lanjutan. Pengaman tes hanya mencakup AccountTest, GoogleTest dan worker keduanya.
+- Kandidat berikut IMP-01B menunggu instruksi tersendiri. Periksa AUTH-BR-001, AUTH-TC-001 dan bootstrap sebelum perubahan. Jangan menjalankan migrasi development atau produksi.

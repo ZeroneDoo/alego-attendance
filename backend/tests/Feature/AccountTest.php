@@ -6,35 +6,10 @@ use App\Models\Division;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
-use Tests\TestCase;
+use Tests\IdentityTestCase;
 
-class AccountTest extends TestCase
+class AccountTest extends IdentityTestCase
 {
-    private bool $mysql;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->assertTrue(app()->environment('testing'));
-        config(['services.attendance_geocoding.url' => null, 'cache.default' => 'array']);
-        $this->mysql = getenv('ALEGO_TEST_MYSQL') === '1';
-        if ($this->mysql) {
-            $this->assertSame('mysql', DB::getDriverName());
-            $this->assertMatchesRegularExpression('/^alego_attendance_test_[a-f0-9]{12}$/', DB::getDatabaseName());
-            $this->assertSame('127.0.0.1', DB::connection()->getConfig('host'));
-            $this->assertSame('19361', (string) DB::connection()->getConfig('port'));
-            $active = DB::selectOne('SELECT DATABASE() AS db, @@port AS port, VERSION() AS version');
-            $this->assertSame(DB::getDatabaseName(), $active->db);
-            $this->assertSame(19361, (int) $active->port);
-            $this->assertStringStartsWith('8.', $active->version);
-        } else {
-            config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
-                'database.connections.sqlite.url' => null]);
-            DB::purge('sqlite');
-        }
-        $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
-    }
-
     private function account(string $role, bool $active = true): User
     {
         return User::create(['name' => 'QA', 'email' => bin2hex(random_bytes(8)).'@example.test', 'password' => bin2hex(random_bytes(16)), 'role' => $role, 'is_active' => $active]);
@@ -52,7 +27,7 @@ class AccountTest extends TestCase
         $this->withToken($sa->createToken('test')->plainTextToken);
         $data=['name'=>'Minimal','email'=>uniqid().'@example.test','role'=>'admin'];
         $this->postJson('/api/employees',$data)->assertCreated();
-        $this->assertNull(User::whereEmail($data['email'])->sole()->employee->division_id);
+        $this->assertNull(User::whereEmail($data['email'])->sole()->employee);
         $this->postJson('/api/employees', ['role'=>'employee']+$data)->assertUnprocessable();
         $path='/api/audit-trail';
         foreach (['admin','employee','super_admin'] as $role) {
@@ -81,11 +56,21 @@ class AccountTest extends TestCase
         auth()->forgetGuards();
         $this->withToken($sa->createToken('test')->plainTextToken);
         $adminFields = $this->fields('admin');
-        $adminId = $this->postJson('/api/employees', $adminFields)->assertCreated()->json('data.id');
+        $adminKey = $this->postJson('/api/employees', $adminFields)->assertCreated()
+            ->assertJsonMissingPath('data.id')->assertJsonMissingPath('data.user.password')->json('data.user_id');
+        $admin = User::findOrFail($adminKey);
+        $this->assertNull($admin->employee);
+        $adminId = $admin->employee()->create(['employee_code' => 'LEG'.$adminKey])->id;
+        $this->getJson('/api/employees/'.$adminId)->assertNotFound();
+        $this->postJson('/api/employees/'.$adminId.'/archive')->assertNotFound();
+        $this->getJson('/api/employees?role=admin')->assertJsonPath('data.total', 0);
         $employee = $this->fields();
         $data = $this->postJson('/api/employees', $employee)->assertCreated()->assertJsonMissingPath('data.user.password')->json('data');
         $this->assertStringStartsWith('EMP', $data['employee_code']);
         $owner = User::findOrFail($data['user_id']);
+        $this->assertTrue($owner->profileReady());
+        $this->patchJson('/api/employees/'.$data['id'], ['role' => 'admin'] + $employee)->assertUnprocessable();
+        $this->assertSame('employee', $owner->fresh()->role);
         $this->assertNull($owner->password);
         $this->postJson('/api/employees', $employee)->assertConflict();
         $orphan = $this->account('employee');
@@ -225,6 +210,19 @@ class AccountTest extends TestCase
             auth()->forgetGuards();
             $this->getJson('/api/auth/me')->assertUnauthorized();
         }
+    }
+
+    public function test_legacy_admin_profile_is_preserved_but_not_exposed_as_operational(): void
+    {
+        $admin = $this->account('admin');
+        $profile = $admin->employee()->create(['employee_code' => 'LEG'.$admin->id]);
+        $this->withToken($admin->createToken('test')->plainTextToken)
+            ->getJson('/api/auth/me')->assertOk()->assertJsonPath('data.profile_ready', true)
+            ->assertJsonPath('data.employee', null);
+        $this->assertSame($profile->id, $admin->fresh()->employee->id);
+        $profile->update(['archived_at' => now()]);
+        $this->assertFalse($admin->fresh()->profileReady());
+        $this->getJson('/api/employees')->assertForbidden();
     }
 
     public function test_recovery(): void

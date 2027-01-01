@@ -129,3 +129,7 @@ Gunakan tabel ini untuk status audit terkini, sedangkan uraian sebelumnya menyim
 GAP-EVT-01 baru berdasar [cakupan agenda](../product/ROADMAP.md). [Audit kontrak](ARCHITECTURE_AUDIT.md) tidak menemukan kalender agenda dalam rute dan navigasi. Butuh kendali A, pantauan SA, pengujian larangan E dan O, ketergantungan MOD-19 dan MOD-20 serta isolasi MOD-06. GAP-UI-01 mengikuti [checklist Safari](UI_MIGRATION_AUDIT.md). Risiko UI pada audit data rendah karena tidak membutuhkan migrasi data.
 
 Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit pusat, filter agregasi tugas bersama, penguncian versi, indikator penutupan drawer dan rekonsiliasi anak sudah memiliki bukti kode. Cakupan induknya masih memiliki kebutuhan lain. GAP-031A menempatkan pencabutan pada MOD-01 dan menggunakan MOD-21 untuk snapshot. GAP-031C tidak lagi mengulang perbaikan formula GAP-14. Ruang lingkup P0 untuk verifikasi backup adalah prasyarat keselamatan sebelum migrasi berisiko, bukan seluruh antarmuka backup.
+
+## GAP-01 setelah IMP-01A
+
+[Verifikasi lokal](../PROGRESS.md#imp-01a-identity) menutup bagian pemetaan identitas backend. Profil A lama dipertahankan sebagai sejarah dan dikeluarkan dari pengelolaan E. A lama dengan arsip tertahan untuk peninjauan. Risiko transisi berupa akun A yang tidak lagi tampil di daftar karyawan. Pengelolaan A/O terpisah belum tersedia. GAP tetap terbuka untuk proteksi SA dan sesi 01B serta pengelolaan dan pemulihan 01D.

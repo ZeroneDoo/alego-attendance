@@ -41,3 +41,7 @@ EMP-TC-001 menguji EMP-FR-001 dan EMP-BR-001. Arsipkan penerima tugas terbuka, c
 ## Rujukan DOC-03
 
 Kelola foto manual menurut [MOD-23](../23-profile-preferences/README.md). Ikuti [MOD-14](../14-target/README.md) untuk pemilik nonaktif tanpa alih otomatis serta [MOD-17](../17-follow-up/README.md) untuk tanggung jawab tertunda.
+
+## Kompatibilitas IMP-01A
+
+Daftar, detail dan mutasi profil karyawan hanya untuk E. Edit profil tidak mengubah E menjadi A. Relasi A lama tetap tersimpan untuk histori tanpa hak operasional. Akun A baru tidak mendapat kode karyawan atau profil kosong. Lihat [kontrak transisi](../../API.md#imp-01a).

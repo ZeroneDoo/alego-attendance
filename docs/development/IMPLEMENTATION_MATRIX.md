@@ -360,3 +360,7 @@ Tes terkait [AttendanceTest.php](../../backend/tests/Feature/AttendanceTest.php)
 | STO-FR-003 | M P - M M | 1 / H | GAP-27 | JPEG 90 privat, pembacaan webp diizinkan, ukuran hasil belum diuji | WebP baru maksimal 1280, mutu awal 75–80%, watermark dan EXIF | Pertahankan jalur JPEG lama dan GPS terpisah |
 | STO-BR-002 | N N N N N | 1 / H | GAP-27 | Tidak ditemukan workflow arsip dan dry-run | Tiga bulan aktif, arsip eksternal dua tahun usulan, verifikasi sebelum lepas lokal | Pisahkan backup, karantina orphan tujuh hari, jaga bukti CRM |
 | STO-FR-004 | N N N N N | 1 / H | GAP-27 | Detail foto privat belum menyediakan permintaan pulih | A atau SA meminta, O proses metadata, pemohon dapat akses privat tujuh hari awal | Tolak pelepasan lokal tanpa arsip valid |
+
+## Delta IMP-01A
+
+AUTH-FR-001 · GAP-01 · [Bukti backend dan pengujian](../PROGRESS.md#imp-01a-identity). A baru tanpa Employee, O tetap teknis, E bersama profil dan SA tetap lewat bootstrap. Email ambigu ditolak. Tidak perlu DDL. Kolom audit awal dipertahankan. Formulir A/O, sandi opsional E dan pemulihan belum selesai.

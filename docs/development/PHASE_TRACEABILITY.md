@@ -256,3 +256,7 @@ Rekonsiliasi DOC-05A menghasilkan 27 modul, 114 FR/BR (1 pertahankan, 45 lengkap
 ## Bukti lokal IMP-00B
 
 [Latihan sintetis](../PROGRESS.md#imp-00b-local) lulus tiga tingkat pemeriksaan satu kali untuk GAP-26, BKP-BR-001 dan BKP-FR-003. Cakupan jadwal, rotasi, penyimpanan remote dan pemulihan terintegrasi tetap terbuka untuk IMP-21. Status audit historis dipertahankan.
+
+## Bukti lokal IMP-01A
+
+[AUTH-FR-001 dan GAP-01](../PROGRESS.md#imp-01a-identity) · Pemetaan peran dan login ulang A/O teruji. Cakupan pemulihan E/O berada di kartu 01D. Regresi bootstrap tidak menutup AUTH-BR-001 atau AUTH-TC-001 milik proteksi siklus akun.

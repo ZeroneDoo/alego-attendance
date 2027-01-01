@@ -36,7 +36,7 @@ class ManageAccounts
     {
         $current = $this->lockActor($actor);
         $uid = Employee::whereKey($id)->value('user_id');
-        $target = $this->accounts->visible($current)->lockForUpdate()->findOrFail($uid);
+        $target = $this->accounts->visible($current)->where('role', 'employee')->lockForUpdate()->findOrFail($uid);
 
         return Employee::where('user_id', $target->id)->lockForUpdate()->findOrFail($id)->setRelation('user', $target);
     }
