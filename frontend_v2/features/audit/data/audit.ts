@@ -5,6 +5,9 @@ export type AuditItem = {
   event: string;
   time: string;
   actor: string | null;
+  actor_id: number | null;
+  request_id: string | null;
+  outcome: "success" | "failure" | null;
   role: string | null;
   module: string;
   summary: string;

@@ -101,7 +101,9 @@ export default function AuditTrail() {
     </section>
     {selected && <Modal title="Detail aktivitas" description={selected.module} icon={ScrollText} close={() => setSelected(null)}>
       <dl className="divide-y divide-border text-sm">
-        {[["Waktu WIB",selected.time],["Pelaku",selected.actor],["Peran saat ini",selected.role?.replace("_"," ")],["Kode event",selected.event],["ID subjek",selected.subject_id],["Ringkasan",selected.summary]].map(([label,value]) =>
+        {[["Waktu WIB",selected.time],["Pelaku",selected.actor],["Peran saat kejadian",selected.role?.replace("_"," ")],
+          ["Hasil",selected.outcome === "success" ? "Berhasil" : selected.outcome === "failure" ? "Gagal" : null],
+          ["ID permintaan",selected.request_id],["Kode event",selected.event],["ID subjek",selected.subject_id],["Ringkasan",selected.summary]].map(([label,value]) =>
           <div key={label} className="grid grid-cols-[7rem_1fr] gap-3 py-3">
             <dt className="text-muted">{label}</dt><dd className="min-w-0 break-words font-medium">{value ?? "Tidak tercatat"}</dd>
           </div>)}

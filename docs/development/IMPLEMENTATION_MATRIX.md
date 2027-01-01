@@ -372,3 +372,7 @@ AUTH-BR-001 · GAP-01 · [Bukti lokal](../PROGRESS.md#imp-01b-lifecycle). Indeks
 ## Delta IMP-02A
 
 [Validasi lokal](../PROGRESS.md#imp-02a-final) · RBAC-FR-001 menyelaraskan navigasi pengaturan, aksi, BFF dan Laravel untuk jalur yang tersedia. RBAC-BR-001 membatasi audit ke Operator, memeriksa berkas privat per objek dan menolak penerima administratif atau arsip. Bukti ini melengkapi audit awal. Pengelolaan Operator, transfer kepemilikan dan penghapusan dengan alasan tetap pada kartu masing-masing.
+
+## Delta IMP-03A
+
+[Hasil lokal](../PROGRESS.md#imp-03a-a) melengkapi baseline MOD-21. AUD-FR-002 menyimpan snapshot, hasil dan korelasi. AUD-BR-002 membatasi properti saat tulis dan baca, memisahkan gagal login serta melewati reorder tanpa perubahan status. AUD-BR-003 memakai snapshot independen untuk daftar, detail dan pencarian. Migrasi manual tertunda.

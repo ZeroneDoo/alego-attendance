@@ -10,3 +10,7 @@
 ## Referensi pemulihan IMP-02A
 
 [Rekonstruksi](../PROGRESS.md#imp-02a-recovery) dan [hasil akhir](../PROGRESS.md#imp-02a-final) memisahkan bukti sebelum dan setelah sesi terputus. Untuk regresi SQLite yang memakai Tests\TestCase, tetapkan ALEGO_TEST_SQLITE=1 hanya di proses uji dan aktifkan pdo_sqlite. Pastikan tidak ada override MySQL atau QA53. Periksa setup kelas turunan sebelum menjalankan tes lain.
+
+## Referensi IMP-03A
+
+[Checkpoint A–F](../PROGRESS.md#imp-03a-a). Pertahankan snapshot tanpa backfill dan migrasi aditif. Jalankan kedua tes konkurensi Google pada schema kosong berbeda. Informasi klien mengikuti request yang diterima Laravel dan dapat mewakili proksi. QA browser serta migrasi aktual tertunda.

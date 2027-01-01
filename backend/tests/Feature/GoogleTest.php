@@ -90,6 +90,10 @@ class GoogleTest extends IdentityTestCase
         unset($c['hd']);
         $a = $this->exchange($c)->assertOk()->assertJsonMissingPath('data.token')->assertJsonPath('data.user.profile_ready', false)->json('data');
         $this->assertSame($c['sub'], $u->fresh()->google_subject);
+        $events = DB::table('activity_logs')->where('actor_id', $u->id)
+            ->whereIn('event', ['auth.login', 'auth.google.linked'])->pluck('request_id');
+        $this->assertCount(2, $events);
+        $this->assertCount(1, $events->unique());
         $this->exchange($c)->assertUnauthorized();
         $this->postJson(self::START, ['nonce' => $c['nonce']])->assertUnauthorized();
         $this->exchange($this->claims($u))->assertUnauthorized();

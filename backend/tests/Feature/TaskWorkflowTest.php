@@ -467,6 +467,9 @@ class TaskWorkflowTest extends TestCase
     {
         $a = $this->makeTask();
         $b = $this->makeTask();
+        $this->action($a, 'move', ['status'=>'todo', 'after_id'=>$b])->assertOk();
+        $this->assertDatabaseMissing('activity_logs', ['event'=>'task.move', 'subject_id'=>$a]);
+        $this->action($a, 'move', ['status'=>'todo', 'before_id'=>$b])->assertOk();
         $left = Task::findOrFail($a)->position;
         $this->action($a, 'move', ['status'=>'todo', 'before_id'=>$b])->assertOk();
         $this->assertEquals($left, Task::findOrFail($a)->position);

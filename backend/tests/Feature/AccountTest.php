@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
 use App\Models\Division;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
 use Tests\IdentityTestCase;
@@ -42,7 +44,7 @@ class AccountTest extends IdentityTestCase
             \App\Models\ActivityLog::create(['subject_type'=>User::class,'subject_id'=>$op->id,'event'=>$event,
                 'created_at'=>'2020-01-01 19:00:00','properties'=>['token'=>'DO_NOT_RETURN'],'user_agent'=>'DO_NOT_RETURN']);
         }
-        $this->getJson($path.'?module=Autentikasi&search=Login')->assertOk()->assertJsonPath('data.items.0.actor','QA')
+        $this->getJson($path.'?module=Autentikasi&search=Login')->assertOk()->assertJsonPath('data.items.0.actor', null)->assertJsonPath('data.items.0.role', null)
             ->assertJsonMissingPath('data.items.0.properties')->assertDontSee('DO_NOT_RETURN');
         $this->getJson($path)->assertDontSee('private.raw')->assertDontSee('DO_NOT_RETURN');
         if (!$this->mysql) $this->getJson($path.'?date=2020-01-02')->assertJsonPath('data.items.0.time','02/01/2020 02:00:00');
@@ -150,6 +152,78 @@ class AccountTest extends IdentityTestCase
         $this->postJson('/api/employees', $fields)->assertStatus(500);
         $this->assertDatabaseMissing('users', ['email' => $fields['email']]);
         $this->assertSame($count, DB::table('employees')->count());
+    }
+
+    public function test_audit_snapshot_survives_identity_archive_and_account_removal(): void
+    {
+        $actor = $this->account('employee');
+        $actor->update(['name' => 'Nama Awal', 'password' => $pass = bin2hex(random_bytes(16))]);
+        $profile = $actor->employee()->create(['employee_code' => 'QA'.$actor->id]);
+        $this->withHeaders(['User-Agent' => 'Chrome/120 Mobile PRIVATE', 'X-Request-ID' => 'PRIVATE'])
+            ->postJson('/api/auth/login', ['email' => $actor->email, 'password' => $pass])->assertOk();
+        $entry = ActivityLog::whereEvent('auth.login')->whereSubjectId($actor->id)->sole();
+        $this->assertSame('Chrome/mobile', $entry->user_agent);
+        $this->assertTrue(\Illuminate\Support\Str::isUuid($entry->request_id));
+        $this->assertFalse($entry->update(['actor_name' => 'Overwritten']));
+        $this->assertFalse($entry->delete());
+        $actor->update(['name' => 'Nama Sekarang', 'role' => 'admin', 'is_active' => false]);
+        $profile->update(['archived_at' => now()]);
+        $operator = $this->account('operator');
+        $this->withToken($operator->createToken('test')->plainTextToken);
+        $path = '/api/audit-trail?action=auth.login&search=';
+        $this->getJson($path.'Sekarang')->assertOk()->assertJsonPath('data.total', 0);
+        $read = fn () => $this->getJson($path.'Awal')->assertOk()->assertDontSee('PRIVATE')
+            ->assertJsonPath('data.items.0.actor', 'Nama Awal')
+            ->assertJsonPath('data.items.0.actor_id', $actor->id)
+            ->assertJsonPath('data.items.0.role', 'employee')
+            ->assertJsonPath('data.items.0.request_id', $entry->request_id)
+            ->assertJsonPath('data.items.0.outcome', 'success')->json('data.items.0');
+        $before = $read();
+        $actor->delete();
+        $this->assertNull($entry->fresh()->user_id);
+        $this->assertSame($before, $read());
+    }
+
+    public function test_audit_storage_restricts_changes_and_failed_login_has_no_actor(): void
+    {
+        $operator = $this->account('operator');
+        $this->actingAs($operator);
+        $audit = app(ActivityLogService::class);
+        $private = array_fill_keys(['password','cookie','token','secret','coordinates','photo','document','medical'], 'PRIVATE');
+        $entry = $audit->recordUpdated('account.update', $operator,
+            ['role'=>'employee', 'is_active'=>true] + $private, ['role'=>'admin', 'is_active'=>false] + $private);
+        $failed = $audit->record('auth.failed', null, ['actor_id'=>$operator->id, 'provider'=>'PRIVATE'] + $private);
+        $this->assertSame($entry->request_id, $failed->request_id);
+        $this->assertNull($failed->actor_id);
+        $this->assertNull($failed->actor_name);
+        $this->assertSame('failure', $failed->outcome);
+        $this->assertSame([], $failed->properties);
+        $this->assertSame(['role'=>'employee','is_active'=>true], $entry->properties['changes']['old']);
+        $this->assertStringNotContainsString('PRIVATE', $entry->fresh()->toJson());
+        $this->withToken($operator->createToken('test')->plainTextToken)
+            ->getJson('/api/audit-trail?action=account.update')->assertOk()->assertDontSee('PRIVATE')
+            ->assertJsonCount(2, 'data.items.0.changes')->assertJsonMissingPath('data.items.0.user_agent');
+    }
+
+    public function test_legacy_audit_migration_does_not_infer_actor_from_account_or_subject(): void
+    {
+        if ($this->mysql) {
+            $this->markTestSkipped('Rehearsal uses an empty in-memory database.');
+        }
+        $migration = require database_path('migrations/2026_12_29_000001_snapshot_audit_actor.php');
+        $migration->down();
+        $user = $this->account('operator');
+        foreach ([null, $user->id] as $id) {
+            ActivityLog::create(['event'=>'auth.login', 'user_id'=>$id, 'subject_type'=>User::class,
+                'subject_id'=>$user->id, 'properties'=>['token'=>'PRIVATE']]);
+        }
+        $before = DB::table('activity_logs')->orderBy('id')->pluck('user_id', 'id')->all();
+        $migration->up();
+        $this->assertSame($before, DB::table('activity_logs')->orderBy('id')->pluck('user_id', 'id')->all());
+        $this->withToken($user->createToken('test')->plainTextToken)
+            ->getJson('/api/audit-trail')->assertOk()->assertDontSee('PRIVATE')
+            ->assertJsonCount(2, 'data.items')->assertJsonPath('data.items.0.actor', null)
+            ->assertJsonPath('data.items.1.actor', null)->assertJsonPath('data.items.0.outcome', null);
     }
 
     public function test_operator_audit_pagination_filters_and_private_properties(): void

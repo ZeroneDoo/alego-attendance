@@ -14,6 +14,12 @@ class ActivityLog extends Model
 
     public $timestamps = false;
 
+    protected static function booted(): void
+    {
+        static::updating(static fn () => false);
+        static::deleting(static fn () => false);
+    }
+
     protected function casts(): array
     {
         return [

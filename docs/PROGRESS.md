@@ -902,3 +902,20 @@ I–J. 22/22 tes Node, TypeScript dan 239 impor UI/tabel lolos. ESLint tanpa err
 - Bukti terminal sebelum sesi terputus. PHPUnit terarah CustomerTest, TargetManagementTest, TaskWorkflowTest, WorkScheduleTest serta filter AttendanceTest dan DailyReportTest lulus 39 tes, 923 assertion. Dua kasus konkurensi MySQL dilewati. AccountTest dan GoogleTest lulus 27 tes, 448 assertion, empat khusus MySQL dilewati. Node lulus 41 tes navigasi, jadwal, aktivitas dan tugas termasuk perpindahan optimistis. Peringatan MODULE_TYPELESS_PACKAGE_JSON tanpa kegagalan.
 - Setelah pemulihan. Empat tes TaskWorkflowTest lulus 109 assertion, termasuk satu kasus penerima baru dan tiga pengulangan. Empat tes Node navigasi dan jadwal lulus ulang. Jangan jumlahkan pengulangan. php -l untuk 14 berkas, tsc --noEmit --incremental false, ESLint 22 berkas dan git diff --check lulus. RTK 1.3.0 Git dan pencarian, gain global 12,1 ribu token (8,8 %). Native PHP, Node, tsc, ESLint dan PowerShell untuk pemilihan tes, status dan diagnostik lengkap.
 - Browser, Safari, perangkat, staging dan produksi NOT_VERIFIED. QA integrasi yang disarankan sebelum rilis mencakup menu jadwal A, aksi baca SA, URL privat lintas akun, penolakan O, drag dan rollback tugas setelah izin berubah. Tidak ada blocker untuk batas awal. [Posisi](development/CURRENT_PHASE.md) berhenti di 02A. Usulan IMP-03A menunggu instruksi.
+
+<a id="imp-03a-a"></a>
+
+## IMP-03A — Identitas saat kejadian · IN_PROGRESS · 2 Januari 2027 06.42 WIB
+
+- A · upgrade-next-16.5.1 di aab7a8b, status dan staged awal bersih. IMP-02A selesai. AUD-FR-002, AUD-BR-002, AUD-BR-003, GAP-21 dan GAP-031A. Kartu B/D dan validasi L2. TC audit lengkap tetap di 03C.
+- ActivityLogService menyimpan atribut dan agen mentah. AuditRepository menautkan users kini termasuk fallback lewat subjek. FK user_id menjadi null saat akun dihapus. ListAudit sudah membatasi ringkasan. Pertahankan FK serta kontrak, tambahkan snapshot independen tanpa backfill. Lanjutkan penulis, pembaca dan migrasi sebelum tes terisolasi.
+
+- B · Penulis ActivityLogService dan pembaca AuditRepository/ListAudit menggunakan snapshot, outcome, UUID permintaan dan penyaringan dua arah AuditProperties. Migrasi nullable tanpa backfill, pengaman model terhadap edit/hapus dan penyaringan pergeseran tugas tanpa pergantian status ditambahkan. Belum diverifikasi runtime. Lanjutkan koreksi label historis, regresi dan validasi.
+
+- C · Kontrak AuditItem dan dialog Operator lama diselaraskan untuk peran saat kejadian, hasil dan ID permintaan. Tetap gunakan fallback Tidak tercatat. Tanpa rute, filter atau fitur ekspor baru. Lanjutkan tes terisolasi.
+
+- D · Dua tes baru semula menerima 401 dengan guard web. Setelah memakai Sanctum, SQLite terisolasi lulus 44 dari 48 (819 asersi, empat dilewati). MySQL 8.4.13 tmpfs alego-imp03a-f9b977a43792 di loopback 19363 lulus 5/5 (70 asersi), termasuk konkurensi. Label, port, UUID, hostname, pengguna dan schema kosong cocok sebelum migrasi. Container baru dihentikan. Lanjutkan validasi akhir dan sinkronisasi.
+
+- E · php -l 10 berkas, tsc --noEmit, ESLint dua berkas dan git diff --check lulus. Dua tes konkurensi Google tambahan dalam schema bersama c69f5d7697d7 menghasilkan satu sukses dan satu galat users_single_super_admin di fixture hybridAdmin sebelum operasi audit. Race hybrid lulus sendiri di 0c1078c4a86f (9 asersi). Jangan melonggarkan indeks atau menghapus akun untuk mengatasi fixture. Lanjutkan sinkronisasi dan hasil binding terpisah.
+
+- F · COMPLETED lokal. Binding Google lulus terpisah di b848122233d6 (25 asersi). Total tujuh tes MySQL unik lulus dalam eksekusi terisolasi. Keempat container alego-imp03a-* baru dihentikan, tmpfs lepas. API, database, MOD-21, matriks, gap, traceability dan handoff diselaraskan. QA browser belum dijalankan. Periksa sebagai Operator nama lama setelah perubahan peran, fallback Tidak tercatat, hasil dan UUID, lalu tolak akses non-Operator. Migrasi development dan produksi manual. IMP-02B belum dimulai.

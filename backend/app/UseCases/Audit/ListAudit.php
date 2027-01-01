@@ -3,7 +3,10 @@
 namespace App\UseCases\Audit;
 
 use App\Interfaces\AuditRepositoryInterface;
+use App\Models\User;
+use App\Services\AuditProperties;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 
 final class ListAudit
 {
@@ -119,12 +122,12 @@ final class ListAudit
         foreach ($fields as $key => $label) {
             $pair = [];
             foreach (['old', 'new'] as $side) {
-                $value = $values[$side][$key] ?? $properties[$side][$key] ?? null;
+                $value = $values[$side][$key] ?? null;
                 $pair[] = match ($key) {
-                    'role' => in_array($value, ['operator', 'employee', 'admin', 'super_admin'], true) ? str_replace('_', ' ', $value) : null,
+                    'role' => $value === null ? null : str_replace('_', ' ', $value),
                     'is_active' => is_bool($value) ? ($value ? 'Ya' : 'Tidak') : null,
                     'status' => is_string($value) ? (['todo'=>'Belum dimulai', 'in_progress'=>'Berjalan', 'completed'=>'Selesai'][$value] ?? null) : null,
-                    default => is_string($value) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $value) ? $value : null,
+                    default => $value,
                 };
             }
             if (! in_array(null, $pair, true) && $pair[0] !== $pair[1]) {
@@ -146,7 +149,7 @@ final class ListAudit
             }
             [$module,$summary] = $events[$row->event];
             $properties = json_decode($row->properties ?? '{}', true);
-            $properties = is_array($properties) ? $properties : [];
+            $properties = AuditProperties::safe(is_array($properties) ? $properties : []);
             if ($module === 'Tugas' && ($properties['subtask'] ?? false) === true) {
                 $summary = 'Subtugas · '.$summary;
             }
@@ -160,8 +163,8 @@ final class ListAudit
             }
             if (in_array($row->event, ['target.created', 'target.updated'], true)) {
                 foreach (['added' => 'anggota ditambahkan', 'removed' => 'anggota dilepas'] as $key => $text) {
-                    if (is_array($properties[$key] ?? null) && $properties[$key]) {
-                        $summary .= ' · '.count($properties[$key]).' '.$text;
+                    if (($properties[$key] ?? 0) > 0) {
+                        $summary .= ' · '.$properties[$key].' '.$text;
                     }
                 }
             }
@@ -177,7 +180,11 @@ final class ListAudit
             $items[] = ['id' => $row->id, 'event' => $row->event, 'module' => $module, 'summary' => $summary,
                 'subject_id' => is_scalar($subject) && preg_match('/^[1-9][0-9]{0,19}$/D', (string) $subject) ? (string) $subject : null,
                 'changes' => $this->changes($row->event, $properties),
-                'actor' => $row->name, 'role' => $row->role,
+                'actor_id' => $row->actor_id,
+                'actor' => $row->actor_name,
+                'role' => in_array($row->actor_role, User::ROLES, true) ? $row->actor_role : null,
+                'outcome' => in_array($row->outcome, ['success', 'failure'], true) ? $row->outcome : null,
+                'request_id' => Str::isUuid($row->request_id) ? $row->request_id : null,
                 'time' => CarbonImmutable::createFromTimestamp($row->occurred, 'Asia/Jakarta')->format('d/m/Y H:i:s')];
         }
 

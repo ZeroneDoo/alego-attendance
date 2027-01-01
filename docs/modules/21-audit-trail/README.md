@@ -19,7 +19,7 @@ AUD-FR-003 — Pencarian, filter tanggal, modul, pelaku dan tindakan, paginasi s
 
 ## Implementasi dan kontrak
 
-GET /api/audit-trail khusus Operator melalui [BFF](../../../frontend_v2/app/api/bff/audit-trail/route.ts). [AuditRequest](../../../backend/app/Http/Requests/AuditRequest.php) menerima page, search, action, date dan module. [AuditRepository](../../../backend/app/Repositories/AuditRepository.php) mengambil nama dan peran dari pengguna saat ini serta 15 baris per halaman. [ListAudit](../../../backend/app/UseCases/Audit/ListAudit.php) menghasilkan items, modules, actions, total dan last_page. [Pencatat](../../../backend/app/Services/ActivityLogService.php) menyimpan properti, IP dan user agent. Snapshot lengkap, retensi dan ekspor belum terbukti di jalur ini.
+GET /api/audit-trail khusus Operator melalui [BFF](../../../frontend_v2/app/api/bff/audit-trail/route.ts). [AuditRequest](../../../backend/app/Http/Requests/AuditRequest.php) menerima page, search, action, date dan module. [AuditRepository](../../../backend/app/Repositories/AuditRepository.php) mengambil ID, nama dan peran dari snapshot saat kejadian serta 15 baris per halaman. [ListAudit](../../../backend/app/UseCases/Audit/ListAudit.php) menghasilkan items, modules, actions, total dan last_page. [Pencatat](../../../backend/app/Services/ActivityLogService.php) menyimpan hasil, UUID permintaan, properti tersaring, IP bila relevan serta kategori browser dan perangkat sesuai informasi yang diterima server. AuditProperties menyaring ulang saat dibaca. Retensi dan ekspor tetap di IMP-03C.
 
 PROPOSED — Pertahankan respons daftar, tambah filter pelaku dan pembacaan detail tersanitasi. Batasi permintaan ekspor serta pengambilan hasil ke Operator. Jangan sediakan operasi edit atau hapus. Gunakan [sinyal privat](../../architecture/REALTIME.md) tanpa payload audit.
 
@@ -32,7 +32,7 @@ Dependensi MOD-01, MOD-02, MOD-22, MOD-24–27 dan modul penghasil kejadian.
 
 AUD-BR-003 — APPROVED. Pertahankan ID pelaku, nama dan peran saat kejadian, timestamp serta identitas historis relevan. Perubahan nama, peran, status atau arsip tidak boleh menulis ulang identitas lama. Status akun sekarang boleh ditampilkan terpisah.
 
-PROPOSED — Migrasi kompatibel menerima rekaman lama dengan snapshot kosong. Pertahankan referensi asli dan tampilkan keterangan data historis tidak tersedia. Jangan mengisi nama atau peran masa lalu dari akun saat ini. Bandingkan jumlah dan atribusi sebelum dan setelah migrasi.
+IMP-03A — Migrasi kompatibel menerima rekaman lama dengan snapshot kosong. Pertahankan referensi asli dan tampilkan keterangan data historis tidak tersedia. Jangan mengisi nama atau peran masa lalu dari akun saat ini. Bandingkan jumlah dan atribusi sebelum dan setelah migrasi.
 
 Lihat [GAP-21](../../development/IMPLEMENTATION_GAPS.md) dan [rute Laravel saat audit](../../../backend/routes/api.php).
 

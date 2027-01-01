@@ -141,3 +141,7 @@ Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit p
 ## GAP-02 setelah IMP-02A
 
 [Gerbang awal](../PROGRESS.md#imp-02a-final) lulus lokal. Mutasi CRM, koreksi dan izin oleh SA ditolak. A mengelola jadwal dan kalender. Akses teknis tidak membuka berkas bisnis. Pembatasan sementara tetap berlaku saat izin belum dapat dibuktikan. Uji ulang pengelolaan O di 01D, pemulihan pelanggan oleh pemilik di 11A, akses setelah alih target di 12A serta penghapusan karya E dengan alasan dan perlindungan bukti di 13B. Jangan membuka aksi melalui klien lama sebelum pemeriksaan server tersedia.
+
+## IMP-03A · GAP-21 dan GAP-031A
+
+[Bagian identitas audit](../PROGRESS.md#imp-03a-a) teruji lokal. Histori tanpa snapshot tetap tidak diketahui. Retensi, ekspor, cakupan kejadian dan pencabutan sesi tetap terbuka pada kartu masing-masing.

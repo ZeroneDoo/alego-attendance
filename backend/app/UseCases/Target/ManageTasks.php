@@ -115,8 +115,10 @@ class ManageTasks
                 $affected = $this->reconcile($target, $roots, $actor);
             }
             $target->saveOrFail();
-            if (! in_array($operation, ['update', 'assign', 'move'], true) || $links || $affected ||
-                array_diff_key($task->getChanges(), ['updated_at'=>true])) {
+            $logChange = $operation === 'move'
+                ? $previous !== $task->status || $affected
+                : !in_array($operation, ['update', 'assign'], true) || $links || array_diff_key($task->getChanges(), ['updated_at'=>true]);
+            if ($logChange) {
                 $this->audit->record('task.'.$operation, $task, $links + [
                     'target_id' => $target->id, 'revision' => $target->revision, 'subtask' => $task->parent_id !== null,
                     'previous_status' => $previous, 'previous_parent' => $originalParent, 'automatic' => $affected,
