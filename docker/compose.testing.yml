@@ -1,0 +1,29 @@
+name: alego-testing
+services:
+  db:
+    image: mysql:8.4
+    pull_policy: never
+    command: ["--port=19361"]
+    environment:
+      MYSQL_DATABASE: alego_testing
+      MYSQL_USER: alego_testing
+      MYSQL_PASSWORD_FILE: /run/secrets/user
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/root
+    secrets: [user, root]
+    networks: [loopback]
+    ports: ["127.0.0.1:19361:19361"]
+    volumes: ["mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "--protocol=tcp", "--port=19361", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+networks:
+  loopback: {}
+volumes:
+  mysql:
+secrets:
+  user:
+    file: ${LOCALAPPDATA:?}/alego-testing/user
+  root:
+    file: ${LOCALAPPDATA:?}/alego-testing/root

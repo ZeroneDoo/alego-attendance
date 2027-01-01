@@ -252,3 +252,7 @@ Satu koordinator uji per TC. Lakukan bagian relevan sejak fase sumber, ulangi sk
 | STO-TC-004 | IMP-22B |
 
 Rekonsiliasi DOC-05A menghasilkan 27 modul, 114 FR/BR (1 pertahankan, 45 lengkapi, 33 koreksi, 29 bangun, 5 verifikasi, 1 tunda), P0/P1/P2/P3 sebanyak 15/51/43/4 ditambah satu ditahan. Ada 57 TC, 33 berkas definisi tes dan 35 gap termasuk UI serta agenda.
+
+## Bukti lokal IMP-00B
+
+[Latihan sintetis](../PROGRESS.md#imp-00b-local) lulus tiga tingkat pemeriksaan satu kali untuk GAP-26, BKP-BR-001 dan BKP-FR-003. Cakupan jadwal, rotasi, penyimpanan remote dan pemulihan terintegrasi tetap terbuka untuk IMP-21. Status audit historis dipertahankan.
