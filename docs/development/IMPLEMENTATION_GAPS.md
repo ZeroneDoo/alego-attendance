@@ -133,3 +133,7 @@ Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit p
 ## GAP-01 setelah IMP-01A
 
 [Verifikasi lokal](../PROGRESS.md#imp-01a-identity) menutup bagian pemetaan identitas backend. Profil A lama dipertahankan sebagai sejarah dan dikeluarkan dari pengelolaan E. A lama dengan arsip tertahan untuk peninjauan. Risiko transisi berupa akun A yang tidak lagi tampil di daftar karyawan. Pengelolaan A/O terpisah belum tersedia. GAP tetap terbuka untuk proteksi SA dan sesi 01B serta pengelolaan dan pemulihan 01D.
+
+## GAP-01 setelah IMP-01B
+
+[Proteksi siklus akun](../PROGRESS.md#imp-01b-lifecycle) lulus untuk lingkup backend dan DB lokal. Migrasi wajib sebelum mengandalkan proteksi SQL. Tahan instalasi lama berisi akun tanpa tepat satu identitas SA kanonis. Jangan memilih atau menggabungkan akun secara otomatis. GAP tetap terbuka untuk sesi lintas kanal 02B dan pengelolaan akun 01D.

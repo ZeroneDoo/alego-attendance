@@ -32,7 +32,8 @@ class AccountTest extends IdentityTestCase
         $path='/api/audit-trail';
         foreach (['admin','employee','super_admin'] as $role) {
             auth()->forgetGuards();
-            $this->withToken($this->account($role)->createToken('test')->plainTextToken)->getJson($path)->assertForbidden();
+            $actor = $role === 'super_admin' ? $sa : $this->account($role);
+            $this->withToken($actor->createToken('test')->plainTextToken)->getJson($path)->assertForbidden();
         }
         auth()->forgetGuards();
         $op=$this->account('operator');
@@ -115,7 +116,8 @@ class AccountTest extends IdentityTestCase
         $this->assertSame($data['id'], $owner->fresh()->employee->id);
         foreach (User::ROLES as $role) {
             auth()->forgetGuards();
-            $this->withToken($this->account($role)->createToken('test')->plainTextToken);
+            $actor = $role === 'super_admin' ? $sa : $this->account($role);
+            $this->withToken($actor->createToken('test')->plainTextToken);
             $this->getJson('/api/accounts')->assertNotFound();
             $this->postJson('/api/accounts', $employee)->assertNotFound();
             $this->postJson('/api/accounts/1/role', ['role' => 'super_admin'])->assertNotFound();
@@ -225,10 +227,96 @@ class AccountTest extends IdentityTestCase
         $this->getJson('/api/employees')->assertForbidden();
     }
 
+    public function test_super_admin_cannot_be_duplicated_demoted_disabled_or_deleted(): void
+    {
+        $admin = $this->account('super_admin');
+        $other = $this->account('admin');
+        $this->withToken($admin->createToken('test')->plainTextToken)
+            ->postJson('/api/accounts/'.$admin->id.'/deactivate')->assertNotFound();
+        foreach ([
+            fn () => $this->account('super_admin'),
+            fn () => User::whereKey($other->id)->update(['role' => 'super_admin']),
+            fn () => User::whereKey($admin->id)->update(['role' => 'admin']),
+            fn () => User::whereKey($admin->id)->update(['is_active' => false]),
+            fn () => User::whereKey($admin->id)->delete(),
+        ] as $attempt) {
+            try {
+                $attempt();
+                $this->fail('Expected Super Admin protection');
+            } catch (\Illuminate\Database\QueryException $e) {
+                $this->assertTrue($e instanceof \Illuminate\Database\UniqueConstraintViolationException
+                    || str_contains($e->getMessage(), 'Protected Super Admin'));
+            }
+        }
+        $this->assertSame($admin->id, User::whereRole('super_admin')->sole()->id);
+        $this->assertTrue($admin->fresh()->is_active);
+    }
+
+    public function test_deactivation_revokes_both_devices_and_preserves_history(): void
+    {
+        $actor = $this->account('admin');
+        $fields = $this->fields();
+        $profile = $this->withToken($actor->createToken('test')->plainTextToken)
+            ->postJson('/api/employees', $fields)->assertCreated()->json('data');
+        $user = User::findOrFail($profile['user_id']);
+        $user->update(['password' => $password = bin2hex(random_bytes(16))]);
+        $credentials = ['email' => $user->email, 'password' => $password];
+        $devices = [];
+        for ($i = 0; $i < 2; $i++) {
+            $sid = $this->postJson('/api/auth/login', $credentials)->assertOk()->json('data.sid');
+            $devices[$sid] = $this->postJson('/api/internal/auth/session', compact('sid'))->assertOk()->json('data.token');
+        }
+        $this->assertSame(2, $user->tokens()->count());
+        $this->patchJson('/api/employees/'.$profile['id'], ['is_active' => false] + $fields)->assertOk();
+        $this->assertFalse($user->fresh()->is_active);
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertSame($profile['id'], $user->fresh()->employee->id);
+        $this->assertDatabaseHas('activity_logs', ['subject_id' => $user->id, 'event' => 'auth.revoked']);
+        foreach ($devices as $sid => $token) {
+            auth()->forgetGuards();
+            $this->postJson('/api/internal/auth/session', compact('sid'))->assertUnauthorized();
+            $this->withToken($token)->getJson('/api/auth/me')->assertUnauthorized();
+        }
+        auth()->forgetGuards();
+        $this->postJson('/api/auth/login', $credentials)->assertUnauthorized();
+        $this->withToken($user->createToken('test')->plainTextToken)->getJson('/api/auth/me')->assertUnauthorized();
+    }
+
+    public function test_migration_holds_ambiguous_legacy_accounts_without_rewriting_them(): void
+    {
+        if ($this->mysql) {
+            $this->markTestSkipped('Legacy schema rehearsal requires an isolated in-memory database.');
+        }
+        $migration = require database_path('migrations/2026_12_28_000001_protect_super_admin.php');
+        $migration->down();
+        $this->account('admin');
+        foreach ([0, 2] as $count) {
+            if ($count) {
+                $this->account('super_admin');
+                $this->account('super_admin');
+            }
+            $before = User::orderBy('id')->pluck('role', 'id')->all();
+            try {
+                $migration->up();
+                $this->fail('An ambiguous installation must require review');
+            } catch (\RuntimeException $error) {
+                $this->assertStringContainsString('Review existing Super Admin', $error->getMessage());
+            }
+            $this->assertSame($before, User::orderBy('id')->pluck('role', 'id')->all());
+        }
+    }
+
     public function test_recovery(): void
     {
+        if ($this->mysql) {
+            $this->markTestSkipped('Legacy schema rehearsal requires an isolated in-memory database.');
+        }
+        $migration = require database_path('migrations/2026_12_28_000001_protect_super_admin.php');
+        $migration->down();
+        $legacy = $this->account('super_admin', false);
+        $migration->up();
         foreach (['employee', 'super_admin'] as $role) {
-            $user = $this->account($role, false);
+            $user = $role === 'super_admin' ? $legacy : $this->account($role, false);
             $this->artisan('alego:recover-super-admin', ['id' => $user->id])->expectsQuestion('Email Super Admin', $user->email)
                 ->expectsConfirmation("Aktifkan kembali Super Admin #$user->id dan cabut sesi lama?", 'yes')->assertExitCode($role === 'employee' ? 1 : 0);
             $this->assertSame($role === 'super_admin', $user->fresh()->is_active);
@@ -265,11 +353,10 @@ class AccountTest extends IdentityTestCase
         if (! $this->mysql) {
             $this->markTestSkipped('MySQL only');
         }
-        $admins = [$this->account('super_admin'), $this->account('super_admin')];
         $barrier = sys_get_temp_dir().'/accounts-'.bin2hex(random_bytes(10));
         mkdir($barrier);
-        foreach ($admins as $i => $actor) {
-            $worker = new Process([PHP_BINARY, base_path('tests/Support/account-worker.php'), $i, $barrier, $admins[1 - $i]->id], base_path(), ['AUTH_MODE' => config('identity.mode'), 'TEST_BEARER' => $actor->createToken('test')->plainTextToken]);
+        foreach ([0, 1] as $i) {
+            $worker = new Process([PHP_BINARY, base_path('tests/Support/account-worker.php'), $i, $barrier, bin2hex(random_bytes(10)).'@example.test'], base_path());
             $worker->start();
             $workers[] = $worker;
         }
@@ -278,7 +365,7 @@ class AccountTest extends IdentityTestCase
             $statuses[] = (int) $worker->getOutput();
         }
         sort($statuses);
-        $this->assertSame([404, 404], $statuses);
-        $this->assertSame(2,User::whereKey(array_column($admins,'id'))->where('is_active',true)->count());
+        $this->assertSame([201, 409], $statuses);
+        $this->assertTrue(User::whereRole('super_admin')->sole()->is_active);
     }
 }

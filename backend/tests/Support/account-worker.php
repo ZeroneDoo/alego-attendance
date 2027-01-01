@@ -13,7 +13,7 @@ $kernel = $app->make(Kernel::class);
 [, $worker,$barrier,$id] = $argv;
 $division = $argv[4] ?? null;
 DB::connection()->beforeExecuting(function (string $sql) use ($worker, $barrier, $division) {
-    if (! str_contains($sql, $division ? 'for update' : 'account_locks')) {
+    if (! str_contains($sql, $division ? 'for update' : 'insert into `users`')) {
         return;
     }
     touch($barrier.'/'.$worker);
@@ -25,6 +25,15 @@ DB::connection()->beforeExecuting(function (string $sql) use ($worker, $barrier,
         usleep(10000);
     }
 });
-$fields = $division ? ['division_id' => $division, 'email' => $id, 'name' => 'QA', 'role' => 'employee', 'position' => 'QA', 'join_date' => '2026-01-01'] : [];
-$request = Request::create($division ? '/api/employees' : '/api/accounts/'.$id.'/deactivate', 'POST', $fields, [], [], ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.getenv('TEST_BEARER')]);
+if (!$division) {
+    try {
+        App\Models\User::create(['email' => $id, 'name' => 'QA', 'role' => 'super_admin', 'is_active' => true]);
+        echo 201;
+    } catch (Illuminate\Database\UniqueConstraintViolationException) {
+        echo 409;
+    }
+    exit;
+}
+$fields = ['division_id' => $division, 'email' => $id, 'name' => 'QA', 'role' => 'employee', 'position' => 'QA', 'join_date' => '2026-01-01'];
+$request = Request::create('/api/employees', 'POST', $fields, [], [], ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.getenv('TEST_BEARER')]);
 echo $kernel->handle($request)->getStatusCode();

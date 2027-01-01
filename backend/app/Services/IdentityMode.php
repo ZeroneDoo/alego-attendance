@@ -62,6 +62,10 @@ final class IdentityMode
 
     public static function accepts($token): bool
     {
+        if (!$token->tokenable?->is_active) {
+            return false;
+        }
+
         if (self::hybrid()) {
             return $token->expires_at && $token->session_hash && $token->tokenable
                 && $token->name === 'hybrid:'.self::method($token->tokenable->role)

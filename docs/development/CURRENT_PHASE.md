@@ -2,8 +2,8 @@
 
 **IMP-01 · Identitas akun**
 
-IMP-01A · Identitas akun · **COMPLETED**
+IMP-01B · Proteksi siklus akun · **COMPLETED**
 
-- [Checkpoint dan handoff](../PROGRESS.md#imp-01a-identity) mencatat pemisahan backend, kompatibilitas profil lama serta hasil SQLite dan MySQL. Tidak ada fase aktif.
-- [Jejak](PHASE_TRACEABILITY.md) AUTH-FR-001 dan GAP-01 masih terbuka untuk pekerjaan lanjutan. Pengaman tes hanya mencakup AccountTest, GoogleTest dan worker keduanya.
-- Kandidat berikut IMP-01B menunggu instruksi tersendiri. Periksa AUTH-BR-001, AUTH-TC-001 dan bootstrap sebelum perubahan. Jangan menjalankan migrasi development atau produksi.
+- [Checkpoint dan handoff](../PROGRESS.md#imp-01b-lifecycle) mencatat pengujian AUTH-BR-001, GAP-01 dan regresi 01A. Tidak ada subfase aktif.
+- [Migrasi users](../architecture/DATABASE.md) belum diterapkan ke development atau produksi. Tinjau identitas lama sebelum migrasi manual. Isolasi otomatis hanya untuk tes identitas dan worker terkait.
+- Kandidat berikut [IMP-02A · Batas izin awal](IMPLEMENTATION_PHASES.md), RBAC-FR-001, RBAC-BR-001, RBAC-TC-001 dan GAP-02. Tunggu instruksi baru untuk otorisasi per objek serta menu dan aksi per peran.

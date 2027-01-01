@@ -44,3 +44,7 @@ Pencabutan sesi lintas perangkat mengikuti [PRF-BR-003](../23-profile-preference
 ## Implementasi IMP-01A
 
 Pemetaan hybrid tetap SA dengan kredensial dan A/O/E dengan Google. Akun A/O dapat masuk tanpa Employee. Tolak pencocokan email ambigu, pertahankan ID dan subject. E tanpa profil lengkap tetap mendapat status profil belum siap dan akses operasional dibatasi. [Hasil pengujian](../../PROGRESS.md#imp-01a-identity) belum mencakup fitur pemulihan 01D.
+
+## Implementasi IMP-01B
+
+Bootstrap tetap membuat SA pada instalasi baru. [Migrasi](../../../backend/database/migrations/2026_12_28_000001_protect_super_admin.php) mengizinkan tabel kosong sebelum bootstrap, membatasi SA ke satu baris dan melindungi ID, peran, status aktif serta keberadaannya. Pemulihan SA lama yang nonaktif tetap melalui prosedur CLI terotorisasi. Saat pengelola menonaktifkan E, pembaruan akun mencabut seluruh token. Pemeriksaan Sanctum juga menolak akun nonaktif. [Batas bukti lokal](../../PROGRESS.md#imp-01b-lifecycle).

@@ -318,7 +318,8 @@ class GoogleTest extends IdentityTestCase
         $claims=$this->claims($admin);
         $sid=$this->exchange($claims)->assertOk()->json('data.sid');
         $bearer=$this->postJson(self::SESSION,compact('sid'))->json('data.token');
-        [$root]=$this->hybridAdmin();
+        config(['identity.mode'=>'hybrid']);
+        $this->withHeader('X-Alego-Mode','hybrid');
         $this->postJson(self::SESSION,compact('sid'))->assertUnauthorized();
         $this->withToken($bearer)->getJson('/api/auth/me')->assertUnauthorized();
         $this->exchange(['sub'=>$claims['sub']]+$this->claims($admin))->assertUnauthorized();
@@ -333,10 +334,9 @@ class GoogleTest extends IdentityTestCase
 
     public function test_hybrid_password_lifecycle(): void
     {
-        [$admin,$pass,$token]=$this->hybridAdmin();
+        [$user]=$this->hybridAdmin();
         $email=bin2hex(random_bytes(8)).'@example.test';
         $this->postJson('/api/accounts',['name'=>'Synthetic','role'=>'super_admin','email'=>$email])->assertNotFound();
-        $user=$this->account('super_admin');
         $email=$user->email;
         $temp=app(\App\UseCases\Account\ManageAccounts::class)->recover($user->id,$email,'test',null,true);
         $user->refresh();
@@ -364,8 +364,7 @@ class GoogleTest extends IdentityTestCase
 
     public function test_hybrid_emergency_recovery(): void
     {
-        $this->hybridAdmin();
-        $u=$this->account('super_admin');
+        [$u]=$this->hybridAdmin();
         $u->update(['google_subject'=>bin2hex(random_bytes(10))]);
         $plain=app(\App\UseCases\Account\ManageAccounts::class)->recover($u->id,$u->email,'test',null,true);
         $this->assertTrue($u->fresh()->must_change_password && !$u->fresh()->google_subject && !$u->tokens()->exists());
@@ -492,7 +491,8 @@ class GoogleTest extends IdentityTestCase
             $this->postJson('/api/auth/password',['current_password'=>$old,'password'=>$new,'password_confirmation'=>$new])->assertOk();
             $this->assertSame(0,$admin->tokens()->count());
             $this->assertTrue(password_verify($new,$admin->fresh()->password));
-            $admin->update(['role'=>'admin','is_active'=>false,'google_subject'=>bin2hex(random_bytes(20))]);
+            $env->clear('ALEGO_BOOTSTRAP_EMAIL');
+            $env->set('ALEGO_BOOTSTRAP_EMAIL', 'conflict@example.test');
             $snapshot=$admin->fresh()->getAttributes();
             try {
                 $this->seed(\Database\Seeders\DatabaseSeeder::class);

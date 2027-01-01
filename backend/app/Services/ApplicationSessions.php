@@ -32,8 +32,7 @@ final class ApplicationSessions
     public function resolve(string $sid): array
     {
         $grant = PersonalAccessToken::where('session_hash', hash('sha256', $sid))->where('expires_at', '>', now())->first();
-        abort_unless($grant && $grant->tokenable?->is_active, 401);
-        abort_unless(IdentityMode::accepts($grant), 401);
+        abort_unless($grant && IdentityMode::accepts($grant), 401);
 
         return ['token' => Crypt::decryptString($grant->encrypted_token), 'expires' => $grant->expires_at->timestamp];
     }

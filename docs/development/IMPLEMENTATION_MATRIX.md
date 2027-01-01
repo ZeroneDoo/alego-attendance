@@ -364,3 +364,7 @@ Tes terkait [AttendanceTest.php](../../backend/tests/Feature/AttendanceTest.php)
 ## Delta IMP-01A
 
 AUTH-FR-001 · GAP-01 · [Bukti backend dan pengujian](../PROGRESS.md#imp-01a-identity). A baru tanpa Employee, O tetap teknis, E bersama profil dan SA tetap lewat bootstrap. Email ambigu ditolak. Tidak perlu DDL. Kolom audit awal dipertahankan. Formulir A/O, sandi opsional E dan pemulihan belum selesai.
+
+## Delta IMP-01B
+
+AUTH-BR-001 · GAP-01 · [Bukti lokal](../PROGRESS.md#imp-01b-lifecycle). Indeks unik dan trigger users melindungi SA setelah bootstrap. IdentityMode menolak token akun nonaktif termasuk mode lama. Pencabutan lewat pembaruan profil teruji pada dua sesi. Validasi lintas kanal masih milik 02B.
