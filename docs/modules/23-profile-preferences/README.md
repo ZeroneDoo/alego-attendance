@@ -34,3 +34,19 @@ PROPOSED — Pembacaan profil pribadi, perubahan terbatas telepon dan avatar, da
 Dependensi MOD-01–03, MOD-20 dan MOD-21. NEEDS_CLARIFICATION untuk pemetaan sesi lama yang belum memiliki informasi perangkat.
 
 Lihat [GAP-23](../../development/IMPLEMENTATION_GAPS.md) dan [rute Laravel saat audit](../../../backend/routes/api.php).
+
+## DOC-03.1 · Pencabutan sesi APPROVED
+
+PRF-BR-003 — Server memutuskan akses. Terapkan cakupan berikut pada semua jalur.
+
+| Kejadian | Sesi yang dicabut |
+|---|---|
+| Keluar biasa | Hanya sesi kini |
+| Keluar perangkat lain | Semua kecuali sesi kini yang terverifikasi |
+| Ubah sandi mandiri | Verifikasi kredensial saat ini. Cabut sesi lain, jaga sesi terverifikasi bila sesuai |
+| Reset administratif, perubahan peran, deaktivasi atau arsip | Seluruh sesi |
+| [Operator](../24-application-usage/README.md) | Tepat satu sesi yang dipilih dan diizinkan. Alasan, konfirmasi dan audit wajib. Lindungi SA tunggal |
+
+Periksa sesi NextAuth, token Sanctum dan izin BFF, putus akses WebSocket dan cabut subscription Push yang terkait. Bersihkan cache akun pada klien terdampak. Perangkat offline harus memvalidasi ulang sebelum menampilkan data atau mengirim permintaan saat tersambung. Jangan mengandalkan kedaluwarsa JWT atau penerimaan event.
+
+PRF-TC-004 — Cabut satu dari dua perangkat saat offline, sambungkan ulang dan uji REST, kanal serta Push ditolak. Perangkat lain tetap aktif. Ulangi setelah reset administratif dan pastikan keduanya ditolak.

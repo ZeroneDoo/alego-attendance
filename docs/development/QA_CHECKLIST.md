@@ -38,3 +38,13 @@ NOT_VERIFIED. Daftar ini melengkapi TC di [modul](../README.md). Tidak dijalanka
 - [ ] Audit. Tolak peran non-O, periksa snapshot dan sanitasi, retensi tanpa hapus manual, ekspor CSV dan Excel serta indikator realtime tanpa pergantian halaman.
 - [ ] Rekap. Bandingkan seluruh hasil dengan pratinjau, periode maksimal, konteks historis, libur kosong, durasi dan jam pulang hilang. Uji retry worker, hak unduh dan kedaluwarsa menurut [retensi](../shared/FILE_STORAGE.md).
 - [ ] Profil. Uji avatar rusak atau diganti, login Google, pembatasan nama, sandi dan pencabutan akses API, kanal serta Push. Ulangi QA Safari di atas.
+
+## DOC-04 · Skenario NOT_VERIFIED
+
+- [ ] Safari macOS dan iOS. Buka Sheet detail lalu dropdown di Sheet dan di Dialog bertingkat, pilih dengan pointer, keyboard dan sentuhan. X serta Escape menutup lapisan teratas sesuai izin. Cek pemulihan fokus dan interaksi latar setelah semua ditutup. Ulangi buka dan tutup.
+- [ ] iPhone dan iPad. Isi alasan dalam AlertDialog dengan keyboard virtual terbuka. Uji gulir isi tanpa menggeser header atau footer, perubahan orientasi, tinggi viewport dinamis, safe area, fokus dan konfirmasi tunggal. Monitoring runtime tidak menggantikan uji ini.
+- [ ] Bandingkan empat peran untuk setiap endpoint teknis dan tautan privat. Uji pencabutan satu sesi offline, perlindungan SA, akun arsip, perubahan peran dan snapshot tanpa identitas rekaan.
+- [ ] Bandingkan monitoring, pengingat, dashboard dan ekspor pada libur, izin, nonaktif dan batas 04.00. Uji legenda serta riwayat privat. Pastikan 4/5 tugas dan capaian 6/10 tetap 80% dan 60%.
+- [ ] Uji presence multikoneksi tanpa noise, kegagalan agregasi, fingerprint tersanitasi dan kejadian berulang. Pastikan kolektor tidak memuat aplikasi lain, tidak ada retry massal dan pengumuman maintenance tidak mengaktifkan mode otomatis.
+- [ ] Di simulasi terisolasi uji backup Partial, verifikasi gagal, kunci terpisah, rotasi terlindungi, pemulihan tanpa pengiriman nyata dan sesi lama tetap tercabut. Catat RPO/RTO tanpa mengasumsikan sukses.
+- [ ] Uji batch arsip terputus, pemulihan foto dengan izin berubah, backup kedaluwarsa saat arsip masih wajib, orphan yang mendapat referensi baru dan tekanan disk 95%. Lindungi bukti terakhir dan transaksi. Periksa kualitas foto baru Android serta iPhone tanpa mengubah foto lama.

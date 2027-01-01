@@ -30,7 +30,10 @@ A = Admin, SA = Super Admin, E = Employee, O = Operator. Seluruh jadwal memakai 
 | Agenda dibuat, berubah atau pengingat | A dan SA yang relevan dengan agenda, termasuk pengingat besok dan hari ini |
 | Pemberitahuan manajemen penting | A atau SA sesuai kewenangan atas peristiwa |
 | Ekspor rekap selesai | Pemohon A atau SA yang masih berhak, satu kali saat berkas siap |
-| Peringatan teknis | O saja |
+| Gangguan, kegagalan agregasi, queue, backup parsial atau gagal, integritas dan kapasitas | O saja, deduplikasi per insiden |
+| Pengumuman maintenance | Pengguna aktif terdampak termasuk O, banner dan kotak masuk, Push hanya jika berizin |
+| Permintaan pemulihan foto | O saat masuk. Pemohon A atau SA berizin saat berhasil, ditolak atau gagal. Tanpa foto atau data privat |
+| Pencabutan sesi terpilih | Pemilik akun melalui jalur yang masih sah sesuai kebijakan akun, tanpa mengaktifkan sesi kembali |
 
 NTF-BR-001 — Periksa relevansi sebelum pengiriman. Lewati akun nonaktif, objek arsip, jadwal tertangguh, acara batal, pekerjaan selesai, kewajiban terpenuhi atau dikecualikan, penerima tanpa hak, duplikat dan aksi sendiri yang tidak relevan. Setelah pengingat lewat tenggat yang berlaku, lanjutkan melalui perhatian dasbor tanpa pengulangan tak terbatas.
 
@@ -52,6 +55,6 @@ Pratinjau ringkas desktop, panel seluler aman dengan gulir mandiri. Skeleton saa
 - NTF-TC-002 — Kirim ulang event yang sama, selesaikan tugas sebelum H+1, arsipkan target dan cabut anggota. Tidak ada duplikat, pengingat usang atau kebocoran detail.
 - NTF-TC-003 — Tolak Push, kotak masuk tetap berfungsi. Uji pergantian akun dan agenda tanpa penerima E atau O.
 
-Dependensi MOD-01, MOD-05–10, MOD-14–17, MOD-19, MOD-22–25. NEEDS_CLARIFICATION untuk jam pengiriman pengingat berbasis hari dan daftar spesifik peristiwa manajemen penting.
+Dependensi MOD-01, MOD-05–10, MOD-14–17, MOD-19, MOD-22–27 dan agenda perusahaan. NEEDS_CLARIFICATION untuk jam pengiriman pengingat berbasis hari dan daftar spesifik peristiwa manajemen penting.
 
 Lihat [GAP-20](../../development/IMPLEMENTATION_GAPS.md) dan [rute Laravel saat audit](../../../backend/routes/api.php).

@@ -24,4 +24,4 @@ flowchart TD
 
 Batasi pekerjaan paralel menurut [kapasitas terukur](QUEUE_SCHEDULER.md). Ambang ukuran masih PROPOSED berdasarkan jumlah data, foto, memori dan waktu proses, tanpa angka tetap. Proses dalam bagian terurut stabil. Strategi konsistensi ketika data berubah antara pratinjau dan eksekusi perlu diputuskan. Cegah retry ganda memublikasikan dua hasil. Perlakukan teks pengguna sebagai teks, sanitasi HTML, bedakan nilai tanggal dari teks, pastikan nama lembar unik dan valid.
 
-Tolak URL publik permanen. Periksa sesi, hak atas hasil dan [masa berlaku](../shared/FILE_STORAGE.md) saat unduh walaupun pembersihan terjadwal terlambat. Pertahankan riwayat aman tanpa menyimpan isi laporan dalam log. Cakupan riwayat antar-Admin masih NEEDS_CLARIFICATION.
+Tolak URL publik permanen. Periksa sesi, hak atas hasil dan [masa berlaku](../shared/FILE_STORAGE.md) saat unduh walaupun pembersihan terjadwal terlambat. Pertahankan riwayat aman tanpa menyimpan isi laporan dalam log. Batasi hasil dan riwayat pada pemohon yang masih berwenang sesuai [RCP-BR-004](../modules/22-recap-export/README.md).

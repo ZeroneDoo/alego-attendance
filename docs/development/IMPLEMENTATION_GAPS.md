@@ -67,3 +67,63 @@ Keputusan bisnis APPROVED kecuali bagian yang ditandai lain. Pengujian NOT_VERIF
 | GAP-22 · RCP-FR-001–003, RCP-BR-001–002 | NOT_IMPLEMENTED untuk [rekap terpadu](../modules/22-recap-export/README.md). Rute daftar tersedia | Menu bersama, opsi dan riwayat | Generator, worker, data historis dan berkas privat kedaluwarsa | MOD-03–10, MOD-20–21. Risiko salah hitung dan akses berkas | P1 |
 | GAP-23 · PRF-FR-001–004, PRF-BR-001–002 | PARTIAL. [Topbar](../../frontend_v2/components/layout/topbar.tsx) dan perubahan sandi SA tersedia | Profil mandiri, avatar manual, perangkat dan Push | Petakan sesi dan cabut akses terkait, verifikasi penyimpanan avatar | MOD-01–03, MOD-20. Sesi tertinggal | P0 |
 | GAP-RT-01 · NTF-BR-002, PRF-FR-003 | [Compose](../../docker-compose.yml) memuat scheduler tanpa layanan Reverb dan worker tersendiri | Rekonsiliasi event, pemulihan koneksi dan PWA opsional | Otorisasi kanal privat, queue database, kedaluwarsa subscription dan kapasitas VPS | MOD-15, MOD-19–23. Konflik revisi dan beban VPS | P1 |
+
+## DOC-03.1 dan DOC-04
+
+Keputusan bisnis APPROVED, pengujian NOT_VERIFIED. Dampak serta prioritas teknis PROPOSED. Bukti rinci ada di tiap modul.
+
+| Gap | Saat audit | Target dan dampak | Risiko dan ketergantungan | Prioritas |
+|---|---|---|---|---|
+| GAP-031A · AUD-BR-003, PRF-BR-003 | PARTIAL. [Identitas saat baca](../../backend/app/Repositories/AuditRepository.php), JWT dan [token](../../backend/app/Services/ApplicationSessions.php) | Pisahkan snapshot lama dan status kini. Periksa pencabutan BFF, kanal, Push dan cache lintas perangkat | MOD-01, MOD-21, MOD-23. Salah atribusi atau sesi hidup kembali | P0 |
+| GAP-031B · RCP-BR-003, RCP-BR-004 | PARTIAL untuk data sumber. [Laporan](../../backend/app/UseCases/DailyReport/DailyReportUseCase.php) masih memakai gerbang kirim dan edit bersama | Samakan kewajiban lintas libur dan tengah malam, legenda, riwayat milik pemohon serta retensi | MOD-06–10, MOD-20, MOD-22. Salah rekap atau akses silang | P0 |
+| GAP-031C · CUS-BR-005, TGT-BR-002 | PARTIAL. [Progres](../../backend/app/UseCases/Target/GetTargetProgressUseCase.php) menghitung kontribusi anak. Pelanggan masih berbasis pembuat | Server hanya menghitung tugas utama selesai, pertahankan progres anak di kartu dan pemilik sah terakhir saat pemulihan | MOD-03, MOD-13–16. Hak berpindah keliru atau revisi tertimpa | P0 |
+| GAP-24 · [USG-BR-001](../modules/24-application-usage/README.md), USG-BR-002 | PARTIAL. Agregat kunjungan dan sesi tersedia | Presence per perangkat, durasi estimasi, kontrol satu sesi, agregasi dan retensi bertingkat | MOD-23, realtime. Salah hitung dan kebocoran aktivitas | P1 |
+| GAP-25 · [OPS-FR-001](../modules/25-error-logs-system-health/README.md) sampai OPS-FR-006 | PARTIAL. Metrik rute dan probe terbatas | Kelompok galat aman, histori, kolektor terbatas, observasi antrean serta mode manual dengan akses darurat | MOD-20–21, kapasitas VPS. Risiko rahasia bocor atau terkunci | P0 |
+| GAP-26 · [BKP-FR-001](../modules/26-backup-recovery/README.md) sampai BKP-FR-004 | NOT_IMPLEMENTED untuk pengelolaan terpadu. Ada petunjuk manual | Layanan tujuan terisolasi, enkripsi, verifikasi berjenjang dan latihan restore | MOD-25, MOD-27. Risiko Partial dilaporkan sukses atau sesi lama kembali | P0 |
+| GAP-27 · [STO-FR-003](../modules/27-storage-management/README.md), STO-BR-002, STO-FR-004 | PARTIAL. Foto JPEG privat, tanpa bukti alur arsip terpadu | WebP baru, inventaris, dry-run, pemulihan, karantina dan arsip independen per objek | MOD-07–09, MOD-16, MOD-26. Hilangnya bukti atau akses isi tanpa izin | P0 |
+
+## DOC-05A · Indeks pemilik kanonis
+
+Gunakan tabel ini untuk status audit terkini, sedangkan uraian sebelumnya menyimpan konteks historis. Satu ID gap dapat mencakup beberapa kebutuhan. Untuk setiap baris, gabungkan ID kebutuhan dengan kolom bukti, target, dependensi, dampak dan tindakan pada [matriks](IMPLEMENTATION_MATRIX.md), serta skenario pada [peta tes](TEST_COVERAGE_MATRIX.md). Risiko L/M/H mengikuti [audit data](DATA_COMPATIBILITY_AUDIT.md). Ringkasan gap mengambil prioritas dan risiko tertinggi anggotanya. Sinyal M konflik langsung didahulukan, lalu V perlu verifikasi, N belum ditemukan, P parsial dan H ditahan. Seluruh pengujian NOT_VERIFIED. Penanda kelas tidak menyatakan kesiapan rilis.
+
+| Pemilik | ID tetap | Referensi kebutuhan | Fokus remediasi | Sinyal | Prioritas | Migrasi |
+|---|---|---|---|---|---|---|
+| 01 | GAP-01 | AUTH-FR-001, AUTH-BR-001 | Identitas dan pengelolaan akun terpisah | M | P0 | H |
+| 02 | GAP-02 | RBAC-FR-001, RBAC-BR-001 | Izin per objek di UI dan server | M | P0 | M |
+| 03 | GAP-03 | EMP-FR-001, EMP-BR-001 | Masa kerja, foto dan histori akun | P | P1 | H |
+| 04 | GAP-04 | DIV-FR-001, DIV-BR-001 | Transfer dan arsip divisi | M | P1 | H |
+| 05 | GAP-05 | CFG-FR-001, CFG-BR-001 | Identitas perusahaan dan hak jadwal | M | P1 | H |
+| 06 | GAP-06 | CAL-FR-001, CAL-BR-001 | Kalender dan kewajiban efektif | M | P1 | H |
+| 07 | GAP-07 | ATT-FR-001, ATT-BR-001, DSH-BR-002 | Checkout tanggal asal dan laporan prasyarat | M | P0 | H |
+| 08 | GAP-08 | COR-FR-001, COR-BR-001 | Koreksi A beralasan dan histori privat | M | P0 | H |
+| 09 | GAP-09 | LEV-FR-001, LEV-BR-001 | Pengajuan E dan keputusan A | M | P1 | H |
+| 10 | GAP-10 | RPT-FR-001, RPT-BR-001 | Kirim, edit dan buka ulang terpisah | M | P1 | H |
+| 11 | GAP-11 | PERF-FR-001 | Tahan evaluasi dan peringkat | H | – | L |
+| 12 | GAP-12 | CAT-FR-001, CAT-BR-001 | Transfer pelanggan saat arsip kategori | M | P1 | H |
+| 13 | GAP-13 | CUS-FR-001, CUS-FR-002, CUS-BR-002, CUS-BR-003 | PIC, duplikasi dan status relasi | M | P2 | H |
+| 14 | GAP-14 | TGT-FR-001, TGT-FR-002, TGT-BR-001, TGT-BR-002, TGT-BR-003, TGT-BR-005 | Rasio akar dan angka capaian | M | P1 | H |
+| 15 | GAP-15 | TSK-FR-001, TSK-FR-002, TSK-BR-001, TSK-BR-003 | Izin tugas, alternatif indikator dan bukti | M | P0 | H |
+| 16 | GAP-16 | ACT-FR-001, ACT-FR-002, ACT-BR-001 | Penulis, tipe dan waktu aktivitas | M | P2 | M |
+| 17 | GAP-17 | FLW-FR-001, FLW-BR-001, FLW-BR-002 | Jadwal berstatus serta hasil baru | M | P2 | M |
+| 18 | GAP-18 | ANA-FR-001, ANA-FR-002, ANA-BR-001, ANA-BR-003, DSH-FR-002 | Filter dan ringkasan operasional | P | P2 | M |
+| 19 | GAP-19 | DSH-FR-001, DSH-FR-003, DSH-BR-001 | Panel per peran dan shortcut | P | P2 | M |
+| 20 | GAP-20 | FLW-FR-002, NTF-FR-001, NTF-FR-002, NTF-BR-001 | Kotak masuk dan pengingat relevan | N | P2 | M |
+| 21 | GAP-21 | AUD-BR-001, AUD-FR-001, AUD-BR-002, AUD-FR-003 | Audit terbatas dengan histori terjaga | P | P1 | H |
+| 22 | GAP-22 | RCP-FR-001, RCP-BR-001, RCP-FR-002, RCP-FR-003, RCP-BR-002, RCP-BR-003 | Generator dan hasil berizin | N | P1 | H |
+| 23 | GAP-23 | PRF-BR-001, PRF-FR-001, PRF-BR-002, PRF-FR-002, PRF-FR-003 | Profil dan perangkat mandiri | M | P1 | H |
+| 24 | GAP-24 | USG-FR-001, USG-FR-002, USG-BR-001, USG-FR-003 | Presence dan statistik privat | M | P2 | H |
+| 25 | GAP-25 | OPS-FR-001, OPS-BR-001, OPS-FR-002, OPS-BR-002, OPS-FR-003, OPS-FR-004, OPS-FR-005, OPS-FR-006 | Error, health dan maintenance manual | V | P1 | H |
+| 26 | GAP-26 | BKP-FR-001, BKP-BR-001, BKP-FR-002, BKP-BR-002, BKP-FR-003, BKP-FR-004 | Backup terenkripsi dan restore teruji | V | P0 | H |
+| 27 | GAP-27 | STO-FR-001, STO-FR-002, STO-BR-001, STO-FR-003, STO-BR-002, STO-FR-004 | Bukti, inventaris dan arsip terkendali | M | P1 | H |
+| 01 | GAP-031A | AUD-FR-002, AUD-BR-003, PRF-BR-003, USG-BR-002 | Sesi dan sumber identitas audit | M | P0 | H |
+| 22 | GAP-031B | RCP-BR-004 | Privasi rekap. Legenda tercakup di GAP-22 | N | P1 | M |
+| 13 | GAP-031C | CUS-BR-005 | Pemilik sesudah pemulihan. Formula ke GAP-14 | V | P1 | H |
+| 14 | GAP-CRM-01 | CUS-BR-001, CUS-BR-004, TGT-BR-004, TGT-BR-006 | Alih pemilik dan relasi pelanggan | M | P0 | H |
+| 15 | GAP-CRM-02 | TGT-BR-007, TSK-BR-002, TSK-BR-004, ACT-BR-002, ACT-BR-003, FLW-BR-003 | Lindungi bukti saat rekonsiliasi | M | P0 | H |
+| 20 | GAP-RT-01 | NTF-BR-002, PRF-FR-004 | Kanal dan cache privat | N | P2 | M |
+| UI | GAP-UI-01 | UI-HF-01 | Interaksi Safari belum dikonfirmasi | V | P1 | L |
+| Agenda | GAP-EVT-01 | Agenda tanpa MOD | Kalender agenda mandiri | N | P2 | M |
+
+GAP-EVT-01 baru berdasar [cakupan agenda](../product/ROADMAP.md). [Audit kontrak](ARCHITECTURE_AUDIT.md) tidak menemukan kalender agenda dalam rute dan navigasi. Butuh kendali A, pantauan SA, pengujian larangan E dan O, ketergantungan MOD-19 dan MOD-20 serta isolasi MOD-06. GAP-UI-01 mengikuti [checklist Safari](UI_MIGRATION_AUDIT.md). Risiko UI pada audit data rendah karena tidak membutuhkan migrasi data.
+
+Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit pusat, filter agregasi tugas bersama, penguncian versi, indikator penutupan drawer dan rekonsiliasi anak sudah memiliki bukti kode. Cakupan induknya masih memiliki kebutuhan lain. GAP-031A menempatkan pencabutan pada MOD-01 dan menggunakan MOD-21 untuk snapshot. GAP-031C tidak lagi mengulang perbaikan formula GAP-14. Ruang lingkup P0 untuk verifikasi backup adalah prasyarat keselamatan sebelum migrasi berisiko, bukan seluruh antarmuka backup.

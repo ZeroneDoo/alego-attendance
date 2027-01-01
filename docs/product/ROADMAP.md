@@ -1,6 +1,6 @@
 # Arah produk
 
-MOD-01–23 mengikuti [indeks](../README.md). Dahulukan rekap absensi dan laporan harian sebelum analitik. MOD-13–18 mengikuti DOC-02 dan pembaruan DOC-02.1. MOD-19–23 mengikuti DOC-03. MOD-24 dan seterusnya memuat arah lanjutan. MOD-11 tetap ON_HOLD.
+MOD-01–27 mengikuti [indeks](../README.md). Dahulukan rekap absensi dan laporan harian sebelum analitik. MOD-13–18 mengikuti DOC-02 dan pembaruan DOC-02.1. MOD-19–23 mengikuti DOC-03. DOC-03.1 memperbarui aturan lintas modul. MOD-24–27 mengikuti DOC-04. MOD-11 tetap ON_HOLD.
 
 | ID | Modul dan batas |
 |---|---|
@@ -15,10 +15,10 @@ MOD-01–23 mengikuti [indeks](../README.md). Dahulukan rekap absensi dan lapora
 | MOD-21 | [Audit Trail](../modules/21-audit-trail/README.md) |
 | MOD-22 | [Rekap dan ekspor](../modules/22-recap-export/README.md) |
 | MOD-23 | [Profil dan preferensi](../modules/23-profile-preferences/README.md) |
-| MOD-24 | Perencanaan dan acara berbasis kalender. A kelola nama, deskripsi, tanggal atau rentang. SA pantau. E dan O tanpa akses. Agenda tidak otomatis mengubah hari kerja |
-| MOD-25 | Pemantauan teknis khusus O meliputi Audit Trail, pemakaian aplikasi, log kesalahan dan kesehatan sistem |
-| MOD-26 | Pencadangan oleh O. Retensi dan pengamanan penghapusan masih perlu dibahas |
-| MOD-27 | Pengelolaan penyimpanan oleh O. Bersihkan foto per minggu, bulan atau rentang tanggal dengan mempertahankan transaksi absensi |
+| MOD-24 | [Application Usage](../modules/24-application-usage/README.md) |
+| MOD-25 | [Error Logs dan System Health](../modules/25-error-logs-system-health/README.md) |
+| MOD-26 | [Backup & Recovery](../modules/26-backup-recovery/README.md) |
+| MOD-27 | [Storage Management](../modules/27-storage-management/README.md) |
 
 ## UI-S4.2 · Rencana komponen responsif
 
@@ -31,3 +31,7 @@ Gantikan rencana halaman CRM Overview tersendiri pada 5.6B dengan ringkasan oper
 ## DOC-03 · Dependensi implementasi
 
 Lihat [prioritas teknis](../development/BACKLOG.md) dan [kesenjangan](../development/IMPLEMENTATION_GAPS.md). WebSocket menjadi jalur realtime utama dengan REST tetap otoritatif. Push per perangkat dan pemasangan PWA opsional. Tidak ada kewajiban Redis atau container PWA.
+
+## Planning & Events
+
+Penomoran DOC-04 memakai MOD-24 untuk Application Usage dan MOD-25 untuk Error Logs serta System Health. Agenda tetap dalam lingkup tanpa nomor modul baru. Perencanaan dan acara berbasis kalender. Admin mengelola nama, deskripsi, tanggal atau rentang. Super Admin memantau. Employee dan Operator tanpa akses. Agenda tidak otomatis mengubah hari kerja. Lihat MOD-19 dan MOD-20.

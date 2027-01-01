@@ -39,3 +39,5 @@ Apakah pembukaan kembali juga berlaku untuk sesi yang telah ditutup lewat koreks
 ## Penerimaan dan kasus batas
 
 RPT-TC-001 menguji RPT-FR-001 dan RPT-BR-001. Kirim pertama sesudah tenggat saat absensi masih terbuka lalu tolak edit. Uji pulang lebih awal, pergantian akun tanpa bocor draf, pengingat tunggal, pembukaan tanpa alasan dan perubahan catatan milik orang lain harus ditolak.
+
+Ikuti [perhitungan kewajiban DOC-03.1](../../shared/BUSINESS_RULES.md) untuk hari kerja, libur, izin dan nonaktif. Gunakan hasil yang sama pada dasbor, monitoring, pengingat serta rekap.

@@ -1124,3 +1124,11 @@ Kartu menuju hasil berfilter yang diizinkan. Gunakan Sonner untuk pesan singkat 
 ### Safari macOS dan iOS
 
 Verifikasi tumpukan Sheet, Dialog dan konfirmasi. Klik dan sentuhan harus mencapai lapisan teratas, fokus kembali ke pemicu yang tersedia, latar baru aktif setelah lapisan terakhir tertutup. Header dan footer tetap, isi bergulir sendiri. Periksa tinggi viewport dinamis, fallback, safe area, lanskap dan keyboard virtual. [QA UI-HF-01](development/QA_CHECKLIST.md) masih NOT_VERIFIED di Safari.
+
+## DOC-04 · Operasi teknis
+
+Sidebar Operator mengelompokkan Pemantauan (Penggunaan Aplikasi, Audit Trail, Log Kesalahan, Kesehatan Sistem) dan Pemeliharaan (Backup & Pemulihan, Pengelolaan Penyimpanan). Ikuti urutan ini untuk MOD-24, MOD-21, dua menu MOD-25, MOD-26 dan MOD-27. Identitas halaman cukup breadcrumb.
+
+Gunakan shadcn/ui resmi, token semantik emerald Alego, Radix, Lucide, Recharts dan TanStack DataTable. Navigasi keyboard, fokus terlihat, status berteks selain warna, Motion dengan reduced motion, skeleton konsisten dan feedback Sonner. Indikator progres aksesibel mengumumkan tahap dan hasil, gunakan progres tak tentu jika total tidak diketahui. Jangan sembunyikan kegagalan sebagian.
+
+Desktop memakai Popover untuk pilihan sederhana dan Dialog untuk alur kompleks. Seluler memakai Bottom Sheet untuk pilihan sederhana. Detail memakai Sheet responsif. Gunakan AlertDialog untuk tindakan sensitif dengan konsekuensi, cakupan, alasan bila wajib dan pencegahan submit ganda. Header dan footer tetap, badan bergulir mandiri. [Skenario Safari dan iOS](development/QA_CHECKLIST.md) belum diverifikasi.

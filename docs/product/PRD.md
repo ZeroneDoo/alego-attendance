@@ -11,3 +11,5 @@ Status berurutan dalam setiap modul berlaku untuk paket kebutuhan secara agregat
 Untuk CRM gunakan [MOD-13 sampai MOD-18](../README.md) DOC-02 sebagai target bila berbeda dengan rencana CRM lama. Status implementasi tetap terpisah. Ketentuan evaluasi produktivitas tetap ON_HOLD.
 
 Keputusan DOC-02.1 pada MOD-13–18 dan DOC-03 pada MOD-19–23 berlaku atas rencana lama yang bertentangan. Ikuti [aturan bersama](../shared/BUSINESS_RULES.md) dan pemilik kebutuhan di [indeks](../README.md). Aplikasi tetap internal satu perusahaan sesuai [cakupan](OVERVIEW.md), tanpa HRIS kompleks atau alur enterprise tambahan.
+
+DOC-03.1 dan DOC-04 menjadi keputusan terbaru pada bagian yang diperbarui. Lihat [27 modul dan rujukan operasi](../README.md). Tidak ada perluasan ke pengawasan produktivitas, peringkat, payroll, HRIS kompleks, multi-tenancy atau langganan.

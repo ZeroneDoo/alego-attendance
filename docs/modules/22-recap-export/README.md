@@ -28,6 +28,14 @@ PROPOSED — Kriteria yang sama untuk pratinjau berpaginasi dan pembuatan tanpa 
 - RCP-TC-002 — Uji durasi gabungan >24 jam, pulang setelah tengah malam, pulang kosong, teks berawalan formula, foto nonaktif dan laporan kaya format. Opsi alamat tidak otomatis menampilkan GPS.
 - RCP-TC-003 — Uji worker gagal, coba ulang, notifikasi tunggal, akses dicabut sebelum unduhan dan berkas melewati 24 jam.
 
-Dependensi MOD-02–10, MOD-20 dan MOD-21. NEEDS_CLARIFICATION — Sumber yang diperiksa belum merinci legenda lengkap H/I/S/C/A/L/B, khususnya A dan B. Cocokkan dengan definisi resmi sebelum implementasi. Jangan menebak simbol untuk hari tanpa kewajiban.
+Dependensi MOD-02–10, MOD-20 dan MOD-21. Gunakan [kewajiban bersama](../../shared/BUSINESS_RULES.md).
+
+## DOC-03.1 · APPROVED
+
+RCP-BR-003 — Sertakan legenda di ekspor terkait. H = Hadir, I = Izin, S = Sakit, C = Cuti, A = Tidak hadir tanpa keterangan, L = Libur, B = Belum check-out, — = Tidak berlaku atau tanggal mendatang. Gunakan — sebelum bergabung, sejak nonaktif efektif dan untuk tanggal mendatang. Kehadiran nyata pada libur memakai H atau B. Hanya tetapkan A sesudah periode absensi ditutup. Pertahankan tampilan menunggu untuk hari berjalan tanpa check-in. Jangan tambah simbol terlambat atau label manual dan koreksi.
+
+RCP-BR-004 — Admin dan Super Admin hanya boleh mengakses riwayat serta berkas permintaan sendiri. Periksa lagi izin kini ketika mengunduh. Operator hanya melihat metadata audit teknis berizin. [Retensi](../../shared/FILE_STORAGE.md) membedakan berkas, riwayat dan audit. Saat kapasitas kritis, tunda ekspor besar nonesensial sesuai [MOD-27](../27-storage-management/README.md). Hasil kedaluwarsa boleh menyediakan Buat Ulang memakai data dan izin terbaru.
+
+RCP-TC-004 — Coba unduh hasil Admin lain sebagai SA dan tolak. Uji hasil kedaluwarsa dengan riwayat masih ada. Cocokkan legenda untuk tanggal mendatang, libur dengan sesi terbuka dan periode belum ditutup.
 
 Lihat [GAP-22](../../development/IMPLEMENTATION_GAPS.md) dan [rute Laravel saat audit](../../../backend/routes/api.php).

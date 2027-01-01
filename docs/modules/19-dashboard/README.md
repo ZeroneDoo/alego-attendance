@@ -49,3 +49,5 @@ PROPOSED — Gabungkan pembacaan melalui BFF per panel berisi cakupan, periode, 
 Dependensi tambahan MOD-09, MOD-15, MOD-17, MOD-21 dan MOD-24–27. NEEDS_CLARIFICATION untuk urutan target prioritas yang memiliki tenggat sama.
 
 Lihat [GAP-19](../../development/IMPLEMENTATION_GAPS.md) dan [rute Laravel saat audit](../../../backend/routes/api.php).
+
+Dasbor Operator memakai [penggunaan](../24-application-usage/README.md), [kesehatan dan aktivasi maintenance manual](../25-error-logs-system-health/README.md), [backup](../26-backup-recovery/README.md) dan [kapasitas](../27-storage-management/README.md). Agenda tetap hanya untuk Admin dan Super Admin.

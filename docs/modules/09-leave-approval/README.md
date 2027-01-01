@@ -47,3 +47,5 @@ Bagaimana menangani pengajuan mundur ketika absensi sudah tercatat?
 ## Penerimaan dan kasus batas
 
 LEV-TC-001 menguji LEV-FR-001 dan LEV-BR-001. Uji mundur tiga dan empat hari, rentang melewati libur dan benturan permintaan. Tolak pembatalan Approved oleh E serta absensi sebelum izin dibatalkan.
+
+Dokumen izin mengikuti [retensi privat](../../shared/FILE_STORAGE.md). Operator tidak mendapat hak melihat dokumen medis lewat pemeliharaan.

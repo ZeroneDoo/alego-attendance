@@ -17,3 +17,13 @@ DOC-02.1 menetapkan CUS-BR-004, TGT-BR-004 hingga TGT-BR-007, TSK-BR-004, ACT-BR
 ## Prioritas DOC-03
 
 DSH-BR-002 dan CAL-BR-001 berlaku atas catatan lama tentang laporan opsional saat libur. Jika masuk pada hari libur, laporan wajib. Penilaian, pengingat dan ekspor memakai tanggal masuk serta waktu efektif WIB. NTF-BR-001 menyaring kewajiban yang sudah terpenuhi. AUD-BR-001 berlaku khusus untuk audit pusat. PRF-FR-002 tidak memberi akses ke audit. RCP-BR-001 mengatur penyajian rekap tanpa label koreksi. Pertahankan keputusan yang masih NEEDS_CLARIFICATION pada modul pemilik.
+
+## DOC-03.1 · Kewajiban harian APPROVED
+
+Gunakan keputusan yang sama untuk dasbor, monitoring, pengingat, perhitungan laporan dan ekspor. Evaluasi pada tanggal kerja sesuai masa kerja, kalender efektif dan izin. Sejak tanggal efektif nonaktif atau arsip, jangan buat kewajiban baru. Izin, Sakit atau Cuti disetujui membebaskan dari kewajiban yang bertentangan dan harus dibatalkan sebelum absensi.
+
+Pada hari kerja berlaku kewajiban absensi sesuai kalender. Pada akhir pekan nonkerja dan hari libur, masuk bersifat opsional. Tanpa check-in tidak ada kewajiban laporan. Setelah check-in berhasil, laporan wajib termasuk pada libur. Checkout normal memeriksa laporan dahulu. Jika belum ada, buka formulir dan lanjutkan otomatis ke dialog pulang setelah pengiriman berhasil. Pertahankan tanggal masuk hingga 04.00 WIB esok, pengiriman pertama setelah tenggat dalam periode yang diizinkan, dan kunci edit pada tenggat atau pulang yang lebih awal. Pengecualian koreksi Admin mengikuti MOD-08.
+
+## Operasi DOC-04
+
+Gunakan [snapshot identitas](../modules/21-audit-trail/README.md), [cakupan pencabutan](../modules/23-profile-preferences/README.md), [pemilik sah terakhir](../modules/13-customer/README.md), [progres tugas utama](../modules/14-target/README.md) dan [legenda serta riwayat ekspor pribadi](../modules/22-recap-export/README.md). Kehadiran teknis tidak memengaruhi absensi. [Arsip](../architecture/STORAGE.md) menjaga bukti secara independen dari backup. Hak Operator atas metadata tidak membuka isi bisnis.

@@ -30,7 +30,7 @@ flowchart TD
 
 ## Data dan antarmuka
 
-Simpan foto privat ber-watermark otomatis, target kompresi sekitar 150–300 KB, sisi panjang maksimal 1280 piksel. Wajah dan watermark terbaca. Header dan footer tetap, isi bergulir, pratinjau kamera, alamat menonjol, koordinat, akurasi, segarkan lokasi, ambil ulang dan konfirmasi terlihat.
+Simpan foto privat ber-watermark otomatis, [WebP untuk foto baru](../27-storage-management/README.md) dengan sasaran 100–300 KB, sisi panjang maksimal 1280 piksel. Wajah dan watermark terbaca. Header dan footer tetap, isi bergulir, pratinjau kamera, alamat menonjol, koordinat, akurasi, segarkan lokasi, ambil ulang dan konfirmasi terlihat.
 
 ## Implementasi dan kontrak saat audit
 

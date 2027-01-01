@@ -30,7 +30,11 @@ SA = super_admin, A = admin, E = employee, O = operator. Cakupan SA dan A seluru
 | Notifikasi | Akun dan manajemen berizin | Akun dan operasi berizin | Akun dan bisnis pribadi | Akun sendiri dan teknis |
 | Ekspor audit tersanitasi | — | — | — | Ya, tanpa hak ubah atau hapus |
 | Audit Trail, penggunaan, log kesalahan, kesehatan | — | — | — | Pantau teknis |
-| Cadangan dan penyimpanan | — | — | — | Kelola teknis tanpa edit data operasional |
+| Logout paksa terpilih | — | — | — | Satu sesi berizin dengan alasan, konfirmasi dan audit. Lindungi SA tunggal |
+| Tangani galat dan maintenance | — | — | — | Catatan dan status, mode manual dan retry tunggal aman |
+| Backup dan pemulihan teknis | — | — | — | Kelola, unduh terenkripsi setelah autentikasi ulang Google. Tanpa kunci atau restore database web |
+| Arsip dan pembersihan | — | — | — | Metadata dan pekerjaan terotorisasi tanpa akses isi |
+| Pemulihan foto arsip | Minta dengan alasan | Minta dengan alasan | — | Proses atau tolak beralasan tanpa melihat foto |
 | Pulihkan master | Sesuai hak kelola | Sesuai hak kelola | — | — |
 | Pulihkan pelanggan | — | Ya | Pembuat berizin. Setelah transfer perlu klarifikasi | — |
 | Pulihkan target | — | Ya | Pemilik berizin | — |
@@ -41,3 +45,5 @@ SA = super_admin, A = admin, E = employee, O = operator. Cakupan SA dan A seluru
 Pemulihan pelanggan setelah transfer NEEDS_CLARIFICATION. Bedakan pemilik yang mengedit dari pembuat asli. Keanggotaan lama tidak memberi akses tugas. Lihat [batas hak aktivitas](../modules/16-activity/README.md) dan [akses analitik aktual](../modules/18-crm-analytics/API.md).
 
 Tetap empat peran. Tepat satu SA melalui bootstrap [MOD-01](../modules/01-authentication/README.md). SA dan A tidak memiliki kewajiban absensi atau laporan pribadi dan tidak menerima penugasan Employee. O tidak mengelola operasi bisnis. Lihat [penerima per kejadian](../modules/20-notifications/README.md), [audit pusat](../modules/21-audit-trail/README.md) dan [ekspor bisnis](../modules/22-recap-export/README.md).
+
+Pengumuman maintenance berlaku bagi seluruh pengguna aktif yang terdampak tanpa memberikan hak operasi tambahan. Hanya Operator dapat mengaktifkan atau menonaktifkan mode ini.

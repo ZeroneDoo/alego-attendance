@@ -39,3 +39,5 @@ Siapa yang dapat membaca riwayat khusus untuk absensi pribadi?
 ## Penerimaan dan kasus batas
 
 COR-TC-001 menguji COR-FR-001 dan COR-BR-001. Tolak SA menulis dan tanggal sebelum bergabung. Koreksi dua kali lalu batalkan. Bukti asli dan seluruh entri bertahan, total berkurang dan laporan tidak tercipta.
+
+Penyimpanan bukti asli dan status pemulihan mengikuti [MOD-27](../27-storage-management/README.md). Arsip berkas tidak mengubah histori koreksi.

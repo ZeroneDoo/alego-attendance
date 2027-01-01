@@ -38,3 +38,5 @@ Siapa yang boleh membantu pemulihan tiap peran?
 ## Penerimaan dan kasus batas
 
 AUTH-TC-001 menguji AUTH-FR-001 dan AUTH-BR-001. Coba membuat SA kedua dan mengubah SA terakhir, keduanya ditolak. Nonaktifkan E dengan dua sesi, kedua perangkat kehilangan akses dan histori tetap ada.
+
+Pencabutan sesi lintas perangkat mengikuti [PRF-BR-003](../23-profile-preferences/README.md), termasuk reset administratif dan perubahan peran.

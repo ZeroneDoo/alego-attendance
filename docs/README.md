@@ -1,5 +1,7 @@
 # Dokumentasi Alego
 
+[Audit statis DOC-05A](development/IMPLEMENTATION_AUDIT.md) · [Matriks kebutuhan](development/IMPLEMENTATION_MATRIX.md) · [Checkpoint audit](development/DOC_05A_CHECKPOINT.md)
+
 Mulai dari [produk](product/OVERVIEW.md), [PRD DOC-01](product/PRD.md), [istilah](product/GLOSSARY.md) dan [arah pengembangan](product/ROADMAP.md). Untuk perubahan visual gunakan [panduan](design-system/OVERVIEW.md). Baca hanya bagian terkait.
 
 ## Modul
@@ -29,6 +31,11 @@ Mulai dari [produk](product/OVERVIEW.md), [PRD DOC-01](product/PRD.md), [istilah
 - [MOD-22 · Rekap dan ekspor](modules/22-recap-export/README.md)
 - [MOD-23 · Profil dan preferensi](modules/23-profile-preferences/README.md)
 
+- [MOD-24 · Application Usage](modules/24-application-usage/README.md)
+- [MOD-25 · Error Logs dan System Health](modules/25-error-logs-system-health/README.md)
+- [MOD-26 · Backup & Recovery](modules/26-backup-recovery/README.md)
+- [MOD-27 · Storage Management](modules/27-storage-management/README.md)
+
 ## Lintas modul
 
 [BUSINESS_RULES](shared/BUSINESS_RULES.md) · [RBAC_MATRIX](shared/RBAC_MATRIX.md) · [MODULE_DEPENDENCIES](shared/MODULE_DEPENDENCIES.md) · [TIMEZONE](shared/TIMEZONE.md) · [FILE_STORAGE](shared/FILE_STORAGE.md)
@@ -55,3 +62,7 @@ Mulai dari [produk](product/OVERVIEW.md), [PRD DOC-01](product/PRD.md), [istilah
 ## Arsitektur dan validasi DOC-03
 
 [Realtime](architecture/REALTIME.md) · [Antrean](architecture/QUEUE_SCHEDULER.md) · [Push dan PWA](architecture/PWA_PUSH.md) · [Ekspor](architecture/EXPORT.md) · [Retensi](shared/FILE_STORAGE.md) · [Urutan teknis](development/BACKLOG.md)
+
+## Operasi DOC-04
+
+[Observabilitas](architecture/OBSERVABILITY.md) · [Pemulihan](architecture/RECOVERY.md) · [Arsip](architecture/STORAGE.md) · [Deployment](../DEPLOYMENT.md) · [Agenda perusahaan](product/ROADMAP.md)

@@ -50,3 +50,5 @@ ACT-BR-003 — TGT-BR-007 melarang perubahan dan penghapusan aktivitas maupun la
 ## NEEDS_CLARIFICATION
 
 Apakah penghapusan pada pekerjaan selesai yang belum diarsipkan diizinkan bila bukti lain masih ada? Bagaimana rujukan laporan ketika akses dicabut atau aktivitas dihapus?
+
+Untuk lampiran target arsip ikuti [siklus bukti](../../architecture/STORAGE.md). Pengarsipan fisik tidak menghapus aktivitas atau membatalkan bukti terakhir.

@@ -773,3 +773,24 @@ I–J. 22/22 tes Node, TypeScript dan 239 impor UI/tabel lolos. ESLint tanpa err
 - I. Hak, penerima, retensi dan dependensi diselaraskan. Koreksi laporan pada libur menggantikan rencana lama.
 - J. Gap CRM, MOD-19–23 dan realtime serta urutan usulan dicatat. QA aplikasi dan Safari belum dijalankan.
 - K. Validasi dokumentasi mencakup 84 berkas Markdown, 429 tautan lokal termasuk 112 rujukan non-Markdown, 23 modul dan 127 ID unik tanpa referensi putus. Rute DOC-03, RBAC, penerima, retensi dan status ditinjau. git diff --check lulus. Legenda matriks, cakupan riwayat ekspor dan kapasitas VPS masih terbuka. Tanpa tes aplikasi, browser, build atau deployment.
+
+## 1 Januari 2027 — DOC-04
+
+- A. Git bersih pada 6ee58bb. Inventaris 23 modul, checkpoint, versi, rute monitoring dan deployment diperiksa. MOD-24 lama untuk agenda bertabrakan dengan Application Usage. Pertahankan agenda tanpa nomor baru. Berikutnya DOC-03.1.
+- B. Identitas historis tanpa rekayasa, kewajiban setelah check-in serta cakupan pencabutan sesi dipertegas. Integrasi lintas kanal masih gap.
+- C. Progres utama, pemilik terakhir, legenda, privasi hasil serta kapasitas historis dicatat. Hak pemulihan sesudah transfer tetap terbuka.
+- D. MOD-24 memisahkan presence dari absensi, membatasi telemetri dan pencabutan sesi individual.
+- E. Error Logs mencakup sanitasi, pengelompokan dan penanganan tanpa mengubah kejadian asli.
+- F. System Health dan maintenance manual ditambahkan. Ambang dan akses darurat masih memerlukan verifikasi.
+- G. MOD-26 dan runbook menjabarkan hak unduh terenkripsi, verifikasi bertingkat, pemulihan serta sasaran yang belum teruji.
+- H. MOD-27 membatasi akses Operator ke metadata, mengatur optimasi baru dan pemulihan privat.
+- I. Matriks retensi dan siklus arsip dipisahkan dari rotasi backup. Tidak ada otorisasi penghapusan permanen bukti terlindungi.
+- J. Kontrak monitoring aktual dan usulan dipisah. Batas kolektor, kunci, antrean, kapasitas bersama dan pemulihan darurat terdokumentasi.
+- K. Penomoran 01–27, cakupan agenda tanpa nomor, RBAC, notifikasi, audit dan dependensi diselaraskan.
+- L. Gap baru dan skenario QA teknis, integritas serta Safari ditulis. Skenario belum dijalankan.
+- M. Validasi statis 92 dokumen Markdown termasuk DEPLOYMENT.md, 540 tautan lokal termasuk 130 rujukan non-Markdown, 27 modul dan 171 ID unik tanpa referensi putus. RBAC, privasi Operator, notifikasi, audit, retensi, kontrak dan pemisahan backup dari arsip ditinjau. git diff --check lulus. Hanya Markdown berubah. Tes runtime, Safari, backup, restore dan pemeriksaan VPS tidak dilakukan. Berhenti setelah DOC-04.
+
+## 1 Januari 2027 — DOC-05A
+
+- [Audit statis](development/IMPLEMENTATION_AUDIT.md) mencakup 27 modul, 114 FR/BR, 57 TC dan 35 gap. [Checkpoint A–R](development/DOC_05A_CHECKPOINT.md) mencatat baseline dan validasi dokumentasi.
+- Verifikasi runtime, pemulihan data di lingkungan terisolasi dan keputusan bisnis masih terbuka. Pekerjaan berhenti di DOC-05A tanpa perubahan aplikasi.

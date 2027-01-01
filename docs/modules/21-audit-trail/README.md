@@ -28,6 +28,21 @@ PROPOSED — Pertahankan respons daftar, tambah filter pelaku dan pembacaan deta
 - AUD-TC-001 — Uji empat peran pada daftar, detail dan ekspor. Ganti nama atau peran sesudah kejadian, snapshot tetap. Pengguna tak dikenal tidak membuka identitas lain.
 - AUD-TC-002 — Uji berkas dan koreksi sensitif, formula pada teks CSV, ekspor tercatat, pergantian halaman saat event masuk dan batas retensi. Penghapusan manual selalu ditolak.
 
-Dependensi MOD-01, MOD-02, MOD-22, MOD-25–27 dan modul penghasil kejadian. NEEDS_CLARIFICATION untuk kebijakan nilai historis yang tidak mempunyai snapshot.
+Dependensi MOD-01, MOD-02, MOD-22, MOD-24–27 dan modul penghasil kejadian.
+
+AUD-BR-003 — APPROVED. Pertahankan ID pelaku, nama dan peran saat kejadian, timestamp serta identitas historis relevan. Perubahan nama, peran, status atau arsip tidak boleh menulis ulang identitas lama. Status akun sekarang boleh ditampilkan terpisah.
+
+PROPOSED — Migrasi kompatibel menerima rekaman lama dengan snapshot kosong. Pertahankan referensi asli dan tampilkan keterangan data historis tidak tersedia. Jangan mengisi nama atau peran masa lalu dari akun saat ini. Bandingkan jumlah dan atribusi sebelum dan setelah migrasi.
 
 Lihat [GAP-21](../../development/IMPLEMENTATION_GAPS.md) dan [rute Laravel saat audit](../../../backend/routes/api.php).
+
+## Matriks kejadian operasi
+
+| Sumber | Kejadian yang diaudit |
+|---|---|
+| MOD-23 dan MOD-24 | Pencabutan sesi, termasuk pelaku dan alasan logout paksa. Jangan simpan ID sesi mentah |
+| MOD-25 | Perubahan penting status dan catatan penanganan, retry terpilih, pengumuman dan peralihan maintenance, akses pemulihan darurat |
+| MOD-26 | Konfigurasi, pembuatan, verifikasi, proteksi, rotasi, unduhan dan recovery beserta hasil tanpa rahasia atau isi |
+| MOD-27 | Perubahan kebijakan, konfirmasi arsip dan pembersihan, permintaan, keputusan dan hasil pemulihan, identitas pekerjaan serta hitungan aman |
+
+Terapkan AUD-BR-002 dan AUD-BR-003. Hindari pencatatan berulang setiap sampel monitoring.

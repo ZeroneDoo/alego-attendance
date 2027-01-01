@@ -70,7 +70,7 @@ Verify guests receive 401 from /api/bff/auth/me. Log in, verify the session cont
 
 ## Backup and release updates
 
-Schedule regular encrypted off-host backups. Pause writers for a consistent pair of backups. Keep the original .env and release identifier with the protected backup. Run in Bash and check both archives before continuing.
+Schedule regular encrypted off-host backups. Pause writers for a consistent pair of backups. Simpan identitas rilis bersama metadata backup. Pisahkan rahasia konfigurasi dalam penyimpanan terenkripsi dengan pengelolaan kunci independen sesuai DOC-04. Run in Bash and check both archives before continuing.
 
 ```bash
 set -eo pipefail
@@ -88,3 +88,13 @@ docker compose up -d --wait
 Rehearse recovery on a separate host with fresh volumes, matching secrets and the saved release. Start db and php only. Import the decompressed SQL through the db mysql client as the application user and extract the uploads archive into /var/www/html/storage/app as www-data. Verify migration status and media before opening traffic.
 
 For updates stage the reviewed release, set a new immutable IMAGE_TAG and build both images before downtime. Back up and keep writers stopped through migration (omit the final up above). Run `docker compose up -d --wait --force-recreate --no-deps php`, run explicit migrations, then run `docker compose up -d --wait --force-recreate frontend backend scheduler` and repeat acceptance checks. Stop if legacy daily_reports contains data requiring mapping. The daily report migration is forward-only. Revert code only with a compatible schema, otherwise recover the verified backup separately. Monitor disk growth and retain the prior working images. Never remove persistent volumes during updates.
+
+## DOC-04 · Prasyarat rilis dan pemulihan
+
+Panduan backup manual di atas belum menyediakan seluruh kontrol [MOD-26](docs/modules/26-backup-recovery/README.md). Perlakukan keluaran lokal sebagai staging privat. Jangan unggah salinan tanpa enkripsi. Angka ruang pada panduan awal adalah catatan historis, ukur ulang ruang, RAM, PID, thread, koneksi dan beban VPS bersama sebelum operasi. Jangan menempatkan kunci pemulihan di repositori backup.
+
+Antarmuka masa depan `php artisan alego:backup` berstatus PROPOSED · NOT_IMPLEMENTED. Jangan mengandalkan perintah ini. Sebelum rilis pastikan versi aplikasi dan skema kompatibel, kapasitas cukup, tidak ada pekerjaan berat konflik, pasangan database dan berkas konsisten serta backup pra-deploy terverifikasi. Periksa kemampuan dekripsi, jalur rollback dan ketersediaan konfigurasi terpisah. Hentikan rilis bila perlindungan belum memadai. Ikuti [runbook terisolasi](docs/architecture/RECOVERY.md).
+
+### Darurat bila maintenance mengunci UI · PROPOSED
+
+Petugas infrastruktur berwenang memakai terminal host melalui jalur pemulihan terpisah. Verifikasi identitas instalasi, rilis, insiden dan status pekerjaan tulis. Pertahankan pembatasan lalu lintas umum. Periksa layanan dan jalur otorisasi Operator. Gunakan prosedur penonaktifan maintenance yang telah diuji untuk versi tersebut hanya setelah aman. Bila mekanisme belum tersedia atau verifikasi gagal, pertahankan isolasi dan eskalasikan ke pemegang akses pemulihan. Jangan menghapus data atau melewati autentikasi. Uji akses terbatas, periksa transaksi tertunda, buka layanan bertahap dan rekam audit sesudah pulih. Tidak ada perintah pemulihan khusus yang diklaim sudah tersedia.

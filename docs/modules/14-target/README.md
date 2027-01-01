@@ -59,3 +59,5 @@ TGT-TC-004 — Tolak penerima nonanggota dan sasaran nol. Alihkan ke anggota akt
 ## NEEDS_CLARIFICATION
 
 Bagaimana status setelah tugas terakhir masuk Sampah dan bagaimana menangani pelepasan pelanggan yang masih dirujuk tugas?
+
+TGT-TC-005 — Server menghitung tugas utama selesai dibagi tugas utama yang memenuhi syarat × 100, tanpa Sampah. Kosong menghasilkan 0%. Empat dari lima menghasilkan 80%, meskipun capaian numerik 6 dari 10 menghasilkan 60%. Tampilkan progres anak di kartu tugas tanpa bobot langsung pada target. Buka kembali tugas dan cek kalkulasi ulang. Uji juga TSK-BR-004, syarat seluruh anak wajib selesai, bukti aktivitas, proteksi revisi, antrean optimistis serta rollback.

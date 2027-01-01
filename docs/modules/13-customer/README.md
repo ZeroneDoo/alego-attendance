@@ -51,3 +51,7 @@ CUS-BR-004 — Hanya Admin boleh mengalihkan pemilik pelanggan. Pertahankan pemb
 ## NEEDS_CLARIFICATION
 
 Siapa yang dapat memulihkan setelah transfer, pembuat atau pemilik? Bagaimana menyajikan riwayat pemilik dan mempertahankan kode lama? Apakah PIC pertama wajib?
+
+## DOC-03.1 · APPROVED
+
+CUS-BR-005 — Aktivasi kembali karyawan tidak mengembalikan kepemilikan yang telah dialihkan. Saat memulihkan pelanggan dari arsip atau Sampah, pertahankan pemilik sah terakhir dan sejarah kepemilikan. Peringatkan bila pemilik nonaktif. Admin boleh menunjuk pemilik baru. Hak memulai pemulihan setelah transfer tetap pertanyaan terpisah.
