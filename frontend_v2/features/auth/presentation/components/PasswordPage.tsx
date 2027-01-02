@@ -4,7 +4,6 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/input";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
-import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/types/api-error";
 import { bffRequest } from "@/lib/api/bff-client";
@@ -39,7 +38,7 @@ export default function PasswordPage({requiredChange}:{requiredChange:boolean}) 
     try {
       await bffRequest("auth/password",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(form)))});
       form.reset();
-      await signOut({callbackUrl:"/login"});
+      window.location.replace("/dashboard");
     } catch(e) {
       if(e instanceof ApiError && e.status===422) setError(Object.values(e.errors??{}).flat()[0]??e.message);
       else if(e instanceof ApiError && e.status===429) setError("Terlalu banyak percobaan. Tunggu satu menit.");
@@ -54,7 +53,7 @@ export default function PasswordPage({requiredChange}:{requiredChange:boolean}) 
     <form className="panel w-full max-w-md space-y-4 p-panel" onSubmit={submit}>
       <LockKeyhole className="rounded-control bg-pale-green p-2 text-primary-dark" size={40}/>
       <h1 className="page-title">Ganti kata sandi</h1>
-      <p className="text-muted">{requiredChange?"Ganti kata sandi sementara untuk membuka akses. ":""}Gunakan minimal 8 karakter dan maksimal 72 byte. Setelah disimpan, semua perangkat harus masuk kembali.</p>
+      <p className="text-muted">{requiredChange?"Ganti kata sandi sementara untuk membuka akses. ":""}Gunakan minimal 8 karakter dan maksimal 72 byte. Setelah disimpan, perangkat lain harus masuk kembali.</p>
       <PasswordField name="current_password" label={requiredChange?"Kata sandi sementara":"Kata sandi saat ini"}/>
       <PasswordField name="password" label="Kata sandi baru"/>
       <PasswordField name="password_confirmation" label="Konfirmasi kata sandi baru"/>

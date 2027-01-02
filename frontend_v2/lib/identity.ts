@@ -39,20 +39,24 @@ export async function exchange<T>(path: Endpoint, fields: Record<string,string>,
     },
     body:JSON.stringify(fields)
   });
+  if (path==="internal/auth/session" && response.status===403) throw new SessionForbidden();
   if (response.status===401 || response.status===403) throw new AccessDenied();
   if (!response.ok) throw new Error("Authentication unavailable");
   const result=await response.json();
+  if (path==="internal/auth/session" && (!result.success || !result.data?.token)) throw new Error("Invalid session response");
   if (!result.success) throw new AccessDenied();
   return result.data;
 }
 
+export class SessionForbidden extends Error {}
 export class AccessDenied extends Error {}
 
 export async function resolveSession(sid:string, deadline:number){
   if(!sid || !Number.isSafeInteger(deadline) || Date.now()>=deadline*1000) return null;
   try {
     const session=await exchange<{token:string;expires:number}>("internal/auth/session",{sid});
-    return session.expires===deadline && session.expires*1000>Date.now()?session.token:null;
+    if(session.expires!==deadline || typeof session.token!=="string") throw new Error("Invalid session response");
+    return session.expires*1000>Date.now()?session.token:null;
   } catch(error){
     if(error instanceof AccessDenied)return null;
     throw error;

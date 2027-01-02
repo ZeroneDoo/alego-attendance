@@ -16,7 +16,10 @@ async function handle(request:NextRequest,context:Context){
   const start=action==="signin"&&provider==="google";
   if(start && (request.method!=="POST"||request.nextUrl.search))return unavailable();
   try{
-    const response:Response=await NextAuth(request,context,authOptions(mode));
+    let unavailableSession=false;
+    const response:Response=await NextAuth(request,context,authOptions(mode,()=>{unavailableSession=true}));
+    // NextAuth clears JWT cookies on callback errors. Discard that response during outages.
+    if(unavailableSession)return unavailable();
     if(start){
       const location=response.headers.get("location")??(await response.clone().json()).url;
       const destination=new URL(location);

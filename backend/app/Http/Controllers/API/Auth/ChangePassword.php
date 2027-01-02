@@ -29,16 +29,16 @@ final class ChangePassword
             $accounts->serializeChanges();
             $actor = $request->user();
             $user = User::lockForUpdate()->findOrFail($actor->id);
-            abort_unless(IdentityMode::allows($user, 'credentials') && $user->tokens()->whereKey($actor->currentAccessToken()->id)->exists(), 401);
+            abort_unless(IdentityMode::allows($user, 'credentials') && $user->tokens()->whereKey($actor->currentAccessToken()->id)->lockForUpdate()->first(), 401);
             if (! PrivilegedPassword::matches($input['current_password'], $user)) {
                 throw ValidationException::withMessages(['current_password' => 'Kata sandi saat ini salah.']);
             }
             $user->forceFill(['password' => Hash::make($value), 'password_changed_at' => now(), 'password_expires_at' => null,
                 'must_change_password' => false, 'hybrid_managed' => IdentityMode::hybrid()])->saveOrFail();
-            $sessions->revoke($user, 'password');
+            $sessions->revoke($user, 'password', $actor->currentAccessToken()->id);
             $audit->record('auth.password.changed', $user);
         });
 
-        return Api::sendResponse(null, 'Silakan masuk kembali.')->header('Cache-Control','private, no-store');
+        return Api::sendResponse(null, 'Kata sandi diperbarui.')->header('Cache-Control','private, no-store');
     }
 }

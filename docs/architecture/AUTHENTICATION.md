@@ -6,7 +6,7 @@ Implementasi saat audit menggunakan NextAuth, BFF dan Sanctum. [IdentityMode](..
 
 Pisahkan [profil dan sesi pribadi](../modules/23-profile-preferences/README.md) dari [audit pusat](../modules/21-audit-trail/README.md). Pencabutan perangkat harus mencakup [kanal privat](REALTIME.md) dan [Push](PWA_PUSH.md). Integrasi lintas kanal merupakan target.
 
-[NextAuth](../../frontend_v2/lib/auth.ts) memakai strategy jwt. [ApplicationSessions](../../backend/app/Services/ApplicationSessions.php) memiliki jalur penghapusan token kini dan semua token. Penghapusan token server saja belum membuktikan pencabutan JWT, koneksi dan cache pada seluruh perangkat. ApplicationSessions sudah memiliki resolve berbasis referensi sesi. PROPOSED — Gunakan ulang pemetaan tersebut untuk pencabutan per perangkat. BFF memeriksa validitasnya sebelum akses dan saat koneksi ulang. Ikuti [matriks sesi](../modules/23-profile-preferences/README.md).
+[NextAuth](../../frontend_v2/lib/auth.ts) memakai strategy jwt. [ApplicationSessions](../../backend/app/Services/ApplicationSessions.php) memeriksa grant Sanctum melalui referensi privat per sesi. Logout menghapus grant kini. Pemilik dapat mencabut satu perangkat lain atau seluruh perangkat lain. Ganti sandi mandiri mempertahankan sesi yang terverifikasi. Reset administratif, deaktivasi, arsip dan perubahan peran tetap mencabut semua. JWT saja tidak memberikan akses API. BFF memverifikasi SID sebelum meneruskan permintaan. Saat offline, layout menutup tampilan akun dan klien BFF menahan permintaan serta hasil terlambat. Saat online, muat ulang dan ambil auth/me sebelum membuka data. Gangguan sementara tidak memerintahkan logout. Ikuti [matriks sesi](../modules/23-profile-preferences/README.md).
 
 ## Delta IMP-01A
 

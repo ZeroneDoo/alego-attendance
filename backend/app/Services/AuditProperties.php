@@ -37,6 +37,10 @@ final class AuditProperties
             $safe['provider'] = $input['provider'];
         }
 
+        if (in_array($input['reason'] ?? null, ['self', 'password', 'recovery', 'employee.identity', 'employee.lifecycle'], true)) {
+            $safe['reason'] = $input['reason'];
+        }
+
         $changes = $input['changes'] ?? $input;
         foreach (['role', 'is_active', 'status', 'start_time', 'end_time'] as $field) {
             $old = $changes['old'][$field] ?? null;

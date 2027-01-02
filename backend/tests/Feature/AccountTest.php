@@ -111,7 +111,10 @@ class AccountTest extends IdentityTestCase
             }
         }
         $this->getJson('/api/employees?role=admin')->assertJsonPath('data.total', 0);
+        $owner->createToken('device-a');
+        $owner->createToken('device-b');
         $this->patchJson($path, ['is_active' => false] + $employee)->assertOk();
+        $this->assertSame(0, $owner->tokens()->count());
         $this->postJson($path.'/archive')->assertOk();
         $this->postJson($path.'/restore')->assertOk();
         $this->assertFalse($owner->fresh()->is_active);
@@ -250,6 +253,42 @@ class AccountTest extends IdentityTestCase
         $this->getJson($path.'?action=task.move&module=Tugas')->assertOk()->assertJsonPath('data.total', 1)
             ->assertJsonPath('data.items.0.subject_id', '13')->assertJsonPath('data.items.0.changes.0.after', 'Selesai');
         $this->getJson($path.'?action=private.raw')->assertUnprocessable();
+    }
+
+    public function test_device_revocation_is_owner_scoped_and_idempotent(): void
+    {
+        DB::beginTransaction();
+        $this->beforeApplicationDestroyed(fn () => DB::rollBack());
+        $owner = $this->account('operator');
+        $other = $this->account('super_admin');
+        $sessions = app(\App\Services\ApplicationSessions::class);
+        $issue = fn ($user) => DB::transaction(fn () => $sessions->issue($user, 'credentials'))['sid'];
+        $first = $issue($owner);
+        $second = $issue($owner);
+        $third = $issue($owner);
+        $foreign = $issue($other);
+        $bearer = $sessions->resolve($second)['token'];
+        $ids = $owner->tokens()->orderBy('id')->pluck('id')->map(fn ($id) => (string) $id);
+        $url = '/api/auth/sessions';
+        $this->withToken($sessions->resolve($first)['token'])->getJson($url)->assertOk()
+            ->assertJsonCount(3, 'data')->assertDontSee('token')->assertDontSee('session_hash');
+        $this->postJson($url, ['target' => $ids[0]])->assertUnprocessable();
+        $this->postJson($url, ['target' => (string) $other->tokens()->sole()->id])->assertJsonCount(3, 'data');
+        foreach ([$ids[1], $ids[1]] as $target) {
+            $this->postJson($url, compact('target'))->assertOk()->assertJsonCount(2, 'data');
+        }
+        $this->assertSame(1, ActivityLog::where('event', 'auth.revoked')->where('actor_id', $owner->id)->count());
+        $this->assertNotEmpty($sessions->resolve($third)['token']);
+        $this->postJson($url, ['target' => 'others'])->assertJsonCount(1, 'data')->assertJsonPath('data.0.current', true);
+        $this->postJson($url, ['target' => 'others'])->assertOk();
+        $this->assertSame(2, ActivityLog::where('event', 'auth.revoked')->where('actor_id', $owner->id)->count());
+        $this->assertNotEmpty($sessions->resolve($first)['token']);
+        $this->assertNotEmpty($sessions->resolve($foreign)['token']);
+        auth()->forgetGuards();
+        $this->withToken($bearer)->getJson('/api/auth/me')->assertUnauthorized();
+        $this->postJson($url, ['target' => 'others'])->assertUnauthorized();
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $sessions->resolve($second);
     }
 
     public function test_one_audit_row_per_session_even_with_stale_logout(): void
@@ -420,6 +459,32 @@ class AccountTest extends IdentityTestCase
         sort($statuses);
         $this->assertSame([201, 409], $statuses);
         $this->assertSame(1, User::whereEmail($email)->sole()->employee()->count());
+    }
+
+    public function test_concurrent_logout_records_once(): void
+    {
+        if (!$this->mysql) {
+            $this->markTestSkipped('MySQL only');
+        }
+        $owner = $this->account('operator');
+        $bearer = $owner->createToken('test')->plainTextToken;
+        $other = $owner->createToken('test')->plainTextToken;
+        $barrier = sys_get_temp_dir().'/logout-'.bin2hex(random_bytes(10));
+        mkdir($barrier);
+        foreach ([0, 1] as $i) {
+            $worker = new Process([PHP_BINARY, base_path('tests/Support/account-worker.php'), $i, $barrier, $owner->id, 'logout'],
+                base_path(), ['AUTH_MODE' => config('identity.mode'), 'TEST_BEARER' => $bearer]);
+            $worker->start();
+            $workers[] = $worker;
+        }
+        foreach ($workers as $worker) {
+            $this->assertSame(0, $worker->wait());
+            $this->assertSame('200', $worker->getOutput());
+        }
+        $this->assertSame(1, ActivityLog::where('actor_id', $owner->id)->where('event', 'auth.logout')->count());
+        $this->withToken($bearer)->getJson('/api/auth/me')->assertUnauthorized();
+        auth()->forgetGuards();
+        $this->withToken($other)->getJson('/api/auth/me')->assertOk();
     }
 
     public function test_concurrent_super_admins(): void

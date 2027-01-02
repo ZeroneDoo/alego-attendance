@@ -115,6 +115,8 @@ Route::prefix('auth')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('password', \App\Http\Controllers\API\Auth\ChangePassword::class)->middleware(['role:super_admin','throttle:6,1'])->name('password.change');
+        Route::match(['get', 'post'], 'sessions', \App\Http\Controllers\API\Auth\Sessions::class)
+            ->middleware(['role:super_admin,operator,admin,employee', 'throttle:30,1']);
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me'])->middleware('role:super_admin,operator,admin,employee')->name('identity');
     });

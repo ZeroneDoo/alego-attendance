@@ -20,7 +20,7 @@ function applicationUser(grant:Grant){
 }
 
 // A fresh instance per request keeps the verified grant local to this callback.
-export function authOptions(mode:Mode):NextAuthOptions {
+export function authOptions(mode:Mode, onUnavailable:()=>void):NextAuthOptions {
   let authenticated:ReturnType<typeof applicationUser>|undefined;
   const providers:NextAuthOptions["providers"]=[];
   if(mode!=="credentials")providers.push(GoogleProvider({
@@ -67,7 +67,12 @@ export function authOptions(mode:Mode):NextAuthOptions {
           if(!authenticated)throw new AccessDenied();
           return {...authenticated,sub:authenticated.id};
         }
-        if(Date.now()>=token.deadline*1000 || !await resolveSession(token.sid,token.expires))throw new AccessDenied();
+        try {
+          if(Date.now()>=token.deadline*1000 || !await resolveSession(token.sid,token.expires))throw new AccessDenied();
+        } catch(error) {
+          if(!(error instanceof AccessDenied)) onUnavailable();
+          throw error;
+        }
         return token;
       },
       async session({token}){

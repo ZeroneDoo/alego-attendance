@@ -14,3 +14,7 @@
 ## Referensi IMP-03A
 
 [Checkpoint A–F](../PROGRESS.md#imp-03a-a). Pertahankan snapshot tanpa backfill dan migrasi aditif. Jalankan kedua tes konkurensi Google pada schema kosong berbeda. Informasi klien mengikuti request yang diterima Laravel dan dapat mewakili proksi. QA browser serta migrasi aktual tertunda.
+
+## Referensi IMP-02B
+
+[Checkpoint A–F](../PROGRESS.md#imp-02b). Migrasi manual development dan production masih tertunda berdasarkan dokumen dan berkas 2026_12_28_000001_protect_super_admin.php serta 2026_12_29_000001_snapshot_audit_actor.php. Tidak memeriksa DB aktual. Tidak ada migrasi 02B. Uji browser dua perangkat dan kanal tetap terbuka. Utang fixture IMP-03A users_single_super_admin masih berlaku. Gunakan schema kosong terpisah untuk concurrent_binding_and_lifecycle_mysql dan hybrid_employee_identity_race_mysql. Sebelum IMP-23A siapkan isolasi per skenario untuk suite gabungan dan buktikan ulang paralel.

@@ -376,3 +376,7 @@ AUTH-BR-001 · GAP-01 · [Bukti lokal](../PROGRESS.md#imp-01b-lifecycle). Indeks
 ## Delta IMP-03A
 
 [Hasil lokal](../PROGRESS.md#imp-03a-a) melengkapi baseline MOD-21. AUD-FR-002 menyimpan snapshot, hasil dan korelasi. AUD-BR-002 membatasi properti saat tulis dan baca, memisahkan gagal login serta melewati reorder tanpa perubahan status. AUD-BR-003 memakai snapshot independen untuk daftar, detail dan pencarian. Migrasi manual tertunda.
+
+## Delta IMP-02B
+
+[PRF-BR-003](../PROGRESS.md#imp-02b) · Logout satu sesi, pencabutan perangkat milik sendiri, ganti sandi dengan sesi kini terverifikasi, deaktivasi dan audit idempoten teruji lokal. Ketiadaan grant Sanctum menjadi status dicabut. BFF memeriksa SID, UI menutup cache akun saat offline. Verifikasi lintas kanal tertunda.

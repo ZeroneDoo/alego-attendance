@@ -1,3 +1,4 @@
+import { sessionSuspended } from "./session-connection";
 import { ApiError } from "../types/api-error";
 
 type QueryParams = Record<
@@ -32,6 +33,7 @@ export async function bffRequest<T>(
         });
     }
 
+    if (sessionSuspended()) throw new ApiError("Periksa koneksi Anda.", 503);
     const isFormData = fetchOptions.body instanceof FormData;
 
     const response = await fetch(url.toString(), {
@@ -48,6 +50,7 @@ export async function bffRequest<T>(
 
     const result = await response.json().catch(() => null);
 
+    if (sessionSuspended()) throw new ApiError("Periksa koneksi Anda.", 503);
     if (endpoint !== "auth/me" && (response.status === 401 || result?.code === "PROFILE_INCOMPLETE")) {
         window.dispatchEvent(new Event("alego:access-changed"));
     }

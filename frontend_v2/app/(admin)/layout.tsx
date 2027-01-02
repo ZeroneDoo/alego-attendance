@@ -1,9 +1,10 @@
 "use client";
 
+import { watchSessionConnection } from "@/lib/api/session-connection";
 import { usePageView } from "@/features/monitoring/usePageView";
 import PasswordPage from "@/features/auth/presentation/components/PasswordPage";
 import AccountContent from "@/components/layout/account-content";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useLogout } from "@/features/auth/presentation/hooks/useLogout";
 import { Button } from "@/components/ui/button";
 import { pageAccess } from "@/lib/navigation";
@@ -17,6 +18,13 @@ import UnauthorizedPage from "@/features/dashboard/presentation/UnauthorizedPage
 import { ApiError } from "@/lib/types/api-error";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const [offline, setOffline] = useState(false);
+  const cache = useQueryClient();
+  useEffect(() => watchSessionConnection(() => {
+    setOffline(true);
+    cache.clear();
+  }), [cache]);
+  if (offline) return <p role="status" className="p-6">Periksa koneksi Anda.</p>;
   return (
     <Suspense fallback={<AccountContent>{null}</AccountContent>}>
       <AdminRoute>{children}</AdminRoute>
@@ -53,7 +61,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
 
   useEffect(()=>{
     if(me.error instanceof ApiError && me.error.status===401){
-      cache.removeQueries({type:"inactive"});
+      cache.clear();
       void signOut({callbackUrl:"/login?error=SessionRequired"});
     }
   },[cache,me.error]);
@@ -62,7 +70,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   // renders only its loading state until this layout supplies CurrentUser.
   if (me.isPending) return me.isPaused ? <p role="status" className="p-6">Periksa koneksi Anda.</p> : children;
   if (me.isError) {
-    const denied = me.error instanceof ApiError && [401, 403].includes(me.error.status);
+    const denied = me.error instanceof ApiError && me.error.status === 401;
     return (
       <section role="alert" className="m-6 rounded-2xl bg-white p-5 shadow-sm">
         <p>{denied ? "Sesi berakhir atau akses akun ditolak." : "Data akun gagal dimuat."}</p>

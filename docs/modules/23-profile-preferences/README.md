@@ -23,7 +23,7 @@ Bagian responsif dengan label aksesibel, fokus kembali setelah dialog, area poto
 
 GET /api/auth/me dan POST /api/auth/logout sudah ada. POST /api/auth/password dibatasi Super Admin di rute. [ChangePassword](../../../backend/app/Http/Controllers/API/Auth/ChangePassword.php) memeriksa mode identitas, sandi kini dan konfirmasi. [Topbar](../../../frontend_v2/components/layout/topbar.tsx) memiliki aksi logout dan tautan ganti sandi bersyarat. [UpdateEmployeeRequest](../../../backend/app/Http/Requests/Employee/UpdateEmployeeRequest.php) memvalidasi avatar pada pembaruan karyawan. Ini belum membuktikan profil mandiri dan pencabutan lintas kanal.
 
-PROPOSED — Pembacaan profil pribadi, perubahan terbatas telepon dan avatar, daftar sesi dengan identitas aman, pencabutan sesi dan pengaturan Push melalui BFF. Gunakan identitas sesi terverifikasi dan jangan kembalikan token. Bentuk endpoint dan pemetaan sesi NextAuth ke akses Laravel masih harus dirancang.
+IMP-02B — [Kontrak sesi](../../API.md) menyediakan ID dan penanda sesi kini tanpa token melalui BFF. Pencabutan dibatasi pemilik dan diaudit hanya jika ada grant terhapus. Perubahan sandi mandiri mempertahankan sesi terverifikasi. Tampilan perangkat lengkap, profil dan Push tetap di fase terkait.
 
 ## Penerimaan dan regresi
 

@@ -272,3 +272,7 @@ Rekonsiliasi DOC-05A menghasilkan 27 modul, 114 FR/BR (1 pertahankan, 45 lengkap
 ## Bukti IMP-03A
 
 [Validasi](../PROGRESS.md#imp-03a-a) · AUD-FR-002 dan AUD-BR-003 → AccountTest (snapshot, migrasi legacy, akses Operator), GoogleTest (korelasi permintaan). AUD-BR-002 → AccountTest (sanitasi dan login gagal), TaskWorkflowTest (reorder). AUD-TC-001 dan AUD-TC-002 tetap untuk verifikasi lengkap IMP-03C.
+
+## Bukti IMP-02B
+
+[PRF-BR-003 → PRF-TC-004](../PROGRESS.md#imp-02b) · AccountTest (akses pemilik, logout konkuren, replay, deaktivasi), GoogleTest (perubahan sandi, reset dan regresi identitas), session-resolution.test.mjs (penolakan, ketidaktersediaan dan rekoneksi simulasi). TC parsial sampai QA browser dan kanal tersedia.

@@ -13,7 +13,8 @@ $kernel = $app->make(Kernel::class);
 [, $worker,$barrier,$id] = $argv;
 $division = $argv[4] ?? null;
 DB::connection()->beforeExecuting(function (string $sql) use ($worker, $barrier, $division) {
-    if (! str_contains($sql, $division ? 'for update' : 'insert into `users`')) {
+    $statement = $division === 'logout' ? 'delete from `personal_access_tokens`' : ($division ? 'for update' : 'insert into `users`');
+    if (! str_contains($sql, $statement)) {
         return;
     }
     touch($barrier.'/'.$worker);
@@ -35,5 +36,5 @@ if (!$division) {
     exit;
 }
 $fields = ['division_id' => $division, 'email' => $id, 'name' => 'QA', 'role' => 'employee', 'position' => 'QA', 'join_date' => '2026-01-01'];
-$request = Request::create('/api/employees', 'POST', $fields, [], [], ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.getenv('TEST_BEARER')]);
+$request = Request::create($division === 'logout' ? '/api/auth/logout' : '/api/employees', 'POST', $division === 'logout' ? [] : $fields, [], [], ['HTTP_ACCEPT' => 'application/json', 'HTTP_AUTHORIZATION' => 'Bearer '.getenv('TEST_BEARER')]);
 echo $kernel->handle($request)->getStatusCode();

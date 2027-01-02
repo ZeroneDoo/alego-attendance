@@ -358,7 +358,9 @@ class GoogleTest extends IdentityTestCase
         foreach([['password'=>'short','password_confirmation'=>'short'],['password_confirmation'=>'wrong'],['current_password'=>'wrong'],['password'=>$temp,'password_confirmation'=>$temp],['password'=>str_repeat('a',73),'password_confirmation'=>str_repeat('a',73)]] as $bad)
             $this->postJson('/api/auth/password',$bad+$fields)->assertUnprocessable();
         $this->postJson('/api/auth/password',$fields)->assertOk();
-        $this->assertSame(0,$user->tokens()->count());
+        $this->assertSame(1,$user->tokens()->count());
+        auth()->forgetGuards();
+        $this->withToken($first)->getJson('/api/auth/me')->assertOk()->assertJsonMissingPath('data.must_change_password');
         auth()->forgetGuards();
         $this->withToken($second)->getJson('/api/auth/me')->assertUnauthorized();
         $this->postJson('/api/auth/login',$login)->assertUnauthorized();
@@ -493,7 +495,7 @@ class GoogleTest extends IdentityTestCase
             $short=substr($new,0,7);
             $this->postJson('/api/auth/password',['current_password'=>$old,'password'=>$short,'password_confirmation'=>$short])->assertUnprocessable();
             $this->postJson('/api/auth/password',['current_password'=>$old,'password'=>$new,'password_confirmation'=>$new])->assertOk();
-            $this->assertSame(0,$admin->tokens()->count());
+            $this->assertSame(1,$admin->tokens()->count());
             $this->assertTrue(password_verify($new,$admin->fresh()->password));
             $env->clear('ALEGO_BOOTSTRAP_EMAIL');
             $env->set('ALEGO_BOOTSTRAP_EMAIL', 'conflict@example.test');

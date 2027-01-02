@@ -145,3 +145,7 @@ Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit p
 ## IMP-03A · GAP-21 dan GAP-031A
 
 [Bagian identitas audit](../PROGRESS.md#imp-03a-a) teruji lokal. Histori tanpa snapshot tetap tidak diketahui. Retensi, ekspor, cakupan kejadian dan pencabutan sesi tetap terbuka pada kartu masing-masing.
+
+## GAP-031A setelah IMP-02B
+
+[Cakupan REST](../PROGRESS.md#imp-02b) selesai lokal tanpa perubahan schema. Sisa bukti berupa browser dua perangkat, kanal privat IMP-17A, profil perangkat IMP-18A, Push dan tindakan Operator IMP-19B. Tidak ada hak lintas akun baru.
