@@ -182,8 +182,15 @@ class AccountTest extends IdentityTestCase
             ->assertJsonPath('data.items.0.request_id', $entry->request_id)
             ->assertJsonPath('data.items.0.outcome', 'success')->json('data.items.0');
         $before = $read();
-        $actor->delete();
-        $this->assertNull($entry->fresh()->user_id);
+
+        // A profile now protects its account. Exercise SET NULL on an account without one.
+        $removed = $this->account('admin');
+        $log = app(ActivityLogService::class)->record('auth.login', $removed);
+        $removed->delete();
+        $this->assertNull($log->fresh()->user_id);
+        $this->getJson('/api/audit-trail?action=auth.login')->assertOk()
+            ->assertJsonPath('data.items.0.actor_id', $removed->id)
+            ->assertJsonPath('data.items.0.role', 'admin');
         $this->assertSame($before, $read());
     }
 

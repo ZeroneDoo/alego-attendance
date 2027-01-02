@@ -27,3 +27,41 @@ Jika ditemukan selisih, hentikan batch, simpan posisi dan aktifkan pembaca kompa
 - **UI-S5** · 05A–06A, 07B/C, 08A/B dan 10A/C memakai kontrol bersama untuk pengaturan, absensi, riwayat koreksi, izin, laporan dan rekap. Pertahankan kalender khusus, kamera dan nilai tanggal WIB.
 - **UI-S6** · 11B–D, 12A–C, 13C/D, 14A dan 16A menggunakan filter dan overlay CRM. Sheet kanan desktop, layar penuh Detail/Aktivitas seluler. Uji drag gagal, fokus dan revisi tanpa menggandakan logika bisnis.
 - **UI-S7** · 03C, 16B, 19B dan 20A/B menangani audit dan monitoring. 23B melepas adaptor hanya dengan bukti tanpa pemakai serta regresi visual dan aksesibilitas. Semua migrasi menggunakan breadcrumb tunggal, status memuat, kosong, gagal, coba lagi dan indikator data lama yang konsisten. Validasi per [matriks QA](TESTING_STRATEGY.md).
+
+<a id="imp-03b-preflight"></a>
+
+## IMP-03B · Checkpoint sebelum migrasi development
+
+Status berdasarkan berkas dan handoff, tanpa koneksi development atau produksi. Ketiganya pending menurut pengguna. Operator deployment harus mencocokkan daftar ledger migrasi aktual dengan semua berkas secara manual. Hentikan jika urutan, versi atau objek berbeda. Bukti lokal tersedia di [checkpoint](../PROGRESS.md#imp-03b).
+
+| Urutan dan berkas | Tujuan | Risiko utama |
+|---|---|---|
+| 1 · [2026_12_28_000001_protect_super_admin.php](../../backend/database/migrations/2026_12_28_000001_protect_super_admin.php) | Indeks ekspresi unik users_single_super_admin dan tiga trigger protect_super_admin_insert, protect_super_admin_update, protect_super_admin_delete | Duplikat, ejaan role atau SA nonaktif memerlukan pemeriksaan. DDL parsial dapat meninggalkan indeks tanpa trigger |
+| 2 · [2026_12_29_000001_snapshot_audit_actor.php](../../backend/database/migrations/2026_12_29_000001_snapshot_audit_actor.php) | Lima kolom nullable actor_id, actor_name, actor_role, request_id dan outcome, indeks request_id, tanpa backfill | Lock dan ruang indeks pada log besar. Pembaca baru membutuhkan kolom. Down menghilangkan snapshot baru |
+| 3 · [2026_12_30_000001_protect_historical_references.php](../../backend/database/migrations/2026_12_30_000001_protect_historical_references.php) | Lima FK pada empat tabel MySQL menjadi RESTRICT | Validasi ulang, salinan tabel, ruang sementara, metadata lock, perubahan perilaku DELETE dan commit implisit per ALTER |
+
+### Inventaris relasi terdampak
+
+Nama awal mengikuti pola tabel_kolom_foreign. Nama pengganti mengikuti protect_tabel_kolom. Tiap induk dirujuk melalui id. Tidak mengubah tipe, nullability, nilai ataupun aturan pembaruan efektif.
+
+| Anak | Induk | DELETE lama | Alasan RESTRICT |
+|---|---|---|---|
+| employees.user_id | users | CASCADE | Pertahankan profil unik meskipun sudah diarsipkan |
+| employees.division_id | divisions | SET NULL | Pertahankan relasi divisi yang diketahui. Nilai null lama tetap sah |
+| attendances.employee_id | employees | CASCADE | Jaga absensi dan bukti termasuk baris tanpa koreksi |
+| target_assignments.target_id | targets | CASCADE | Jaga penugasan termasuk anggota lama |
+| activities.target_assignment_id | target_assignments | CASCADE | Pertahankan pekerjaan yang merujuk anggota. Aktivitas mandiri tetap boleh null |
+
+FK attendance_corrections ke attendances, employees dan users sudah menolak penghapusan. Trigger protect_correction_update serta protect_correction_delete tetap aktif. FK komposit tugas, referensi laporan ke pengguna, penugasan ke karyawan dan aktor bisnis lain tetap. activity_logs.user_id tetap SET NULL dengan snapshot terpisah. CASCADE marketing_post_analyses ke daily_reports sebagai data turunan tidak dilalui penghapusan profil, evaluasi penghapusan langsung laporan pada modulnya. SQLite mempertahankan FK lama dan menolak DELETE induk lewat trigger BEFORE DELETE agar tidak membangun ulang tabel terkait. Pembuktian perubahan FK memakai MySQL.
+
+### Gerbang manual
+
+1. Pastikan target yang disetujui, MySQL 8 InnoDB dengan indeks fungsional (minimal 8.0.13 untuk fitur ini, diuji 8.4.13), hak ALTER, INDEX, REFERENCES, CREATE, DROP dan TRIGGER sesuai operasi, definer sah, pengaturan binary log dan foreign_key_checks aktif. Periksa ukuran tabel, ruang salin dan log, transaksi panjang serta waktu pemeliharaan. Hentikan penulis termasuk worker. Jangan mematikan FK atau trigger.
+2. Buat backup konsisten termasuk schema, data, ledger, indeks, trigger dan berkas privat terkait. Simpan aman, cocokkan checksum dan latih pemulihan ke tujuan terpisah sebelum DDL. Jangan lanjut bila pemulihan belum terbukti.
+3. Cocokkan SHOW CREATE TABLE, SHOW INDEX dan information_schema untuk seluruh FK, termasuk nama, tipe signed/unsigned, nullability, indeks berawalan kolom FK dan aturan DELETE/UPDATE. Periksa tabrakan nama baru, kolom snapshot dan trigger. Untuk users berisi data pastikan tepat satu super_admin kanonis aktif setelah cek LOWER(TRIM(role)). Periksa duplikasi user_id profil, pasangan employee_id/attendance_date, target_id/employee_id dan attendance_id/version. Periksa tiap FK dengan LEFT JOIN dan hitung hanya referensi non-null tanpa induk. Hitung pula koreksi yang employee_id atau tanggalnya berbeda dari absensi. Tahan konflik untuk investigasi tanpa cleanup maupun data rekaan.
+4. Rekam jumlah, null, ID dan checksum terurut per rentang sebelum dan sesudah tiap langkah. Verifikasi ledger, indeks unik, FK dan trigger termasuk isi serta timing. Pertahankan nilai histori audit lama. Uji blokir DELETE induk, UPDATE/DELETE koreksi, arsip, sesi serta pembacaan audit hanya pada salinan QA sintetis. Buka penulis setelah seluruh pemeriksaan sesuai.
+5. Bila terhenti, tahan penulis, catat DDL terakhir dan bandingkan ledger dengan objek aktual. Jangan jalankan rollback satu batch. Langkah 1 dan 2 tidak idempoten. Pulihkan backup terverifikasi pada tujuan terpisah atau siapkan perbaikan maju terulas sebelum mencoba lagi. Langkah 3 mengenali kombinasi FK lama dan pengganti yang tepat, sehingga bisa dilanjutkan setelah preflight ulang jika belum tercatat selesai. Skema tak dikenal wajib direkonsiliasi dahulu. Down 03B membuka kembali cascade dan SET NULL, tidak mengembalikan data hilang. Utamakan mempertahankan proteksi bila kode dikembalikan. Aktivasi hasil pemulihan tetap manual.
+
+### Indeks implisit
+
+Pada latihan MySQL, indeks pendukung otomatis seperti employees_division_id_foreign dan activities_target_assignment_id_foreign dapat berganti nama mengikuti FK protect_*. Cocokkan urutan kolom, tipe, primary dan unique, termasuk jumlah indeks. Jangan samakan perubahan definisi dengan perubahan nama. Tidak ditemukan rujukan literal nama lama di app, database atau tests sebelum penambahan tes. Periksa hint indeks dan skrip eksternal secara manual.

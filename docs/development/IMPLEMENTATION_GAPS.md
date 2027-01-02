@@ -149,3 +149,7 @@ Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit p
 ## GAP-031A setelah IMP-02B
 
 [Cakupan REST](../PROGRESS.md#imp-02b) selesai lokal tanpa perubahan schema. Sisa bukti berupa browser dua perangkat, kanal privat IMP-17A, profil perangkat IMP-18A, Push dan tindakan Operator IMP-19B. Tidak ada hak lintas akun baru.
+
+## GAP-03 dan GAP-08 · IMP-03B
+
+[Proteksi induk](../PROGRESS.md#imp-03b) menutup jalur cascade profil, absensi, penugasan dan aktivitas serta pemutusan divisi selama profil masih merujuknya. Migrasi aktual tertunda. Penyelesaian siklus karyawan mengikuti IMP-01C dan aturan koreksi mengikuti IMP-07A.

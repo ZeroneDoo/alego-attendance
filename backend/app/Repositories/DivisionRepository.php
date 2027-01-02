@@ -29,9 +29,9 @@ class DivisionRepository implements DivisionRepositoryInterface
             ->paginate($params['per_page'] ?? 10);
     }
 
-    public function getById(string $id)
+    public function getById(string $id, bool $lock = false)
     {
-        return Division::findOrFail($id);
+        return Division::when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($id);
     }
 
     public function store(array $data)

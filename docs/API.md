@@ -109,6 +109,7 @@ Base `/api`; Laravel Sanctum bearer token forwarded by Next.js BFF; JSON except 
 | GET | /divisions/{id} | Detail |
 | PATCH | /divisions/{id} | Update |
 | PATCH | /divisions/{id}/status | Active status |
+| DELETE | /divisions/{id} | Laravel · 409 bila terhubung ke profil aktif, nonaktif atau arsip. Tidak menambah aksi UI atau BFF |
 | GET | /work-schedule | Global schedule |
 | PUT | /work-schedule | Super Admin update (Phase 4.1) |
 | GET | /daily-reports | Admin list |

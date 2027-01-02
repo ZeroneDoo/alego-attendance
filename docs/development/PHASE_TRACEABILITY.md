@@ -276,3 +276,7 @@ Rekonsiliasi DOC-05A menghasilkan 27 modul, 114 FR/BR (1 pertahankan, 45 lengkap
 ## Bukti IMP-02B
 
 [PRF-BR-003 → PRF-TC-004](../PROGRESS.md#imp-02b) · AccountTest (akses pemilik, logout konkuren, replay, deaktivasi), GoogleTest (perubahan sandi, reset dan regresi identitas), session-resolution.test.mjs (penolakan, ketidaktersediaan dan rekoneksi simulasi). TC parsial sampai QA browser dan kanal tersedia.
+
+## IMP-03B · Bukti pendukung
+
+[HistoricalReferencesTest](../../backend/tests/Feature/HistoricalReferencesTest.php) menguji EMP-BR-001 (bagian EMP-TC-001) dan COR-FR-001, COR-BR-001 (bagian COR-TC-001) pada jalur penghapusan induk, arsip dan histori. AttendanceTest memeriksa bukti serta konkurensi koreksi. [Checkpoint](../PROGRESS.md#imp-03b). Kartu pemilik 01C dan 07A tetap berlaku.

@@ -48,3 +48,8 @@ NOT_VERIFIED. Daftar ini melengkapi TC di [modul](../README.md). Tidak dijalanka
 - [ ] Uji presence multikoneksi tanpa noise, kegagalan agregasi, fingerprint tersanitasi dan kejadian berulang. Pastikan kolektor tidak memuat aplikasi lain, tidak ada retry massal dan pengumuman maintenance tidak mengaktifkan mode otomatis.
 - [ ] Di simulasi terisolasi uji backup Partial, verifikasi gagal, kunci terpisah, rotasi terlindungi, pemulihan tanpa pengiriman nyata dan sesi lama tetap tercabut. Catat RPO/RTO tanpa mengasumsikan sukses.
 - [ ] Uji batch arsip terputus, pemulihan foto dengan izin berubah, backup kedaluwarsa saat arsip masih wajib, orphan yang mendapat referensi baru dan tekanan disk 95%. Lindungi bukti terakhir dan transaksi. Periksa kualitas foto baru Android serta iPhone tanpa mengubah foto lama.
+
+## IMP-03B · Sebelum perubahan lingkungan
+
+- [ ] Cocokkan [gerbang migrasi](MIGRATION_STRATEGY.md#imp-03b-preflight) termasuk backup teruji, indeks implisit dan waktu tunggu lock pada salinan terisolasi.
+- [ ] Pada QA sintetis, ulangi penolakan hapus induk dan perubahan koreksi, akses histori sesudah arsip dengan tugas aktif dan penolakan sesi lama. Pastikan divisi terpakai mengembalikan 409 dan divisi kosong dapat dihapus.

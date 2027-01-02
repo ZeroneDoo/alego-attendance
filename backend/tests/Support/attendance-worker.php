@@ -8,19 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 require __DIR__.'/../../vendor/autoload.php';
-$app = require __DIR__.'/../../bootstrap/app.php';
-$kernel = $app->make(Kernel::class);
-$kernel->bootstrap();
-
-if (! $app->environment('testing') || getenv('ALEGO_TEST_MYSQL') !== '1'
-    || DB::getDriverName() !== 'mysql'
-    || DB::connection()->getConfig('host') !== '127.0.0.1'
-    || (string) DB::connection()->getConfig('port') !== '19361'
-    || ! preg_match('/^alego_attendance_test_[a-f0-9]{12}$/', DB::getDatabaseName())
-    || DB::selectOne('SELECT DATABASE() AS db')->db !== DB::getDatabaseName()) {
+if (getenv('ALEGO_TEST_MYSQL') !== '1') {
     exit(2);
 }
-
+$app = Tests\Support\IdentityEnvironment::boot(Kernel::class);
+$kernel = $app->make(Kernel::class);
 [, $kind, $worker, $barrier, $root] = $argv;
 Storage::set('local', Storage::build(['driver' => 'local', 'root' => $root]));
 Carbon::setTestNow(getenv('LEAVE_RACE') ? '2030-01-07 08:00:00' : '2026-12-15 02:00:00');

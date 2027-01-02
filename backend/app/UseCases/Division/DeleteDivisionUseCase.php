@@ -18,7 +18,12 @@ class DeleteDivisionUseCase
     {
         DB::beginTransaction();
         try {
-            $division = $this->divisionRepository->getById($id);
+            $division = $this->divisionRepository->getById($id, lock: true);
+
+            if ($division->employees()->exists()) {
+                DB::rollBack();
+                return ApiResponseClass::sendError('Divisi masih terhubung dengan karyawan.', 409);
+            }
 
             $this->activityLogService->recordDeleted(
                 'division.deleted',

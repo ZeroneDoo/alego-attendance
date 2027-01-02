@@ -29,26 +29,17 @@ class AttendanceTest extends TestCase
 
     private bool $mysql;
 
+    public function createApplication()
+    {
+        return \Tests\Support\IdentityEnvironment::boot(\Illuminate\Contracts\Console\Kernel::class);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->assertTrue(app()->environment('testing'));
         config(['services.attendance_geocoding.url' => null, 'cache.default' => 'array']);
         $this->mysql = getenv('ALEGO_TEST_MYSQL') === '1';
-        if ($this->mysql) {
-            $this->assertSame('mysql', DB::getDriverName());
-            $this->assertMatchesRegularExpression('/^alego_attendance_test_[a-f0-9]{12}$/', DB::getDatabaseName());
-            $this->assertSame('127.0.0.1', DB::connection()->getConfig('host'));
-            $this->assertSame('19361', (string) DB::connection()->getConfig('port'));
-            $active = DB::selectOne('SELECT DATABASE() AS db, @@port AS port, VERSION() AS version');
-            $this->assertSame(DB::getDatabaseName(), $active->db);
-            $this->assertSame(19361, (int) $active->port);
-            $this->assertStringStartsWith('8.', $active->version);
-        } else {
-            config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:',
-                'database.connections.sqlite.url' => null]);
-            DB::purge('sqlite');
-        }
         $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
         Storage::fake('local');
         Storage::fake('public');

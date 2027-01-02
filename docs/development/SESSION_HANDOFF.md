@@ -18,3 +18,7 @@
 ## Referensi IMP-02B
 
 [Checkpoint A–F](../PROGRESS.md#imp-02b). Migrasi manual development dan production masih tertunda berdasarkan dokumen dan berkas 2026_12_28_000001_protect_super_admin.php serta 2026_12_29_000001_snapshot_audit_actor.php. Tidak memeriksa DB aktual. Tidak ada migrasi 02B. Uji browser dua perangkat dan kanal tetap terbuka. Utang fixture IMP-03A users_single_super_admin masih berlaku. Gunakan schema kosong terpisah untuk concurrent_binding_and_lifecycle_mysql dan hybrid_employee_identity_race_mysql. Sebelum IMP-23A siapkan isolasi per skenario untuk suite gabungan dan buktikan ulang paralel.
+
+## Referensi IMP-03B
+
+[Checkpoint A–F](../PROGRESS.md#imp-03b) dan [gerbang tiga migrasi](MIGRATION_STRATEGY.md#imp-03b-preflight). Jangan menyimpulkan kondisi DB aktual dari rehearsal. Gunakan IdentityEnvironment untuk AttendanceTest dan worker dengan UUID schema MySQL khusus. Nama indeks implisit dapat berubah. Dua tes Google tetap membutuhkan schema terpisah. Belum ada izin migrasi development atau production.
