@@ -384,3 +384,11 @@ AUTH-BR-001 · GAP-01 · [Bukti lokal](../PROGRESS.md#imp-01b-lifecycle). Indeks
 ## Delta IMP-03B
 
 [Validasi lokal](../PROGRESS.md#imp-03b) melengkapi baseline. EMP-BR-001 menjaga profil, divisi, penugasan dan aktivitas. Arsip tetap dapat berjalan dengan tugas aktif. COR-FR-001 dan COR-BR-001 mendapat perlindungan referensi transaksi, bukti dan aktor. Perubahan aturan alasan, masa kerja dan versi tetap pada kartu pemilik.
+
+## Delta IMP-04A · UI-HF-01
+
+[Fallback fokus](../PROGRESS.md#imp-04a) teruji pada Chrome desktop dan emulasi sentuh. [Inventaris](UI_MIGRATION_AUDIT.md#inventaris-imp-04a) memisahkan komponen dan halaman. GAP-UI-01 menunggu reproduksi dan penerimaan Safari.
+
+## IMP-04A.1 · UI-HF-01
+
+[IMP-04A selesai lokal](../PROGRESS.md#imp-04a1) setelah regresi fokus drawer dan Sheet di empat konfigurasi. GAP-UI-01 menyisakan QA rilis Safari fisik.

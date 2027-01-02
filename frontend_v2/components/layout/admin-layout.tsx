@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { AuthUser } from "@/features/auth/data/types/auth.type";
+import { captureOverlayOpener, openNavigationDrawer } from "@/components/ui/dialog";
 import Sidebar from "./sidebar";
 import Topbar from "./topbar";
 
@@ -17,7 +18,7 @@ export default function AdminLayout({ children, user }: { user: AuthUser; childr
   }, []);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div onClickCapture={captureOverlayOpener} className="flex h-dvh overflow-hidden bg-background">
       <div className="hidden lg:block">
         <Sidebar role={user.role} onExpand={() => setCollapsed(false)} collapsed={collapsed} />
       </div>
@@ -28,7 +29,7 @@ export default function AdminLayout({ children, user }: { user: AuthUser; childr
       </dialog>
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar key={user.id} user={user}
-          onToggleSidebar={() => drawer.current?.showModal()}
+          onToggleSidebar={event => openNavigationDrawer(drawer.current, event.currentTarget)}
           onCollapseSidebar={() => setCollapsed(value => !value)}
         />
         <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-panel lg:p-6">

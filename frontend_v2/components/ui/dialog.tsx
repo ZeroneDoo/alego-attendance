@@ -37,13 +37,36 @@ export { Dialog, DialogTrigger, DialogClose, DialogPortal };
 export const DialogTitle = Primitive.Title;
 export const DialogDescription = Primitive.Description;
 
+export function openNavigationDrawer(drawer: HTMLDialogElement | null, trigger: HTMLButtonElement) {
+  // WebKit does not always focus clicked buttons before showModal saves the return target.
+  if (!drawer) return;
+  trigger.focus({ preventScroll: true });
+  drawer.showModal();
+}
+
+// Pointer activation can open a controlled dialog without focusing its button.
+let opener: HTMLButtonElement | null = null;
+
+export function captureOverlayOpener(event: React.MouseEvent) {
+  const button = event.target instanceof Element ? event.target.closest("button") : null;
+  if (!button || button.disabled || document.activeElement === button) return;
+  opener = button;
+  requestAnimationFrame(() => {
+    if (opener === button) opener = null;
+  });
+}
+
 export function useOverlayFocus() {
   const trigger = useRef<HTMLElement | null>(null);
   return {
     onOpenAutoFocus() {
       // Release the native top layer before Radix focuses its body portal.
       document.querySelector<HTMLDialogElement>('dialog[data-slot="navigation-drawer"][open]')?.close();
-      if (document.activeElement instanceof HTMLElement) trigger.current = document.activeElement;
+      const active = document.activeElement;
+      // WebKit can leave focus on the containing Sheet when a child opens.
+      trigger.current = active instanceof HTMLElement ? active : null;
+      if (opener && active?.contains(opener)) trigger.current = opener;
+      opener = null;
     },
     onCloseAutoFocus(event: Event) {
       if (!event.defaultPrevented && trigger.current?.isConnected && trigger.current !== document.body &&

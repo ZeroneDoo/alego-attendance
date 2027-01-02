@@ -22,3 +22,11 @@
 ## Referensi IMP-03B
 
 [Checkpoint A–F](../PROGRESS.md#imp-03b) dan [gerbang tiga migrasi](MIGRATION_STRATEGY.md#imp-03b-preflight). Jangan menyimpulkan kondisi DB aktual dari rehearsal. Gunakan IdentityEnvironment untuk AttendanceTest dan worker dengan UUID schema MySQL khusus. Nama indeks implisit dapat berubah. Dua tes Google tetap membutuhkan schema terpisah. Belum ada izin migrasi development atau production.
+
+## Referensi IMP-04A
+
+[Checkpoint](../PROGRESS.md#imp-04a) dan [QA Safari](QA_CHECKLIST.md#imp-04a-iphone). Perlu bukti macOS dan iPhone fisik untuk menutup masalah interaksi. Jika gagal, lanjutkan 04A dari hit-test lapisan teratas. Pengguna melaporkan migrasi development batch 10–12 dan QA-01 hingga QA-05 lulus. Abaikan status pending development terdahulu. Produksi belum dikonfirmasi. Tetap gunakan schema terpisah untuk dua fixture konkurensi Google.
+
+## IMP-04A.1 · Handoff
+
+[Checkpoint Windows](../PROGRESS.md#imp-04a1) menggantikan status PENDING_QA lokal. Instalasi Playwright sementara di TEMP/alego-imp04a1-91ab7. [Panduan pengujian](QA_CHECKLIST.md#imp-04a1-playwright) mencakup reproduksi dan cakupan. Safari fisik belum diuji dan tetap terdaftar untuk rilis. Tidak menghalangi pekerjaan independen.

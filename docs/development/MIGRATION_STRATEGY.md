@@ -32,7 +32,7 @@ Jika ditemukan selisih, hentikan batch, simpan posisi dan aktifkan pembaca kompa
 
 ## IMP-03B · Checkpoint sebelum migrasi development
 
-Status berdasarkan berkas dan handoff, tanpa koneksi development atau produksi. Ketiganya pending menurut pengguna. Operator deployment harus mencocokkan daftar ledger migrasi aktual dengan semua berkas secara manual. Hentikan jika urutan, versi atau objek berbeda. Bukti lokal tersedia di [checkpoint](../PROGRESS.md#imp-03b).
+Pada penutupan IMP-03B ketiganya masih pending. [Konfirmasi manual pengguna pada IMP-04A](../PROGRESS.md#imp-04a) mencatat keberhasilan development untuk ketiga migrasi berurutan dalam batch 10, 11 dan 12. Produksi belum dikonfirmasi. Codex tidak mengakses kedua lingkungan tersebut. Operator deployment harus mencocokkan daftar ledger migrasi aktual dengan semua berkas secara manual. Hentikan jika urutan, versi atau objek berbeda. Bukti lokal tersedia di [checkpoint](../PROGRESS.md#imp-03b).
 
 | Urutan dan berkas | Tujuan | Risiko utama |
 |---|---|---|

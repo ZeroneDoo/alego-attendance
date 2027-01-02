@@ -58,11 +58,25 @@ Hitungan adalah jumlah berkas produksi frontend_v2 terlacak yang memiliki impor 
 - [Breadcrumb](../../frontend_v2/components/layout/Breadcrumb.tsx) sudah menyediakan h1 dan aria-current. Tujuh tag h1 literal termasuk halaman login, sandi, akses ditolak dan placeholder. Jangan menyimpulkan judul ganda dari hitungan. Verifikasi AccountsPage lama hanya bila kembali digunakan. [CSS](../../frontend_v2/app/globals.css) dan komponen button tetap acuan emerald. AdminAttendancePage memuat utilitas warna langsung, AttendanceCapture memakai rounded-xl dan halaman memakai variasi p-4, sm:p-panel. Cocokkan secara lokal dengan token tanpa mengganti semua variasi. TaskWorkspace membedakan skeleton Board dan blok daftar, kesesuaian ukuran perlu uji.
 - Pertahankan AppSheet 60/40 dan tab seluler layar penuh, Task Drawer, kalender dan matriks khusus, interaksi Motion dengan reduced motion, Lucide serta fokus terlihat. Untuk pemilih baru gunakan Popover sederhana atau Dialog kompleks desktop, Bottom Sheet seluler. Periksa registry resmi bila kurang. Jangan inisialisasi ulang atau menimpa penyesuaian.
 
-## Regresi Safari dan iOS · GAP-UI-01 · NEEDS_VERIFICATION
+## Regresi Safari dan iOS · GAP-UI-01 · Verifikasi rilis fisik tertunda
 
-Fakta UI-HF-01 pada [dialog.tsx](../../frontend_v2/components/ui/dialog.tsx) menunjukkan portal bawaan, penutupan drawer navigasi ketika mengambil fokus, dan guard pemicu. Radix mengelola fokus dan dismissal, Motion fade pada Dialog. CSS mengatur overflow main dan tinggi dinamis, safe area serta fallback. Risiko sisa berupa urutan lapisan, pointer atau kunci gulir tertahan, pemicu terlepas dan footer tertutup keyboard. Belum ada bukti runtime untuk menetapkan akar masalah atau keberhasilan patch. P1 investigasi, P0 jika hambatan interaksi terkonfirmasi.
+Fakta UI-HF-01 pada [dialog.tsx](../../frontend_v2/components/ui/dialog.tsx) menunjukkan portal bawaan, penutupan drawer navigasi ketika mengambil fokus, dan guard pemicu. Radix mengelola fokus dan dismissal, Motion fade pada Dialog. CSS mengatur overflow main dan tinggi dinamis, safe area serta fallback. Risiko sisa berupa urutan lapisan, pointer atau kunci gulir tertahan, pemicu terlepas dan footer tertutup keyboard. [Uji Chrome IMP-04A](../PROGRESS.md#imp-04a) mengonfirmasi masalah fokus saat aktivasi tanpa fokus. Penyebab klik macet pada Safari belum diketahui. P1 investigasi, P0 jika hambatan interaksi terkonfirmasi.
 
 - [ ] Safari macOS dan iOS, ulangi [12 alur](QA_CHECKLIST.md) termasuk drawer → form, Sheet → Activity → pilihan, detail → media dan AlertDialog.
 - [ ] Uji klik atau tap, ketik, zoom, checkbox, switch, dropdown dalam Dialog dan Sheet, drag sentuh, batal, X, Escape, klik luar sesuai aturan, simpan gagal dan sukses serta buka ulang.
 - [ ] Periksa elemen penerima pointer, tumpukan portal, inert, aria-hidden dan scroll lock setelah penutupan berturut-turut. Fokus kembali ke pemicu terhubung tanpa membuka latar lebih awal. Jangan menonaktifkan proteksi global.
 - [ ] Uji keyboard virtual, lanskap, viewport dinamis, safe area dan gulir isi dengan header serta footer tetap. Periksa Tab, Shift+Tab, reduced motion, pengaman draf dan submit tunggal.
+
+## Inventaris IMP-04A
+
+| Komponen | Bukti Chrome | Sisa QA |
+|---|---|---|
+| DialogFrame / DialogContent, Motion | Form asli Employee, Divisi, Customer dan Target. X, input dan pemicu kembali, termasuk simulasi drawer navigasi native | Keyboard, zoom dan safe area Safari |
+| AppSheet / ScrollArea / FormDialog | Komposisi perwakilan drawer, Select Radix berportal, gulir, validasi, Batal, Escape, submit FormData. ActivityForm asli mode create global dengan NativeSelect dan mutasi sintetis | Data tugas terautentikasi, composer inline dan picker Target |
+| Modal / ConfirmDialog / ImagePreviewDialog | Modal bertingkat dengan konfirmasi dan gambar data URI sintetis | Halaman detail Absensi dan Laporan Harian terautentikasi, URL privat |
+
+Radix tetap mengelola portal, focus trap, aria-hidden, pointer dan scroll lock. Pemeriksaan akhir fixture mencakup dialog tersisa, pointer body, inert, aria-hidden root dan data-scroll-locked. Tidak ada perubahan CSS, stacking, Motion atau izin. Tidak ada komponen bersama popover.tsx pada inventaris ini.
+
+## Delta IMP-04A.1
+
+[Hasil empat konfigurasi](../PROGRESS.md#imp-04a1) memperluas fixture sebelumnya dengan TaskDrawer dan Menu asli. Jalur native dan pemulihan fokus anak diperbaiki di Topbar, AdminLayout dan dialog.tsx. Tidak mengubah z-index, portal, trap, aria-hidden, tema atau dependency aplikasi. Safari fisik tetap pada QA rilis.

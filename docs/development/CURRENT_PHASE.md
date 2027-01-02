@@ -1,5 +1,5 @@
 # Posisi kerja tunggal
 
-**IMP-03B · Proteksi referensi · COMPLETED lokal**
+**IMP-04A · Reproduksi dan perbaikan Safari · COMPLETED lokal**
 
-[Checkpoint](../PROGRESS.md#imp-03b). [Persiapan migrasi development](MIGRATION_STRATEGY.md#imp-03b-preflight) menunggu verifikasi manual. IMP-04A · Reproduksi dan perbaikan Safari (UI-HF-01, GAP-UI-01) belum dimulai.
+[IMP-04A.1 · WebKit Compatibility Testing](../PROGRESS.md#imp-04a1) selesai pada Windows. UI-HF-01 dan GAP-UI-01 menyisakan [verifikasi rilis perangkat Apple](QA_CHECKLIST.md#imp-04a-iphone). Subfase independen dapat dilanjutkan. Usulan berikut IMP-04B · Pemilih responsif, belum dimulai.

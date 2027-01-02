@@ -280,3 +280,9 @@ Rekonsiliasi DOC-05A menghasilkan 27 modul, 114 FR/BR (1 pertahankan, 45 lengkap
 ## IMP-03B · Bukti pendukung
 
 [HistoricalReferencesTest](../../backend/tests/Feature/HistoricalReferencesTest.php) menguji EMP-BR-001 (bagian EMP-TC-001) dan COR-FR-001, COR-BR-001 (bagian COR-TC-001) pada jalur penghapusan induk, arsip dan histori. AttendanceTest memeriksa bukti serta konkurensi koreksi. [Checkpoint](../PROGRESS.md#imp-03b). Kartu pemilik 01C dan 07A tetap berlaku.
+
+## IMP-04A · UI-HF-01 → GAP-UI-01
+
+[Fixture CDP](../../frontend_v2/tests/browser/overlay-check.mjs) dan [QA perangkat](QA_CHECKLIST.md#imp-04a-iphone). Bukti Chrome hanya untuk fungsi yang disebut dalam [checkpoint](../PROGRESS.md#imp-04a). Safari tetap terbuka.
+
+IMP-04A.1 · UI-HF-01 dan GAP-UI-01 → [Playwright](../../frontend_v2/tests/browser/overlay-playwright.mjs), [checkpoint](../PROGRESS.md#imp-04a1) dan [verifikasi rilis](QA_CHECKLIST.md#imp-04a-iphone).

@@ -153,3 +153,11 @@ Belum ada gap historis yang dapat ditutup seluruhnya. Perlindungan peran audit p
 ## GAP-03 dan GAP-08 · IMP-03B
 
 [Proteksi induk](../PROGRESS.md#imp-03b) menutup jalur cascade profil, absensi, penugasan dan aktivitas serta pemutusan divisi selama profil masih merujuknya. Migrasi aktual tertunda. Penyelesaian siklus karyawan mengikuti IMP-01C dan aturan koreksi mengikuti IMP-07A.
+
+## IMP-04A · GAP-UI-01 tetap terbuka
+
+Pemulihan fokus pemicu tanpa fokus awal telah diperbaiki pada fixture Chrome. Kegagalan klik atau tutup di Safari belum direproduksi. Lanjutkan [QA perangkat](QA_CHECKLIST.md#imp-04a-iphone) sebelum menutup UI-HF-01. Jangan mengubah z-index, pointer atau inert tanpa hasil hit-test yang mendukung.
+
+## GAP-UI-01 · Delta IMP-04A.1
+
+Lingkup lokal UI-HF-01 selesai. Dua cacat pemulihan fokus lulus regresi pada Chromium dan WebKit. Verifikasi fisik laporan klik macet tetap terbuka untuk rilis. Tidak memblokir subfase independen. [Bukti](../PROGRESS.md#imp-04a1).

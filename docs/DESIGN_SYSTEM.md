@@ -1123,7 +1123,7 @@ Kartu menuju hasil berfilter yang diizinkan. Gunakan Sonner untuk pesan singkat 
 
 ### Safari macOS dan iOS
 
-Verifikasi tumpukan Sheet, Dialog dan konfirmasi. Klik dan sentuhan harus mencapai lapisan teratas, fokus kembali ke pemicu yang tersedia, latar baru aktif setelah lapisan terakhir tertutup. Header dan footer tetap, isi bergulir sendiri. Periksa tinggi viewport dinamis, fallback, safe area, lanskap dan keyboard virtual. [QA UI-HF-01](development/QA_CHECKLIST.md) masih NOT_VERIFIED di Safari.
+Verifikasi tumpukan Sheet, Dialog dan konfirmasi. Klik dan sentuhan harus mencapai lapisan teratas, fokus kembali ke pemicu yang tersedia, latar baru aktif setelah lapisan terakhir tertutup. Header dan footer tetap, isi bergulir sendiri. Periksa tinggi viewport dinamis, fallback, safe area, lanskap dan keyboard virtual. AdminLayout menangkap tombol yang diklik tanpa fokus. Saat Radix membuka overlay dan fokus tertinggal pada body atau kontainer induk seperti Sheet, useOverlayFocus dapat memakai tombol di dalamnya pada frame aktivasi. Fokuskan pemicu sebelum showModal agar WebKit memiliki tujuan saat drawer navigasi ditutup. Hormati pemindahan fokus eksplisit, pemicu yang terlepas, inert, aria-hidden dan drawer tertutup. [QA UI-HF-01](development/QA_CHECKLIST.md) lulus pada WebKit Windows. Safari fisik tetap menjadi pemeriksaan rilis.
 
 ## DOC-04 · Operasi teknis
 

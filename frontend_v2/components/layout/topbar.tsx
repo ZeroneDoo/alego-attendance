@@ -17,7 +17,7 @@ export default function Topbar({
   onCollapseSidebar,
 }: {
   user: AuthUser & {can_change_password?:boolean};
-  onToggleSidebar: () => void;
+  onToggleSidebar: React.MouseEventHandler<HTMLButtonElement>;
   onCollapseSidebar?: () => void;
 }) {
   const [open, setOpen] = useState(false);
